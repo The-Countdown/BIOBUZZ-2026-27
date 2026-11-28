@@ -31,7 +31,7 @@ public class HelperFunctions {
     }
 
     public static Pose2D mirrorPose2DAboutOrigin(Pose2D pose) {
-        return new Pose2D(DistanceUnit.CM, -pose.getX(DistanceUnit.CM), -pose.getY(DistanceUnit.CM), AngleUnit.DEGREES, HelperFunctions.normalizeAngle(180 - pose.getHeading(AngleUnit.DEGREES)));
+        return new Pose2D(DistanceUnit.CM, -pose.getX(DistanceUnit.CM), -pose.getY(DistanceUnit.CM), AngleUnit.DEGREES, HelperFunctions.normalizeAngle(pose.getHeading(AngleUnit.DEGREES) - 180));
     }
 
     public static Pose scalePose(Pose pose, Pose startPose) {
