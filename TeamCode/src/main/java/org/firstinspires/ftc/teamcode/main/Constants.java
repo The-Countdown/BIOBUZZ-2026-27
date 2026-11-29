@@ -156,7 +156,7 @@ public class Constants {
             FOLLOWER_OFFSET = 0.075;
         public static int
             POSITION_CHANGE_MS = 250,
-            TICK_NUMBER = 8;
+            TICK_NUMBER = 2;
     }
 
     @Configurable
@@ -205,7 +205,7 @@ public class Constants {
         public static int
             MAX_VELOCITY = (int) (6000 * GEAR_RATIO * Robot.MOTOR_TICKS_PER_REVOLUTION) / 60, // 2100
             SPINUP_MS = 2000,
-            SHOOT_MS = 1500;
+            SHOOT_MS = 200;
     }
 
     @Configurable

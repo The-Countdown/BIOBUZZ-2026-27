@@ -63,10 +63,10 @@ public class UpwardsOneTip extends OpMode {
     private Pose beforeGarden = poseFactory.of(15, 7, 180);
     private Pose garden = poseFactory.of(7.5, 7, 180);
     private Pose shootAfterGarden = poseFactory.of(55, 9, 180);
-    private Pose moveInFrontOfFlower = poseFactory.of(22, 50, 85);
+    private Pose moveInFrontOfFlower = poseFactory.of(22, 53, 85);
     private Pose moveInFrontOfFlowerControl1 = poseFactory.of(16, 11, 0);
-    private Pose intakeFromFlowerPose = poseFactory.of(13, 50, -180);
-    private Pose backAwayFromFlower = poseFactory.of(17, 50, -180);
+    private Pose intakeFromFlowerPose = poseFactory.of(13, 53, -180);
+    private Pose backAwayFromFlower = poseFactory.of(17, 53, -180);
     private Pose park = poseFactory.of(10, 105, -90);
     private Pose parkControlPoint1 = poseFactory.of(15.6, 60, 0);
     private Pose parkControlPoint2 = poseFactory.of(9, 60, 0);
@@ -80,6 +80,23 @@ public class UpwardsOneTip extends OpMode {
         intakeFromFlower,
         backUpFromFlower,
         goToPark;
+
+    private Command
+            startPathCommand,
+            startToBeforeGardenCommand,
+            toGardenCommand,
+            gardenToShootCommand,
+            shootToFlowerCommand,
+            intakeFromFlowerCommand,
+            backUpFromFlowerCommand,
+            secondintakeFromFlowerCommand,
+            secondbackUpFromFlowerCommand,
+            goToParkCommand,
+            shootCommand,
+            proboscisDownCommand,
+            proboscisUpCommand,
+            startSequenceCommand;
+
 
 
 
@@ -122,89 +139,124 @@ public class UpwardsOneTip extends OpMode {
         return goToPark;
     }
 
-    public Path pathCommand(int pathIndex){
+    public Command pathCommand(int pathIndex){
         switch (pathIndex) {
             case 0:
-                return startPath;
+                return startPathCommand;
             case 1:
-                return startToBeforeGarden;
+                return startToBeforeGardenCommand;
             case 2:
-                return toGarden;
+                return toGardenCommand;
             case 3:
-                return gardenToShoot;
+                return gardenToShootCommand;
             case 4:
-                return shootToFlower;
+                return shootToFlowerCommand;
             case 5:
-                return intakeFromFlower;
+                return intakeFromFlowerCommand;
             case 6:
-                return backUpFromFlower;
+                return backUpFromFlowerCommand;
             case 7:
-                return intakeFromFlower;
+                return secondintakeFromFlowerCommand;
             case 8:
-                return backUpFromFlower;
+                return secondbackUpFromFlowerCommand;
             case 9:
-                return goToPark;
+                return goToParkCommand;
             default:
-                return startPath;
+                return startPathCommand;
         }
     }
 
     // Action Creation
     Command shoot() {
-        return instant(() -> {
+        shootCommand =
+        instant(() -> {
             robotContainer.delayedActionManager.schedule(() -> robotContainer.tongue.tick(), Constants.Flywheel.SPINUP_MS);
         });
+        return shootCommand;
     }
 
     Command proboscisDown() {
-        return instant(() -> {
+        proboscisDownCommand =
+        instant(() -> {
             robotContainer.proboscis.down();
         });
+        return proboscisDownCommand;
     }
 
     Command proboscisUp() {
-        return instant(() -> {
+        proboscisUpCommand =
+        instant(() -> {
             robotContainer.proboscis.up();
         });
+        return proboscisUpCommand;
     }
 
     Command startSequence() {
-        return instant(() -> {
+        startSequenceCommand =
+        instant(() -> {
             robotContainer.proboscis.up();
             robotContainer.wings.up();
             robotContainer.tongue.down();
             robotContainer.intake.on();
             Status.flywheelToggle = true;
         });
+        return startSequenceCommand;
     }
+
+    Command getStartPathCommand() {
+        startPathCommand = follow(follower, startPath());
+        return startPathCommand;
+    }
+
+    Command getStartToBeforeGardenCommand() {
+        startToBeforeGardenCommand = follow(follower, startToBeforeGarden());
+        return startToBeforeGardenCommand;
+    }
+
+    Command getToGardenCommand() {
+        toGardenCommand = follow(follower, toGarden());
+        return toGardenCommand;
+    }
+
+    Command getGardenToShootCommand() {
+        gardenToShootCommand = follow(follower, gardenToShoot());
+        return gardenToShootCommand;
+    }
+
+    Command getShootToFlowerCommand() {
+        shootToFlowerCommand = follow(follower, shootToFlower());
+        return shootToFlowerCommand;
+    }
+
+    Command getIntakeFromFlowerCommand() {
+        intakeFromFlowerCommand = follow(follower, intakeFromFlower());
+        return intakeFromFlowerCommand;
+    }
+
+    Command getBackUpFromFlowerCommand() {
+        backUpFromFlowerCommand = follow(follower, backUpFromFlower());
+        return backUpFromFlowerCommand;
+    }
+
+    Command getSecondIntakeFromFlowerCommand() {
+        secondintakeFromFlowerCommand = follow(follower, intakeFromFlower());
+        return secondintakeFromFlowerCommand;
+    }
+
+    Command getSecondBackUpFromFlowerCommand() {
+        secondbackUpFromFlowerCommand = follow(follower, backUpFromFlower());
+        return secondbackUpFromFlowerCommand;
+    }
+
+    Command getGoToParkCommand() {
+        goToParkCommand = follow(follower, goToPark());
+        return goToParkCommand;
+    }
+
 
     // Path methods
     private Command autoRoutine() {
         return sequential( // list of *commands* to run in a row when executed
-                startSequence(),
-                follow(follower, startPath()),
-                shoot(),
-                waitMs(Constants.Flywheel.SPINUP_MS + Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS * 2),
-                follow(follower, startToBeforeGarden()),
-                waitMs(500),
-                follow(follower, toGarden()),
-                waitMs(500),
-                follow(follower, gardenToShoot()),
-                waitMs(500),
-                shoot(),
-                waitMs(Constants.Flywheel.SPINUP_MS + Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS * 2),
-                waitMs(500),
-                follow(follower, shootToFlower()),
-                waitMs(300),
-                proboscisDown(),
-                follow(follower, intakeFromFlower()),
-                follow(follower, backUpFromFlower()),
-                follow(follower, intakeFromFlower()),
-                waitMs(1000),
-                follow(follower, backUpFromFlower()),
-                proboscisUp(),
-                waitMs(500),
-                follow(follower, goToPark())
 
         );
     }
@@ -264,9 +316,53 @@ public class UpwardsOneTip extends OpMode {
         follower.setPose(start);
         robotContainer.start(this, false);
         RobotContainer.HardwareDevices.turretMotor.setPower(0);
-        schedule(autoRoutine()); // This will schedule the auto routine that you had previously created to run in sequence
-        pathTimer.reset();
+        schedule(
+                startSequence(),
+                getStartPathCommand(),
+                sequential(
+                    shoot(),
+                    waitMs(Constants.Flywheel.SPINUP_MS + Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS * 2)
+                ),
+                getStartToBeforeGardenCommand(),
+                sequential(
+                    waitMs(500)
+                ),
+                getToGardenCommand(),
+                sequential(
+                    waitMs(500)
+                ),
+                getGardenToShootCommand(),
+                sequential(
+                    waitMs(500),
+                    shoot(),
+                    waitMs(Constants.Flywheel.SPINUP_MS + Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS * 2),
+                    waitMs(500)
+                ),
+                getShootToFlowerCommand(),
+                sequential(
+                    waitMs(300),
+                    proboscisDown()
+                ),
+                getIntakeFromFlowerCommand(),
+                sequential(
+                    waitMs(300)
+                ),
+                getBackUpFromFlowerCommand(),
+                sequential(
+                        waitMs(300)
+                ),
+                getSecondIntakeFromFlowerCommand(),
+                sequential(
+                        waitMs(1000)
+                ),
+                getSecondBackUpFromFlowerCommand(),
+                sequential(
+                    waitMs(500),
+                    proboscisUp()
+                ),
+                getGoToParkCommand()); // This will schedule the commands that you had previously created to run in sequence
 
+        pathTimer.reset();
     }
 
     @Override
@@ -284,10 +380,9 @@ public class UpwardsOneTip extends OpMode {
             pathTimer.reset();
         }
 
-        // TODO: make path timer only start when it first gets jammed so that this will only happen when it is true for longer than 1000 not just true and the path is running for more than a second
         double distDiff = Math.abs(lastDistance - follower.remainingDistance());
-        cancelPath = () -> (distDiff < ((5 / 1000.0) * robotContainer.CURRENT_LOOP_TIME_MS) && follower.following() && pathTimer.milliseconds() > 1000);
-        if (cancelPath.getAsBoolean()) Scheduler.cancel(follow(follower, pathCommand(follower.pathIndex())));
+        cancelPath = () -> (distDiff < ((7.5 / 1000.0) * robotContainer.CURRENT_LOOP_TIME_MS) && follower.following() && pathTimer.milliseconds() > 1000);
+        if (cancelPath.getAsBoolean()) Scheduler.cancel(pathCommand(follower.pathIndex()));
 
         lastDistance = follower.remainingDistance();
 
@@ -302,20 +397,12 @@ public class UpwardsOneTip extends OpMode {
         panelsTelemetry.debug("Current Path", follower.pathIndex());
         panelsTelemetry.debug("Should Cancel", cancelPath.getAsBoolean());
         panelsTelemetry.addLine("");
-        panelsTelemetry.debug("Path1", follow(follower, startPath()));
-        panelsTelemetry.debug("calculatedPath", follow(follower, pathCommand(follower.pathIndex())));
+        panelsTelemetry.debug("Path1", startPathCommand);
+        panelsTelemetry.debug("calculatedPath", pathCommand(follower.pathIndex()));
         panelsTelemetry.addLine("");
         panelsTelemetry.debug("X", follower.pose().x());
         panelsTelemetry.debug("Y", follower.pose().y());
         panelsTelemetry.debug("Heading", follower.pose().heading());
-//        panelsTelemetry.debug("Current Pose", Status.currentPose);
-//        panelsTelemetry.debug("Goal Pose", Status.goalPose);
-//        panelsTelemetry.debug("Goal Pose get X", Status.goalPose.getX(DistanceUnit.CM));
-//        panelsTelemetry.debug("Goal Pose get Y", Status.goalPose.getY(DistanceUnit.CM));
-//        panelsTelemetry.debug("Current Pose X", Status.currentX);
-//        panelsTelemetry.debug("Current Pose Y", Status.currentY);
-//        panelsTelemetry.debug("Current Heading", Status.currentHeading);
-//        panelsTelemetry.debug("angle to face the goal", robotContainer.turret.angleToFaceGoal);
 
         panelsTelemetry.addData("Follower Mode", follower.mode());
         panelsTelemetry.update(telemetry);
