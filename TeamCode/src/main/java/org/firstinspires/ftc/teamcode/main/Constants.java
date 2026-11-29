@@ -68,10 +68,10 @@ public class Constants {
             PINPOINT_Y_OFFSET_MM = -2.0,
             BETTER_IMU_PER_ROTATION_OFFSET = 3.1,
             PINPOINT_PER_ROTATION_OFFSET = 0.8,
-            PINPOINT_X_SCALER = 1, // ((120.0 * 2.54) / 457.0), // 0.6669584245076586
-            PINPOINT_Y_SCALER = 1, // ((120.0 * 2.54) / 460.0), // 0.662608695652174
-            AUTO_Y_SCALER = (123/81), // (51/34.5), // 1 / 0.6764705882352942
-            AUTO_X_SCALER = (111.5/73.5); // (53/37.5); // 1 / 0.7075471698113207
+            PINPOINT_X_SCALER = 1,
+            PINPOINT_Y_SCALER = 1,
+            AUTO_Y_SCALER = (123.0/81.0), // 1.5185185185185186
+            AUTO_X_SCALER = (111.5/73.5); // 1.5170068027210883
         public static final GoBildaPinpointDriver.GoBildaOdometryPods PINPOINT_ODOM_POD = GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD;
         public static final GoBildaPinpointDriver.EncoderDirection
             PINPOINT_X_ENCODER_DIRECTION = GoBildaPinpointDriver.EncoderDirection.FORWARD,
@@ -192,10 +192,10 @@ public class Constants {
     public static class Flywheel {
         public static double
             GEAR_RATIO = 3.0/4.0,
-            KP = 0.01,
+            KP = 0.007,
             KI = 0.0,
             KD = 0.0,
-            KF = 1.1,
+            KF = 1.0,
             HEIGHT = 0.0,
             DESIRED_MAX_HEIGHT = 0.0,
             POWER_VELOCITY_MULTIPLIER = 1;

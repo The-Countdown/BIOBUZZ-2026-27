@@ -3,6 +3,12 @@ package org.firstinspires.ftc.teamcode.opMode.auto;
 
 // Autonomous Imports
 import com.pedropathing.api.Paths;
+import com.pedropathing.config.Modifier;
+import com.pedropathing.ivy.behaviors.BlockedBehavior;
+import com.pedropathing.ivy.behaviors.ConflictBehavior;
+import com.pedropathing.ivy.behaviors.InterruptedBehavior;
+import com.pedropathing.paths.curves.Line;
+import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
@@ -37,6 +43,10 @@ import org.firstinspires.ftc.teamcode.main.RobotContainer;
 import org.firstinspires.ftc.teamcode.main.Status;
 import org.firstinspires.ftc.teamcode.util.HelperFunctions;
 
+import java.util.Collections;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+
 @Autonomous
 @Configurable // Allows you to configure in panels
 public class UpwardsOneTip extends OpMode {
@@ -50,10 +60,12 @@ public class UpwardsOneTip extends OpMode {
     // File Variables
     boolean holding = false;
     ElapsedTime pathTimer = new ElapsedTime();
-    int pathNumber = 1;
+    double lastDistance = 0;
+    BooleanSupplier cancelPath = () -> {return false;};
 
 
     // Poses
+    private Pose2D startPose2D = HelperFunctions.audienceOriginToPedroPathing(new Pose2D(DistanceUnit.CM, -23, -163, AngleUnit.DEGREES, 90));
     private Pose start = poseFactory.of(63, 6.5, 180);
     private Pose startPose = poseFactory.of(59, 9, 180);
     private Pose beforeGarden = poseFactory.of(15, 7, 180);
@@ -98,6 +110,33 @@ public class UpwardsOneTip extends OpMode {
         return Paths.curve(backAwayFromFlower, parkControlPoint1, parkControlPoint2, park).reverseTangent();
     }
 
+    public Path pathCommand(int pathIndex){
+        switch (pathIndex) {
+            case 0:
+                return startPath();
+            case 1:
+                return startToBeforeGarden();
+            case 2:
+                return toGarden();
+            case 3:
+                return gardenToShoot();
+            case 4:
+                return shootToFlower();
+            case 5:
+                return intakeFromFlower();
+            case 6:
+                return backUpFromFlower();
+            case 7:
+                return intakeFromFlower();
+            case 8:
+                return backUpFromFlower();
+            case 9:
+                return goToPark();
+            default:
+                return startPath();
+        }
+    }
+
     // Action Creation
     Command shoot() {
         return instant(() -> {
@@ -131,10 +170,10 @@ public class UpwardsOneTip extends OpMode {
     private Command autoRoutine() {
         return sequential( // list of *commands* to run in a row when executed
                 startSequence(),
-                follow(follower, startPath()),
+                follow(follower, startPath()).until(cancelPath).setDone(cancelPath).setInterruptedBehavior(InterruptedBehavior.END).setBlockedBehavior(BlockedBehavior.CANCEL).setConflictBehavior(ConflictBehavior.CANCEL),
                 shoot(),
                 waitMs(Constants.Flywheel.SPINUP_MS + Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS * 2),
-                follow(follower, startToBeforeGarden()),
+                follow(follower, startToBeforeGarden()).until(cancelPath).setDone(cancelPath).setInterruptedBehavior(InterruptedBehavior.END).setBlockedBehavior(BlockedBehavior.CANCEL).setConflictBehavior(ConflictBehavior.CANCEL),
                 waitMs(500),
                 follow(follower, toGarden()),
                 waitMs(500),
@@ -214,37 +253,58 @@ public class UpwardsOneTip extends OpMode {
         robotContainer.start(this, false);
         RobotContainer.HardwareDevices.turretMotor.setPower(0);
         schedule(autoRoutine()); // This will schedule the auto routine that you had previously created to run in sequence
+        pathTimer.reset();
 
     }
 
     @Override
     public void loop() { // Runs constantly while the opmode is active
         follower.update(); // Updates that pathing follower to make the robot move in auto
-        robotContainer.positionProvider.updateGoalPose();
+
         Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
-        robotContainer.positionProvider.updateWithPose2D(HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.DEGREES, (follower.pose().heading()))));
+        robotContainer.positionProvider.updateWithPose2D(HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.RADIANS, (follower.pose().heading()))));
+        robotContainer.positionProvider.updateGoalPose();
         robotContainer.update(false); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
+
         Scheduler.execute(); // Checks which command should be running right now in the list of your commands that you configured in the start function
 
+        if (!follower.following()) {
+            pathTimer.reset();
+        }
+
+        double distDiff = Math.abs(lastDistance - follower.remainingDistance());
+        cancelPath = () -> (distDiff < ((4 / 1000.0) * robotContainer.CURRENT_LOOP_TIME_MS) && follower.following() && pathTimer.milliseconds() > 1000);
+        if (distDiff < ((5 / 1000.0) * robotContainer.CURRENT_LOOP_TIME_MS) && follower.following() && pathTimer.milliseconds() > 1000){
+            Scheduler.cancel(follow(follower, pathCommand(follower.pathIndex())));
+        }
+        lastDistance = follower.remainingDistance();
 
         // Log values to Panels and Driver Station
         panelsTelemetry.debug("Turret Target", robotContainer.turret.getTargetPosition());
         panelsTelemetry.debug("Turret Target Degrees", robotContainer.turret.getTargetPositionDegrees());
         panelsTelemetry.debug("Path Timer", pathTimer.milliseconds());
         panelsTelemetry.debug("Holding", holding);
-
-        panelsTelemetry.debug("Path Number", pathNumber);
+        panelsTelemetry.addLine("");
+        panelsTelemetry.debug("distDiff", distDiff);
+        panelsTelemetry.debug("Distance to Endpoint", lastDistance);
+        panelsTelemetry.debug("Current Path", follower.pathIndex());
+        panelsTelemetry.debug("should cancel", distDiff < ((4 / 1000.0) * robotContainer.CURRENT_LOOP_TIME_MS) && follower.following() && pathTimer.milliseconds() > 2000);
+        panelsTelemetry.debug("cancelPath", cancelPath.getAsBoolean());
+        panelsTelemetry.addLine("");
+        panelsTelemetry.debug("Path1", follow(follower, startPath()));
+        panelsTelemetry.debug("calculatedPath", follow(follower, pathCommand(follower.pathIndex())));
+        panelsTelemetry.addLine("");
         panelsTelemetry.debug("X", follower.pose().x());
         panelsTelemetry.debug("Y", follower.pose().y());
         panelsTelemetry.debug("Heading", follower.pose().heading());
-        panelsTelemetry.debug("Current Pose", Status.currentPose);
-        panelsTelemetry.debug("Goal Pose", Status.goalPose);
-        panelsTelemetry.debug("Goal Pose get X", Status.goalPose.getX(DistanceUnit.CM));
-        panelsTelemetry.debug("Goal Pose get Y", Status.goalPose.getY(DistanceUnit.CM));
-        panelsTelemetry.debug("Current Pose X", Status.currentX);
-        panelsTelemetry.debug("Current Pose Y", Status.currentY);
-        panelsTelemetry.debug("Current Heading", Status.currentHeading);
-        panelsTelemetry.debug("angle to face the goal", robotContainer.turret.angleToFaceGoal);
+//        panelsTelemetry.debug("Current Pose", Status.currentPose);
+//        panelsTelemetry.debug("Goal Pose", Status.goalPose);
+//        panelsTelemetry.debug("Goal Pose get X", Status.goalPose.getX(DistanceUnit.CM));
+//        panelsTelemetry.debug("Goal Pose get Y", Status.goalPose.getY(DistanceUnit.CM));
+//        panelsTelemetry.debug("Current Pose X", Status.currentX);
+//        panelsTelemetry.debug("Current Pose Y", Status.currentY);
+//        panelsTelemetry.debug("Current Heading", Status.currentHeading);
+//        panelsTelemetry.debug("angle to face the goal", robotContainer.turret.angleToFaceGoal);
 
         panelsTelemetry.addData("Follower Mode", follower.mode());
         panelsTelemetry.update(telemetry);

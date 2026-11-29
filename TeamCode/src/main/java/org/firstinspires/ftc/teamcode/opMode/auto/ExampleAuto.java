@@ -150,6 +150,10 @@ public class ExampleAuto extends OpMode {
 
         robotContainer.update(false); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
 
+        if (Math.abs(follower.tangentialVelocity()) < PedroPathingConstants.foresightConfig.velocityConstraint.get() && follower.distanceToEndpoint() < 4) {
+
+        }
+
         // Log values to Panels and Driver Station
         panelsTelemetry.debug("Turret Target", robotContainer.turret.getTargetPosition());
         panelsTelemetry.debug("Turret Target Degrees", robotContainer.turret.getTargetPositionDegrees());

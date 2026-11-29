@@ -28,7 +28,7 @@ public class PositionProvider {
     }
 
     public void updateWithPose2D(Pose2D pose){
-        Status.currentPose = HelperFunctions.audienceOriginToPinpoint(pose);
+        Status.currentPose = pose;
         Status.currentX = Status.currentPose.getX(DistanceUnit.CM);
         Status.currentY = Status.currentPose.getY(DistanceUnit.CM);
         Status.currentHeading = Status.currentPose.getHeading(AngleUnit.DEGREES);
