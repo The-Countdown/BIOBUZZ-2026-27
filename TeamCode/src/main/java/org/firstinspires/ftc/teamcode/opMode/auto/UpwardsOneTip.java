@@ -43,7 +43,7 @@ import java.util.function.BooleanSupplier;
 @Configurable // Allows you to configure in panels
 public class UpwardsOneTip extends OpMode {
 
-    // Objects that need initialising
+    // Objects that need initializing
     private Follower follower;
     private TelemetryManager panelsTelemetry; // Panels Telemetry instance
     private final PoseFactory poseFactory = PoseFactory.degrees(); // Makes the creation of poses easier
@@ -57,7 +57,6 @@ public class UpwardsOneTip extends OpMode {
 
 
     // Poses
-    private Pose2D startPose2D = HelperFunctions.audienceOriginToPedroPathing(new Pose2D(DistanceUnit.CM, -23, -163, AngleUnit.DEGREES, 90));
     private Pose start = poseFactory.of(63, 6.5, 180);
     private Pose startPose = poseFactory.of(59, 9, 180);
     private Pose beforeGarden = poseFactory.of(15, 7, 180);
@@ -70,6 +69,7 @@ public class UpwardsOneTip extends OpMode {
     private Pose park = poseFactory.of(10, 105, -90);
     private Pose parkControlPoint1 = poseFactory.of(15.6, 60, 0);
     private Pose parkControlPoint2 = poseFactory.of(9, 60, 0);
+    private Pose scaledPose;
 
     private Path
         startPath,
@@ -273,7 +273,7 @@ public class UpwardsOneTip extends OpMode {
     public void loop() { // Runs constantly while the opmode is active
         follower.update(); // Updates that pathing follower to make the robot move in auto
 
-        Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
+        scaledPose = HelperFunctions.scalePose(follower.pose(), start);
         robotContainer.positionProvider.updateWithPose2D(HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.RADIANS, (follower.pose().heading()))));
         robotContainer.positionProvider.updateGoalPose();
         robotContainer.update(false); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
@@ -325,7 +325,6 @@ public class UpwardsOneTip extends OpMode {
 
     @Override
     public void stop() {
-        Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
-        blackboard.put("Robot Pose", HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.RADIANS, scaledPose.heading())));
+        blackboard.put("Robot Pose", HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.RADIANS, (scaledPose.heading()))));
     }
 }
