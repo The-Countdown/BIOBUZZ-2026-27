@@ -3,12 +3,6 @@ package org.firstinspires.ftc.teamcode.opMode.auto;
 
 // Autonomous Imports
 import com.pedropathing.api.Paths;
-import com.pedropathing.config.Modifier;
-import com.pedropathing.ivy.behaviors.BlockedBehavior;
-import com.pedropathing.ivy.behaviors.ConflictBehavior;
-import com.pedropathing.ivy.behaviors.InterruptedBehavior;
-import com.pedropathing.paths.curves.Line;
-import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
@@ -43,8 +37,6 @@ import org.firstinspires.ftc.teamcode.main.RobotContainer;
 import org.firstinspires.ftc.teamcode.main.Status;
 import org.firstinspires.ftc.teamcode.util.HelperFunctions;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.function.BooleanSupplier;
 
 @Autonomous
@@ -73,67 +65,87 @@ public class UpwardsOneTip extends OpMode {
     private Pose shootAfterGarden = poseFactory.of(55, 9, 180);
     private Pose moveInFrontOfFlower = poseFactory.of(22, 50, 85);
     private Pose moveInFrontOfFlowerControl1 = poseFactory.of(16, 11, 0);
-    private Pose intakeFromFlower = poseFactory.of(13, 50, -180);
+    private Pose intakeFromFlowerPose = poseFactory.of(13, 50, -180);
     private Pose backAwayFromFlower = poseFactory.of(17, 50, -180);
     private Pose park = poseFactory.of(10, 105, -90);
     private Pose parkControlPoint1 = poseFactory.of(15.6, 60, 0);
     private Pose parkControlPoint2 = poseFactory.of(9, 60, 0);
 
+    private Path
+        startPath,
+        startToBeforeGarden,
+        toGarden,
+        gardenToShoot,
+        shootToFlower,
+        intakeFromFlower,
+        backUpFromFlower,
+        goToPark;
+
+
+
     public Path startPath() {
-        return Paths.line(start, startPose).constant(start);
+        startPath = Paths.line(start, startPose).constant(start);
+        return startPath;
     }
     public Path startToBeforeGarden() {
-        return Paths.line(start, beforeGarden).linear(start, beforeGarden);
+        startToBeforeGarden = Paths.line(start, beforeGarden).linear(start, beforeGarden);
+        return startToBeforeGarden;
     }
 
     public Path toGarden() {
-        return Paths.line(beforeGarden, garden).linear(beforeGarden, garden);
+        toGarden = Paths.line(beforeGarden, garden).linear(beforeGarden, garden);
+        return toGarden;
     }
 
     public Path gardenToShoot() {
-        return Paths.line(garden, shootAfterGarden).reverseTangent();
+        gardenToShoot = Paths.line(garden, shootAfterGarden).reverseTangent();
+        return gardenToShoot;
     }
 
     public Path shootToFlower() {
-        return Paths.curve(shootAfterGarden, moveInFrontOfFlowerControl1, moveInFrontOfFlower).tangent();
+        shootToFlower = Paths.curve(shootAfterGarden, moveInFrontOfFlowerControl1, moveInFrontOfFlower).tangent();
+        return shootToFlower;
     }
 
     public Path intakeFromFlower() {
-        return Paths.line(moveInFrontOfFlower, intakeFromFlower).tangent();
+        intakeFromFlower = Paths.line(moveInFrontOfFlower, intakeFromFlowerPose).tangent();
+        return intakeFromFlower;
     }
 
     public Path backUpFromFlower() {
-        return Paths.line(intakeFromFlower, backAwayFromFlower).reverseTangent();
+        backUpFromFlower = Paths.line(intakeFromFlowerPose, backAwayFromFlower).reverseTangent();
+        return backUpFromFlower;
     }
 
     public Path goToPark() {
-        return Paths.curve(backAwayFromFlower, parkControlPoint1, parkControlPoint2, park).reverseTangent();
+        goToPark = Paths.curve(backAwayFromFlower, parkControlPoint1, parkControlPoint2, park).reverseTangent();
+        return goToPark;
     }
 
     public Path pathCommand(int pathIndex){
         switch (pathIndex) {
             case 0:
-                return startPath();
+                return startPath;
             case 1:
-                return startToBeforeGarden();
+                return startToBeforeGarden;
             case 2:
-                return toGarden();
+                return toGarden;
             case 3:
-                return gardenToShoot();
+                return gardenToShoot;
             case 4:
-                return shootToFlower();
+                return shootToFlower;
             case 5:
-                return intakeFromFlower();
+                return intakeFromFlower;
             case 6:
-                return backUpFromFlower();
+                return backUpFromFlower;
             case 7:
-                return intakeFromFlower();
+                return intakeFromFlower;
             case 8:
-                return backUpFromFlower();
+                return backUpFromFlower;
             case 9:
-                return goToPark();
+                return goToPark;
             default:
-                return startPath();
+                return startPath;
         }
     }
 
@@ -170,10 +182,10 @@ public class UpwardsOneTip extends OpMode {
     private Command autoRoutine() {
         return sequential( // list of *commands* to run in a row when executed
                 startSequence(),
-                follow(follower, startPath()).until(cancelPath).setDone(cancelPath).setInterruptedBehavior(InterruptedBehavior.END).setBlockedBehavior(BlockedBehavior.CANCEL).setConflictBehavior(ConflictBehavior.CANCEL),
+                follow(follower, startPath()),
                 shoot(),
                 waitMs(Constants.Flywheel.SPINUP_MS + Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS * 2),
-                follow(follower, startToBeforeGarden()).until(cancelPath).setDone(cancelPath).setInterruptedBehavior(InterruptedBehavior.END).setBlockedBehavior(BlockedBehavior.CANCEL).setConflictBehavior(ConflictBehavior.CANCEL),
+                follow(follower, startToBeforeGarden()),
                 waitMs(500),
                 follow(follower, toGarden()),
                 waitMs(500),
@@ -212,7 +224,7 @@ public class UpwardsOneTip extends OpMode {
         shootAfterGarden = HelperFunctions.scalePose(shootAfterGarden, start);
         moveInFrontOfFlower = HelperFunctions.scalePose(moveInFrontOfFlower, start);
         moveInFrontOfFlowerControl1 = HelperFunctions.scalePose(moveInFrontOfFlowerControl1, start);
-        intakeFromFlower = HelperFunctions.scalePose(intakeFromFlower, start);
+        intakeFromFlowerPose = HelperFunctions.scalePose(intakeFromFlowerPose, start);
         backAwayFromFlower = HelperFunctions.scalePose(backAwayFromFlower, start);
         park = HelperFunctions.scalePose(park, start);
         parkControlPoint1 = HelperFunctions.scalePose(parkControlPoint1, start);
@@ -226,7 +238,7 @@ public class UpwardsOneTip extends OpMode {
             shootAfterGarden = HelperFunctions.mirrorPoseAboutOrigin(shootAfterGarden);
             moveInFrontOfFlower = HelperFunctions.mirrorPoseAboutOrigin(moveInFrontOfFlower);
             moveInFrontOfFlowerControl1 = HelperFunctions.mirrorPoseAboutOrigin(moveInFrontOfFlowerControl1);
-            intakeFromFlower = HelperFunctions.mirrorPoseAboutOrigin(intakeFromFlower);
+            intakeFromFlowerPose = HelperFunctions.mirrorPoseAboutOrigin(intakeFromFlowerPose);
             backAwayFromFlower = HelperFunctions.mirrorPoseAboutOrigin(backAwayFromFlower);
             park = HelperFunctions.mirrorPoseAboutOrigin(park);
             parkControlPoint1 = HelperFunctions.mirrorPoseAboutOrigin(parkControlPoint1);
@@ -272,11 +284,11 @@ public class UpwardsOneTip extends OpMode {
             pathTimer.reset();
         }
 
+        // TODO: make path timer only start when it first gets jammed so that this will only happen when it is true for longer than 1000 not just true and the path is running for more than a second
         double distDiff = Math.abs(lastDistance - follower.remainingDistance());
-        cancelPath = () -> (distDiff < ((4 / 1000.0) * robotContainer.CURRENT_LOOP_TIME_MS) && follower.following() && pathTimer.milliseconds() > 1000);
-        if (distDiff < ((5 / 1000.0) * robotContainer.CURRENT_LOOP_TIME_MS) && follower.following() && pathTimer.milliseconds() > 1000){
-            Scheduler.cancel(follow(follower, pathCommand(follower.pathIndex())));
-        }
+        cancelPath = () -> (distDiff < ((5 / 1000.0) * robotContainer.CURRENT_LOOP_TIME_MS) && follower.following() && pathTimer.milliseconds() > 1000);
+        if (cancelPath.getAsBoolean()) Scheduler.cancel(follow(follower, pathCommand(follower.pathIndex())));
+
         lastDistance = follower.remainingDistance();
 
         // Log values to Panels and Driver Station
@@ -288,8 +300,7 @@ public class UpwardsOneTip extends OpMode {
         panelsTelemetry.debug("distDiff", distDiff);
         panelsTelemetry.debug("Distance to Endpoint", lastDistance);
         panelsTelemetry.debug("Current Path", follower.pathIndex());
-        panelsTelemetry.debug("should cancel", distDiff < ((4 / 1000.0) * robotContainer.CURRENT_LOOP_TIME_MS) && follower.following() && pathTimer.milliseconds() > 2000);
-        panelsTelemetry.debug("cancelPath", cancelPath.getAsBoolean());
+        panelsTelemetry.debug("Should Cancel", cancelPath.getAsBoolean());
         panelsTelemetry.addLine("");
         panelsTelemetry.debug("Path1", follow(follower, startPath()));
         panelsTelemetry.debug("calculatedPath", follow(follower, pathCommand(follower.pathIndex())));
