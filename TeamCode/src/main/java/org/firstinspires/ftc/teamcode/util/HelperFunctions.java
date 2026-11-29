@@ -19,7 +19,7 @@ public class HelperFunctions {
     }
 
     public static Pose2D pedroPathingToAudienceOrigin(Pose2D pose){
-        return new Pose2D(DistanceUnit.CM, pose.getX(DistanceUnit.CM) - 182.88, pose.getY(DistanceUnit.CM) - 182.88, AngleUnit.DEGREES, -HelperFunctions.normalizeAngle(pose.getHeading(AngleUnit.DEGREES) + 90));
+        return new Pose2D(DistanceUnit.CM, pose.getX(DistanceUnit.CM) - 182.88, pose.getY(DistanceUnit.CM) - 182.88, AngleUnit.DEGREES, HelperFunctions.normalizeAngle(pose.getHeading(AngleUnit.DEGREES) - 90));
     }
 
     public static Pose2D audienceOriginToPedroPathing(Pose2D pose){
@@ -27,7 +27,7 @@ public class HelperFunctions {
     }
 
     public static Pose mirrorPoseAboutOrigin(Pose point) {
-        return new Pose(Math.abs(point.x() - 144), Math.abs(point.y() - 144), Math.PI - point.heading());
+        return new Pose(Math.abs(point.x() - 144), Math.abs(point.y() - 144), Math.PI + point.heading());
     }
 
     public static Pose2D mirrorPose2DAboutOrigin(Pose2D pose) {

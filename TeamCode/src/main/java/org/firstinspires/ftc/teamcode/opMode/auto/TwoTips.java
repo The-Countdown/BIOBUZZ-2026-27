@@ -59,10 +59,10 @@ public class TwoTips extends OpMode {
     private Pose beforeGarden = poseFactory.of(15, 7, 180);
     private Pose garden = poseFactory.of(7.5, 7, 180);
     private Pose shootAfterGarden = poseFactory.of(55, 9, 180);
-    private Pose moveInFrontOfFlower = poseFactory.of(22, 50, 85);
+    private Pose moveInFrontOfFlower = poseFactory.of(22, 53, 85);
     private Pose moveInFrontOfFlowerControl1 = poseFactory.of(16, 11, 0);
-    private Pose intakeFromFlower = poseFactory.of(13, 50, -180);
-    private Pose backAwayFromFlower = poseFactory.of(17, 50, -180);
+    private Pose intakeFromFlower = poseFactory.of(14, 53, -180);
+    private Pose backAwayFromFlower = poseFactory.of(17, 53, -180);
     private Pose goToTheFlowerAtTheTop = poseFactory.of(47.3009, 127.2382, 90);
     private Pose goToTheFlowerAtTheTopControl1 = poseFactory.of(19.0379, 141.5, 0);
     private Pose goToTheFlowerAtTheTopControl2 = poseFactory.of(48.0717, 86.3854, 0);
