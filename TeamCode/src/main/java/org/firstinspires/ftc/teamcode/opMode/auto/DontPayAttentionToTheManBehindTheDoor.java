@@ -15,8 +15,6 @@ import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
-import androidx.appcompat.widget.ThemedSpinnerAdapter;
-
 import com.pedropathing.follower.*;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.*;
@@ -55,42 +53,43 @@ public class DontPayAttentionToTheManBehindTheDoor extends OpMode {
     int pathNumber = 1;
 
     // Poses
-    private Pose start = poseFactory.of(58.1466, 133.579, 90);
-    private Pose startPose = poseFactory.of(59, 9, 180);
-    private Pose shootAndIntake = poseFactory.of(46.519, 135.1037, 90);
-    private Pose shootAndIntakeControl1 = poseFactory.of(57.8917, 104.2911, 90);
-    private Pose shootAndIntakeControl2 = poseFactory.of(45.2134, 109.4294, 0);
-    private  Pose moveFarAwayFromTheFlower = poseFactory.of(46.519, 132, 90);
-    private  Pose moveAwayFromTheFlower = poseFactory.of(46.519, 134, 90);
-    private Pose moveInTheFlowerAfterShootAndIntake = poseFactory.of(46.519, 135.1037, 90);
-    private Pose park = poseFactory.of(9.7577, 117.0937, 92.6627);
-    private Pose parkControl1 = poseFactory.of(46.8488, 110.4464, 0);
-    private Pose parkControl2 = poseFactory.of(56.481, 107.6408, 0);
-    private Pose parkControl3 = poseFactory.of(22.5037, 139.4101, 0);
-    private Pose parkControl4 = poseFactory.of(8.6227, 141.5, 0);
-
-    public Path startPath() {
-        return Paths.line(start, startPose).constant(start);
-    }
+    private Pose start = poseFactory.of(60.1144, 133.2212, 90);
+    private Pose goShoot = poseFactory.of(46.3401, 124.3704, 90);
+    private Pose goShootControl1 = poseFactory.of(62.6841, 113.9706, 0);
+    private Pose flowerIntake = poseFactory.of(46.4312, 134, 89.564);
+    private Pose out = poseFactory.of(46.3248, 132.2875, 88.497);
+    private Pose inAndShoot = poseFactory.of(46.4344, 134, 88.4509);
+    private Pose outAndProciscusUp = poseFactory.of(46.2511, 118.8091, 89.4009);
+    private Pose stayInCorner = poseFactory.of(8.9126, 129.1116, 90);
+    private Pose stayInCornerControl1 = poseFactory.of(32.1959, 132.1893, 0);
+    private Pose park = poseFactory.of(8.8143, 113.0727, 89.6487);
 
     public Path initallyShoot() {
-        return Paths.curve(start, shootAndIntakeControl1, shootAndIntakeControl2, shootAndIntake).constant(shootAndIntake);
+        return Paths.curve(start, goShootControl1, goShoot).constant(goShoot);
     }
 
-    public Path parkInTheZone() {
-        return Paths.curve(moveAwayFromTheFlower, parkControl1, parkControl2, parkControl3, parkControl4, park).reverseTangent();
-    }
-    
-    public Path outAndIn() {
-        return Paths.line(shootAndIntake, moveAwayFromTheFlower).reverseTangent();
-    }
-    
-    public Path inAndOut() {
-        return Paths.line(moveAwayFromTheFlower, moveInTheFlowerAfterShootAndIntake).tangent();
+    public Path goIntoFlower() {
+        return Paths.line(goShoot, flowerIntake).tangent();
     }
 
-    public Path outOfTheFlower() {
-        return Paths.line(shootAndIntake, moveAwayFromTheFlower).reverseTangent();
+    public Path jiggleOut() {
+        return Paths.line(flowerIntake, out).reverseTangent();
+    }
+
+    public Path intoFlower() {
+        return Paths.line(out, inAndShoot).tangent();
+    }
+
+    public Path putProbiscusUp() {
+        return Paths.line(inAndShoot, outAndProciscusUp).reverseTangent();
+    }
+
+    public Path getOutOfWay() {
+        return Paths.curve(outAndProciscusUp, stayInCornerControl1, stayInCorner).constant(stayInCorner);
+    }
+
+    public Path park() {
+        return Paths.line(stayInCorner, park).reverseTangent();
     }
 
     // Action Creation
@@ -112,19 +111,6 @@ public class DontPayAttentionToTheManBehindTheDoor extends OpMode {
         });
     }
 
-    Command intakeOn() {
-        return instant(() -> {
-            robotContainer.delayedActionManager.schedule(() -> robotContainer.intake.on(), 1000);
-        });
-    }
-
-    Command intakeOff() {
-        return instant(() -> {
-            waitMs(1000);
-            robotContainer.intake.off();
-        });
-    }
-
     Command startSequence() {
         return instant(() -> {
             robotContainer.proboscis.up();
@@ -140,23 +126,26 @@ public class DontPayAttentionToTheManBehindTheDoor extends OpMode {
     private Command autoRoutine() {
         return sequential( // list of *commands* to run in a row when executed
                 startSequence(),
-                waitMs(6000),
-                follow(follower, startPath()),
-                shoot(),
-                waitMs(500),
-                proboscisDown(),
-                intakeOff(),
+                waitMs(8000),
                 follow(follower, initallyShoot()),
-                waitMs(200),
-                intakeOn(),
+                shoot(),
+                waitMs(Constants.Flywheel.SPINUP_MS),
+                proboscisDown(),
+                follow(follower, goIntoFlower()),
                 waitMs(200),
                 shoot(),
-                waitMs(500),
-                follow(follower, outAndIn()),
+                waitMs(Constants.Flywheel.SPINUP_MS),
+                follow(follower, jiggleOut()),
                 waitMs(300),
-                follow(follower,inAndOut()),
-                follow(follower, parkInTheZone()),
-                proboscisUp()
+                follow(follower, intoFlower()),
+                waitMs(250),
+                shoot(),
+                follow(follower, intoFlower()),
+                waitMs(200),
+                follow(follower, putProbiscusUp()),
+                proboscisUp(),
+                follow(follower, getOutOfWay()),
+                follow(follower, park())
         );
     }
 
@@ -169,33 +158,27 @@ public class DontPayAttentionToTheManBehindTheDoor extends OpMode {
         }
 
         start = HelperFunctions.scalePose(start, start);
-        startPose = HelperFunctions.scalePose(startPose, start);
-        shootAndIntake = HelperFunctions.scalePose(shootAndIntake, start);
-        shootAndIntakeControl1 = HelperFunctions.scalePose(shootAndIntakeControl1, start);
-        shootAndIntakeControl2 = HelperFunctions.scalePose(shootAndIntakeControl2, start);
+        goShoot = HelperFunctions.scalePose(goShoot, start);
+        goShootControl1 = HelperFunctions.scalePose(goShootControl1, start);
+        flowerIntake = HelperFunctions.scalePose(flowerIntake, start);
+        out = HelperFunctions.scalePose(out, start);
+        inAndShoot = HelperFunctions.scalePose(inAndShoot, start);
+        outAndProciscusUp = HelperFunctions.scalePose(outAndProciscusUp, start);
+        stayInCorner = HelperFunctions.scalePose(stayInCorner, start);
+        stayInCornerControl1 =  HelperFunctions.scalePose(stayInCornerControl1, start);
         park = HelperFunctions.scalePose(park, start);
-        parkControl1 = HelperFunctions.scalePose(parkControl1, start);
-        parkControl2 = HelperFunctions.scalePose(parkControl2, start);
-        parkControl3 =  HelperFunctions.scalePose(parkControl3, start);
-        parkControl4 = HelperFunctions.scalePose(parkControl4, start);
-        moveFarAwayFromTheFlower = HelperFunctions.scalePose(moveFarAwayFromTheFlower, start);
-        moveAwayFromTheFlower = HelperFunctions.scalePose(moveAwayFromTheFlower, start);
-        moveInTheFlowerAfterShootAndIntake = HelperFunctions.scalePose(moveInTheFlowerAfterShootAndIntake, start);
 
         if (Status.alliance == Constants.Game.ALLIANCE.BLUE) {
             start = HelperFunctions.mirrorPoseAboutOrigin(start);
-            startPose = HelperFunctions.mirrorPoseAboutOrigin(startPose);
-            shootAndIntake = HelperFunctions.mirrorPoseAboutOrigin(shootAndIntake);
+            goShoot = HelperFunctions.mirrorPoseAboutOrigin(goShoot);
+            goShootControl1 = HelperFunctions.mirrorPoseAboutOrigin(goShootControl1);
+            flowerIntake = HelperFunctions.mirrorPoseAboutOrigin(flowerIntake);
+            out = HelperFunctions.mirrorPoseAboutOrigin(out);
+            inAndShoot = HelperFunctions.mirrorPoseAboutOrigin(inAndShoot);
+            outAndProciscusUp = HelperFunctions.mirrorPoseAboutOrigin(outAndProciscusUp);
+            stayInCorner = HelperFunctions.mirrorPoseAboutOrigin(stayInCorner);
+            stayInCornerControl1 = HelperFunctions.mirrorPoseAboutOrigin(stayInCornerControl1);
             park = HelperFunctions.mirrorPoseAboutOrigin(park);
-            shootAndIntakeControl1 = HelperFunctions.mirrorPoseAboutOrigin(shootAndIntakeControl1);
-            shootAndIntakeControl2 = HelperFunctions.mirrorPoseAboutOrigin(shootAndIntakeControl2);
-            parkControl1 = HelperFunctions.mirrorPoseAboutOrigin(parkControl1);
-            parkControl2 = HelperFunctions.mirrorPoseAboutOrigin(parkControl2);
-            parkControl3 = HelperFunctions.mirrorPoseAboutOrigin(parkControl3);
-            parkControl4 = HelperFunctions.mirrorPoseAboutOrigin(parkControl4);
-            moveFarAwayFromTheFlower = HelperFunctions.mirrorPoseAboutOrigin(moveFarAwayFromTheFlower);
-            moveAwayFromTheFlower = HelperFunctions.mirrorPoseAboutOrigin(moveAwayFromTheFlower);
-            moveInTheFlowerAfterShootAndIntake = HelperFunctions.mirrorPoseAboutOrigin(moveInTheFlowerAfterShootAndIntake);
         }
 
         robotContainer.init();
@@ -218,18 +201,16 @@ public class DontPayAttentionToTheManBehindTheDoor extends OpMode {
         robotContainer.start(this, false);
         RobotContainer.HardwareDevices.turretMotor.setPower(0);
         schedule(autoRoutine()); // This will schedule the auto routine that you had previously created to run in sequence
-        Status.flywheelToggle = true;
-
     }
 
     @Override
     public void loop() { // Runs constantly while the opmode is active
         follower.update(); // Updates that pathing follower to make the robot move in auto
-        robotContainer.positionProvider.updateGoalPose();
+
         Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
-        robotContainer.positionProvider.updateWithPose2D(new Pose2D(DistanceUnit.INCH, (scaledPose.x() - 72), (scaledPose.y() - 72), AngleUnit.DEGREES, -HelperFunctions.normalizeAngle(Math.toDegrees(follower.pose().heading()) + 90)));
+        robotContainer.positionProvider.updateWithPose2D(HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.RADIANS, (follower.pose().heading()))));
+        robotContainer.positionProvider.updateGoalPose();
         robotContainer.update(false); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
-        Scheduler.execute(); // Checks which command should be running right now in the list of your commands that you configured in the start function
 
 
         // Log values to Panels and Driver Station

@@ -54,22 +54,22 @@ public class TwoTips extends OpMode {
 
 
     // Poses
-    private Pose start = poseFactory.of(63, 6.5, 180);
+    private Pose start = poseFactory.of(63, 7.5, 180);
     private Pose startPose = poseFactory.of(59, 9, 180);
     private Pose beforeGarden = poseFactory.of(15, 7, 180);
     private Pose garden = poseFactory.of(7.5, 7, 180);
     private Pose shootAfterGarden = poseFactory.of(55, 9, 180);
-    private Pose moveInFrontOfFlower = poseFactory.of(22, 50, 85);
+    private Pose moveInFrontOfFlower = poseFactory.of(22, 53, 85);
     private Pose moveInFrontOfFlowerControl1 = poseFactory.of(16, 11, 0);
-    private Pose intakeFromFlower = poseFactory.of(13, 50, -180);
-    private Pose backAwayFromFlower = poseFactory.of(17, 50, -180);
+    private Pose intakeFromFlower = poseFactory.of(14, 53, -180);
+    private Pose backAwayFromFlower = poseFactory.of(17, 53, -180);
     private Pose goToTheFlowerAtTheTop = poseFactory.of(47.3009, 127.2382, 90);
     private Pose goToTheFlowerAtTheTopControl1 = poseFactory.of(19.0379, 141.5, 0);
     private Pose goToTheFlowerAtTheTopControl2 = poseFactory.of(48.0717, 86.3854, 0);
-    private Pose point11 = poseFactory.of(47.3476, 131.4899, -90.6298);
-    private Pose point12 = poseFactory.of(47.3, 126.7, -90.5693);
-    private Pose point13 = poseFactory.of(47.35, 131.6644, -90.577);
-    private Pose point14 = poseFactory.of(47.3451, 113.7524, 89.9843);
+    private Pose goIntoTopFlower = poseFactory.of(47.3476, 131.4899, -90.6298);
+    private Pose jiggleTheTopFlower = poseFactory.of(47.3, 126.7, -90.5693);
+    private Pose backUpFromTheTopFlower = poseFactory.of(47.35, 131.6644, -90.577);
+    private Pose putTheProbiscusUp = poseFactory.of(47.3451, 113.7524, 89.9843);
     private Pose park = poseFactory.of(9.8787, 111.7182, 3.1078);
 
 
@@ -106,19 +106,19 @@ public class TwoTips extends OpMode {
     }
 
     public Path moveInTheFlowerNumber2() {
-        return Paths.line(goToTheFlowerAtTheTop, point11).reverseTangent();
+        return Paths.line(goToTheFlowerAtTheTop, goIntoTopFlower).tangent();
     }
 
     public Path jiggleInAndOutOfTheFlower1() {
-        return Paths.line(point11, point12).tangent();
+        return Paths.line(goIntoTopFlower, jiggleTheTopFlower).reverseTangent();
     }
 
     public Path thePathThatPutsTheProboscisUp() {
-        return Paths.line(point12, point13).reverseTangent();
+        return Paths.line(jiggleTheTopFlower, backUpFromTheTopFlower).reverseTangent();
     }
 
     public Path parkPath() {
-        return Paths.line(point14, park).reverseTangent();
+        return Paths.line(putTheProbiscusUp, park).reverseTangent();
     }
 
     // Action Creation
@@ -211,10 +211,10 @@ public class TwoTips extends OpMode {
         goToTheFlowerAtTheTop = HelperFunctions.scalePose(goToTheFlowerAtTheTop, start);
         goToTheFlowerAtTheTopControl1 = HelperFunctions.scalePose(goToTheFlowerAtTheTopControl1, start);
         goToTheFlowerAtTheTopControl2 = HelperFunctions.scalePose(goToTheFlowerAtTheTopControl2, start);
-        point11 = HelperFunctions.scalePose(point11, start);
-        point12 = HelperFunctions.scalePose(point12, start);
-        point13 = HelperFunctions.scalePose(point13, start);
-        point14 = HelperFunctions.scalePose(point14, start);
+        goIntoTopFlower = HelperFunctions.scalePose(goIntoTopFlower, start);
+        jiggleTheTopFlower = HelperFunctions.scalePose(jiggleTheTopFlower, start);
+        backUpFromTheTopFlower = HelperFunctions.scalePose(backUpFromTheTopFlower, start);
+        putTheProbiscusUp = HelperFunctions.scalePose(putTheProbiscusUp, start);
         park = HelperFunctions.scalePose(park, start);
 
         if (Status.alliance == Constants.Game.ALLIANCE.BLUE) {
@@ -230,10 +230,10 @@ public class TwoTips extends OpMode {
             goToTheFlowerAtTheTop = HelperFunctions.mirrorPoseAboutOrigin(goToTheFlowerAtTheTop);
             goToTheFlowerAtTheTopControl1 = HelperFunctions.mirrorPoseAboutOrigin(goToTheFlowerAtTheTopControl1);
             goToTheFlowerAtTheTopControl2 = HelperFunctions.mirrorPoseAboutOrigin(goToTheFlowerAtTheTopControl2);
-            point11 = HelperFunctions.mirrorPoseAboutOrigin(point11);
-            point12 = HelperFunctions.mirrorPoseAboutOrigin(point12);
-            point13 = HelperFunctions.mirrorPoseAboutOrigin(point13);
-            point14 = HelperFunctions.mirrorPoseAboutOrigin(point14);
+            goIntoTopFlower = HelperFunctions.mirrorPoseAboutOrigin(goIntoTopFlower);
+            jiggleTheTopFlower = HelperFunctions.mirrorPoseAboutOrigin(jiggleTheTopFlower);
+            backUpFromTheTopFlower = HelperFunctions.mirrorPoseAboutOrigin(backUpFromTheTopFlower);
+            putTheProbiscusUp = HelperFunctions.mirrorPoseAboutOrigin(putTheProbiscusUp);
             park = HelperFunctions.mirrorPoseAboutOrigin(park);
         }
 
