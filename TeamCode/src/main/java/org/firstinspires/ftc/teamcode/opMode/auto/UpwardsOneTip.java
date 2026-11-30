@@ -59,16 +59,16 @@ public class UpwardsOneTip extends OpMode {
     // Poses
     private Pose start = poseFactory.of(63, 7.5, 180);
     private Pose startPose = poseFactory.of(59, 9, 180);
-    private Pose beforeGarden = poseFactory.of(15, 7, 180);
-    private Pose garden = poseFactory.of(7.5, 7, 180);
-    private Pose shootAfterGarden = poseFactory.of(59, 9, 180);
-    private Pose moveInFrontOfFlower = poseFactory.of(23, 53, 85);
-    private Pose moveInFrontOfFlowerControl1 = poseFactory.of(16, 11, 0);
-    private Pose intakeFromFlowerPose = poseFactory.of(12, 53, -180);
-    private Pose backAwayFromFlower = poseFactory.of(16, 53, -180);
-    private Pose park = poseFactory.of(10, 105, -90);
-    private Pose parkControlPoint1 = poseFactory.of(15.6, 60, 0);
-    private Pose parkControlPoint2 = poseFactory.of(9, 60, 0);
+    private Pose beforeGarden = poseFactory.of(18, 7, 180);
+    private Pose garden = poseFactory.of(10.5, 7, 180);
+    private Pose shootAfterGarden = poseFactory.of(58, 9, 180);
+    private Pose moveInFrontOfFlower = poseFactory.of(26, 53, -90);
+    private Pose moveInFrontOfFlowerControl1 = poseFactory.of(19, 11, 0);
+    private Pose intakeFromFlowerPose = poseFactory.of(15, 53, -180);
+    private Pose backAwayFromFlower = poseFactory.of(19, 53, -180);
+    private Pose park = poseFactory.of(13, 105, -90);
+    private Pose parkControlPoint1 = poseFactory.of(18.6, 60, 0);
+    private Pose parkControlPoint2 = poseFactory.of(12, 60, 0);
     private Pose scaledPose;
 
     private Path

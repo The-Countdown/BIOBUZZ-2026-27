@@ -130,7 +130,6 @@ public class Turret extends RobotContainer.HardwareDevices {
     }
 
     public void pointAtGoal() {
-        if (Math.abs(Status.currentY) > 24 * 2.54) {
 
         double xDiff = (Status.goalPose.getX(DistanceUnit.CM) - Status.currentX);
         double yDiff = (Status.goalPose.getY(DistanceUnit.CM) - Status.currentY);
@@ -138,9 +137,6 @@ public class Turret extends RobotContainer.HardwareDevices {
         angleToFaceGoal = 90 * Math.signum(xDiff) -(Math.atan(yDiff/xDiff) * (180 / Math.PI)) + Status.currentHeading;
 
         setTargetAngle(HelperFunctions.normalizeAngle(angleToFaceGoal));
-        } else {
-            setTargetAngle(HelperFunctions.normalizeAngle(targetPositionDegrees));
-        }
     }
 
     public boolean atTarget() {

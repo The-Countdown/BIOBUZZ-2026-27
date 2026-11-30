@@ -31,7 +31,7 @@ public class PedroPathingConstants {
 
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("pinpoint");
-        c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD);
+        c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         c.xPodOffset.set(Constants.System.PINPOINT_X_OFFSET_MM);
         c.yPodOffset.set(Constants.System.PINPOINT_Y_OFFSET_MM);
         c.xPodDirection.set(Constants.System.PINPOINT_X_ENCODER_DIRECTION);
@@ -41,9 +41,9 @@ public class PedroPathingConstants {
     });
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
-                Controller primaryTranslationalForward = Controller.proportional(0.375);
-                Controller secondaryTranslationalForward = Controller.proportional(0.125);
-                Controller primaryTranslationalLateral = Controller.proportional(0.285);
+                Controller primaryTranslationalForward = Controller.proportional(0.3);
+                Controller secondaryTranslationalForward = Controller.proportional(0.1);
+                Controller primaryTranslationalLateral = Controller.proportional(0.260);
                 Controller secondaryTranslationalLateral = Controller.proportional(0.075);
 
                 c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
@@ -52,7 +52,7 @@ public class PedroPathingConstants {
                 c.coast.set(Controller.proportionalFeedforward(0.0085));
                 c.brake.set(Controller.proportionalFeedforward(0.0075));
 
-                c.headingFeedback.set(Controller.proportional(5.5));
+                c.headingFeedback.set(Controller.proportional(4.5));
                 c.headingBrakeCoefficients.set(Vector2D.cartesian(0.055, 0.005));
 
                 c.linearBrakeCoefficients.set(Matrix.diag(0.075, 0.0495));
