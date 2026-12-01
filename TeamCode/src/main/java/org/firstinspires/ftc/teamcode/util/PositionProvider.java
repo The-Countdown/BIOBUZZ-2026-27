@@ -15,9 +15,8 @@ public class PositionProvider {
 
     }
 
-    public void getRotatedRobotPose() {
+    public void getRotatedRobotPose(double newHeading) {
         // Rotate the odPose by the betterIMU offset
-        double newHeading = Status.currentHeading; //RobotContainer.HardwareDevices.betterIMU.getHeading();
         double headingDiff = Math.toRadians(newHeading - Status.currentHeading);
         double newX = Status.currentX * Math.cos(-headingDiff) - Status.currentY * Math.sin(-headingDiff);
         double newY = Status.currentY * Math.cos(-headingDiff) + Status.currentX * Math.sin(-headingDiff);
@@ -46,7 +45,7 @@ public class PositionProvider {
         Status.currentVelocityY = RobotContainer.HardwareDevices.pinpoint.getVelY(DistanceUnit.CM);
         Status.currentVelocityHeading = RobotContainer.HardwareDevices.pinpoint.getHeadingVelocity(UnnormalizedAngleUnit.DEGREES);
 
-        if (Status.useBetterIMU) getRotatedRobotPose();
+        if (Status.useBetterIMU) getRotatedRobotPose(Status.currentHeading); //RobotContainer.HardwareDevices.betterIMU.getHeading());
     }
 
     public void updateGoalPose(){

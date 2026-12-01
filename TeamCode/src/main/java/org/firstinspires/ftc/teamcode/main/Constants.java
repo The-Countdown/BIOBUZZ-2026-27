@@ -83,9 +83,9 @@ public class Constants {
     public static class Control {
         public static double
             JOYSTICK_SCALER_EXPONENT = 1.0,
-            JOYSTICK_ROTATION_SCALER_EXPONENT = 4.0,
+            JOYSTICK_ROTATION_SCALER_EXPONENT = 1.0,
             MAX_DRIVE_ACCELERATION = 1,
-            ROTATION_SCALER = 0.5;
+            ROTATION_SCALER = 0.65;
     }
 
     @Configurable
@@ -155,8 +155,8 @@ public class Constants {
             DOWN = 0.575,
             FOLLOWER_OFFSET = 0.075;
         public static int
-            POSITION_CHANGE_MS = 250,
-            TICK_NUMBER = 2;
+            POSITION_CHANGE_MS = 200,
+            TICK_NUMBER = 1;
     }
 
     @Configurable
@@ -192,7 +192,7 @@ public class Constants {
     public static class Flywheel {
         public static double
             GEAR_RATIO = 3.0/4.0,
-            KP = 0.007,
+            KP = 0.01,
             KI = 0.0,
             KD = 0.0,
             KF = 1.0,
@@ -200,11 +200,11 @@ public class Constants {
             DESIRED_MAX_HEIGHT = 0.0,
             POWER_VELOCITY_MULTIPLIER = 1;
         public static double[]
-            SPEED_TABLE = {0.485, 0.505, 0.515, 0.54, 0.56, 0.61, 0.63},
+            SPEED_TABLE = {0.49, 0.51, 0.525, 0.54, 0.56, 0.615, 0.635},
             SPEED_TABLE_DISTANCES = {90, 120, 135, 150, 185, 230, 250};
         public static int
             MAX_VELOCITY = (int) (6000 * GEAR_RATIO * Robot.MOTOR_TICKS_PER_REVOLUTION) / 60, // 2100
-            SPINUP_MS = 2000,
+            SPINUP_MS = 1500,
             SHOOT_MS = 200;
     }
 

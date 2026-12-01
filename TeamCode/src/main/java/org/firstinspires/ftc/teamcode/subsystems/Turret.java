@@ -85,7 +85,7 @@ public class Turret extends RobotContainer.HardwareDevices {
              if (Status.manualControl && robotContainer.operatorController.rightStickX() != 0) {
                  // Manual turret turning
                  manualTurretPos -= robotContainer.operatorController.rightStickX() != 0 ? (Constants.Turret.SPEED_FACTOR * robotContainer.CURRENT_LOOP_TIME_MS) * robotContainer.operatorController.rightStickX() : 0;
-                 manualTurretPos = HelperFunctions.clamp(manualTurretPos, Constants.Turret.MIN_ANGLE, Constants.Turret.MIN_ANGLE);
+                 manualTurretPos = HelperFunctions.clamp(manualTurretPos, Constants.Turret.MIN_ANGLE, Constants.Turret.MAX_ANGLE);
                  robotContainer.turret.setTargetAngle(manualTurretPos);
              } else if (!Status.manualControl) {
                  robotContainer.turret.pointAtGoal();

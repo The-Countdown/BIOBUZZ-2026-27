@@ -40,6 +40,12 @@ public class Tongue extends RobotContainer.HardwareDevices{
     }
 
     public void tick(){
+        if (Constants.Tongue.TICK_NUMBER == 1){
+            tongueServos.setOffsetMirroredPositions(Constants.Tongue.UP, Constants.Tongue.DOWN, Constants.Tongue.FOLLOWER_OFFSET);
+            robotContainer.delayedActionManager.schedule(() -> tongueServos.setOffsetMirroredPositions(Constants.Tongue.DOWN, Constants.Tongue.UP, Constants.Tongue.FOLLOWER_OFFSET), Constants.Flywheel.SHOOT_MS);
+            return;
+        }
+
         if (tickNum != Constants.Tongue.TICK_NUMBER + 1) {
             robotContainer.delayedActionManager.schedule(() -> tick(), Constants.Flywheel.SHOOT_MS / Constants.Tongue.TICK_NUMBER);
         }
