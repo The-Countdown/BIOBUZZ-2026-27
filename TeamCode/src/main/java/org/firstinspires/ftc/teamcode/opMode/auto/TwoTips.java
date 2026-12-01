@@ -62,20 +62,20 @@ public class TwoTips extends OpMode {
     private Pose shootAfterGarden = poseFactory.of(57, 9, 180);
     private Pose moveInFrontOfFlower = poseFactory.of(23, 47, 180);
     private Pose moveInFrontOfFlowerControl1 = poseFactory.of(19, 11, 180);
-    private Pose intakeFromFlowerPose = poseFactory.of(16, 47, 180);
+    private Pose intakeFromFlowerPose = poseFactory.of(14, 47, 180);
     private Pose backAwayFromFlower = poseFactory.of(19, 47, 180);
     private Pose noHitHive = poseFactory.of(13, 200, 90);
-    private Pose goToTheFlowerAtTheTop = poseFactory.of(50, 127.24, 90);
+    private Pose goToTheFlowerAtTheTop = poseFactory.of(50, 124, 90);
     private Pose goToTheFlowerAtTheTopControl1 = poseFactory.of(19, 141.5, 90);
-    private Pose goToTheFlowerAtTheTopControl2 = poseFactory.of(48, 86.3854, 90);
-    private Pose goIntoTopFlower = poseFactory.of(50, 130, 90);
-    private Pose jiggleTheTopFlower = poseFactory.of(50, 126, 90);
-    private Pose backUpFromTheTopFlower = poseFactory.of(50, 130, 90);
-    private Pose putTheProbiscusUp = poseFactory.of(50, 113.7524, 90);
+    private Pose goToTheFlowerAtTheTopControl2 = poseFactory.of(50, 86.3854, 90);
+    private Pose goIntoTopFlower = poseFactory.of(48.5, 130, 90);
+    private Pose jiggleTheTopFlower = poseFactory.of(48.5, 128, 90);
+    private Pose backUpFromTheTopFlower = poseFactory.of(48.5, 130, 90);
+    private Pose putTheProbiscusUp = poseFactory.of(48.5, 113.7524, 90);
     private Pose park = poseFactory.of(12, 111.7182, -90);
 
     public Path startPath() {
-        return Paths.line(start, startPose).constant(start);
+        return Paths.line(start, startPose).constant(Math.toRadians(start.heading()));
     }
     public Path startToBeforeGarden() {
         return Paths.line(start, beforeGarden).linear(start, beforeGarden);
@@ -94,7 +94,7 @@ public class TwoTips extends OpMode {
     }
 
     public Path shootToFlower() {
-        return Paths.curve(shootAfterGarden, moveInFrontOfFlowerControl1, moveInFrontOfFlower).constant(0);
+        return Paths.curve(shootAfterGarden, moveInFrontOfFlowerControl1, moveInFrontOfFlower).constant(Math.toRadians(moveInFrontOfFlower.heading()));
     }
 
     public Path intakeFromFlower() {
@@ -110,7 +110,7 @@ public class TwoTips extends OpMode {
     }
 
     public Path goToTheFlower() {
-        return Paths.curve(backAwayFromFlower, goToTheFlowerAtTheTopControl1, goToTheFlowerAtTheTopControl2, goToTheFlowerAtTheTop).constant(goToTheFlowerAtTheTop);
+        return Paths.curve(backAwayFromFlower, goToTheFlowerAtTheTopControl1, goToTheFlowerAtTheTopControl2, goToTheFlowerAtTheTop).constant(Math.toRadians(goToTheFlowerAtTheTop.heading()));
     }
 
     public Path moveInTheFlowerNumber2() {
@@ -281,29 +281,29 @@ public class TwoTips extends OpMode {
         follower.update(); // Updates that pathing follower to make the robot move in auto
         robotContainer.positionProvider.updateGoalPose();
         Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
-        robotContainer.positionProvider.updateWithPose2D(HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.DEGREES, (follower.pose().heading()))));
+        robotContainer.positionProvider.updateWithPose2D(HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.RADIANS, (follower.pose().heading()))));
         robotContainer.update(false); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
         Scheduler.execute(); // Checks which command should be running right now in the list of your commands that you configured in the start function
 
 
         // Log values to Panels and Driver Station
-        panelsTelemetry.debug("Turret Target", robotContainer.turret.getTargetPosition());
-        panelsTelemetry.debug("Turret Target Degrees", robotContainer.turret.getTargetPositionDegrees());
-        panelsTelemetry.debug("Path Timer", pathTimer.milliseconds());
-        panelsTelemetry.debug("Holding", holding);
+//        panelsTelemetry.debug("Turret Target", robotContainer.turret.getTargetPosition());
+//        panelsTelemetry.debug("Turret Target Degrees", robotContainer.turret.getTargetPositionDegrees());
+//        panelsTelemetry.debug("Path Timer", pathTimer.milliseconds());
+//        panelsTelemetry.debug("Holding", holding);
 
-        panelsTelemetry.debug("Path Number", pathNumber);
-        panelsTelemetry.debug("X", follower.pose().x());
-        panelsTelemetry.debug("Y", follower.pose().y());
-        panelsTelemetry.debug("Heading", follower.pose().heading());
-        panelsTelemetry.debug("Current Pose", Status.currentPose);
-        panelsTelemetry.debug("Goal Pose", Status.goalPose);
-        panelsTelemetry.debug("Goal Pose get X", Status.goalPose.getX(DistanceUnit.CM));
-        panelsTelemetry.debug("Goal Pose get Y", Status.goalPose.getY(DistanceUnit.CM));
+//        panelsTelemetry.debug("Path Number", pathNumber);
+//        panelsTelemetry.debug("X", follower.pose().x());
+//        panelsTelemetry.debug("Y", follower.pose().y());
+//        panelsTelemetry.debug("Heading", follower.pose().heading());
+//        panelsTelemetry.debug("Current Pose", Status.currentPose);
+//        panelsTelemetry.debug("Goal Pose", Status.goalPose);
+//        panelsTelemetry.debug("Goal Pose get X", Status.goalPose.getX(DistanceUnit.CM));
+//        panelsTelemetry.debug("Goal Pose get Y", Status.goalPose.getY(DistanceUnit.CM));
         panelsTelemetry.debug("Current Pose X", Status.currentX);
         panelsTelemetry.debug("Current Pose Y", Status.currentY);
         panelsTelemetry.debug("Current Heading", Status.currentHeading);
-        panelsTelemetry.debug("angle to face the goal", robotContainer.turret.angleToFaceGoal);
+//        panelsTelemetry.debug("angle to face the goal", robotContainer.turret.angleToFaceGoal);
 
         panelsTelemetry.addData("Follower Mode", follower.mode());
         panelsTelemetry.update(telemetry);
