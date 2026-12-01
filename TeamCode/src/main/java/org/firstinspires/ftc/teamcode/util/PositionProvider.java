@@ -53,15 +53,16 @@ public class PositionProvider {
             // X Values
             double xMultiplier = Status.alliance == Constants.Game.ALLIANCE.BLUE ? 1 : -1;
             double goalX = xMultiplier * Constants.Game.CELL_POSITION_X;
-            double xShift = Math.signum(Status.currentY) * 0;
+            double xShift = Math.signum(Status.currentY) * Constants.Turret.GOAL_SHIFT_X;
             if (Status.shootOnTheMove) xShift -= Status.currentVelocityX;
             xShift += HelperFunctions.clamp((goalX - Status.currentX) / Constants.Turret.X_THRESHOLD, -1, 1) * Constants.Turret.GOAL_SHIFT_AMPLITUDE;
 
             // Y Values
             double goalY = Math.signum(Status.currentY) * Constants.Game.CELL_POSITION_Y ;
             double yMultiplier = Math.abs(Math.signum(goalY - Status.currentY) + Math.signum(Status.currentY)) / 2;
-            double yShift = yMultiplier * (Status.currentY - goalY);
+            double yShift = Math.signum(Status.currentX) * Constants.Turret.GOAL_SHIFT_Y;
             if (Status.shootOnTheMove) yShift -= Status.currentVelocityY;
+            yShift += yMultiplier * (Status.currentY - goalY);
 
         Status.goalPose = new Pose2D(DistanceUnit.CM, goalX + xShift, goalY + yShift, AngleUnit.DEGREES, 0);
     }

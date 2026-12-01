@@ -174,7 +174,8 @@ public class Constants {
             TOLERANCE_DEGREES = 3,
             GEAR_SLOP = 0.5,
             TOLERANCE_TICKS = (TOLERANCE_DEGREES - GEAR_SLOP) / DEGREES_PER_TICK,
-            GOAL_SHIFT = 10,
+            GOAL_SHIFT_X = 0,
+            GOAL_SHIFT_Y = 0,
             GOAL_SHIFT_AMPLITUDE = 17.5,
             Y_THRESHOLD = 36 * 2.54,
             X_THRESHOLD = 150;
