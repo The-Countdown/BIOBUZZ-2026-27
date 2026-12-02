@@ -193,15 +193,15 @@ public class Constants {
     public static class Flywheel {
         public static double
             GEAR_RATIO = 3.0/4.0,
-            KP = 0.01,
+            KP = 0.03,
             KI = 0.0,
             KD = 0.0,
-            KF = 1.0,
+            KF = 0.975,
             HEIGHT = 0.0,
             DESIRED_MAX_HEIGHT = 0.0,
             POWER_VELOCITY_MULTIPLIER = 1;
         public static double[]
-            SPEED_TABLE = {0.49, 0.51, 0.525, 0.54, 0.56, 0.615, 0.635},
+            SPEED_TABLE = {0.56, 0.58, 0.595, 0.61, 0.63, 0.685, 0.705},
             SPEED_TABLE_DISTANCES = {90, 120, 135, 150, 185, 230, 250};
         public static int
             MAX_VELOCITY = (int) (6000 * GEAR_RATIO * Robot.MOTOR_TICKS_PER_REVOLUTION) / 60, // 2100
