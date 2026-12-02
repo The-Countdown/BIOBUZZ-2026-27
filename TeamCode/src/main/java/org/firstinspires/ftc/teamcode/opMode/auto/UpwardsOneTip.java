@@ -61,11 +61,12 @@ public class UpwardsOneTip extends OpMode {
     private Pose startPose = poseFactory.of(59, 9, 180);
     private Pose beforeGarden = poseFactory.of(18, 7, 180);
     private Pose garden = poseFactory.of(10.5, 7, 180);
-    private Pose shootAfterGarden = poseFactory.of(58, 9, 180);
-    private Pose moveInFrontOfFlower = poseFactory.of(26, 53, -90);
-    private Pose moveInFrontOfFlowerControl1 = poseFactory.of(19, 11, 0);
-    private Pose intakeFromFlowerPose = poseFactory.of(15, 53, -180);
-    private Pose backAwayFromFlower = poseFactory.of(19, 53, -180);
+    private Pose noMoreOverShoot = poseFactory.of(50, 9, 180);
+    private Pose shootAfterGarden = poseFactory.of(57, 9, 180);
+    private Pose moveInFrontOfFlower = poseFactory.of(23, 50, 180);
+    private Pose moveInFrontOfFlowerControl1 = poseFactory.of(19, 11, 180);
+    private Pose intakeFromFlowerPose = poseFactory.of(14, 50, 180);
+    private Pose backAwayFromFlower = poseFactory.of(16, 50, 180);
     private Pose park = poseFactory.of(13, 105, -90);
     private Pose parkControlPoint1 = poseFactory.of(18.6, 60, 0);
     private Pose parkControlPoint2 = poseFactory.of(12, 60, 0);
@@ -221,6 +222,7 @@ public class UpwardsOneTip extends OpMode {
         startPose = HelperFunctions.scalePose(startPose,start);
         beforeGarden = HelperFunctions.scalePose(beforeGarden, start);
         garden = HelperFunctions.scalePose(garden, start);
+        noMoreOverShoot =HelperFunctions.scalePose(noMoreOverShoot, start);
         shootAfterGarden = HelperFunctions.scalePose(shootAfterGarden, start);
         moveInFrontOfFlower = HelperFunctions.scalePose(moveInFrontOfFlower, start);
         moveInFrontOfFlowerControl1 = HelperFunctions.scalePose(moveInFrontOfFlowerControl1, start);
@@ -235,6 +237,7 @@ public class UpwardsOneTip extends OpMode {
             startPose = HelperFunctions.mirrorPoseAboutOrigin(startPose);
             beforeGarden = HelperFunctions.mirrorPoseAboutOrigin(beforeGarden);
             garden = HelperFunctions.mirrorPoseAboutOrigin(garden);
+            noMoreOverShoot =HelperFunctions.mirrorPoseAboutOrigin(noMoreOverShoot);
             shootAfterGarden = HelperFunctions.mirrorPoseAboutOrigin(shootAfterGarden);
             moveInFrontOfFlower = HelperFunctions.mirrorPoseAboutOrigin(moveInFrontOfFlower);
             moveInFrontOfFlowerControl1 = HelperFunctions.mirrorPoseAboutOrigin(moveInFrontOfFlowerControl1);
@@ -308,14 +311,14 @@ public class UpwardsOneTip extends OpMode {
         panelsTelemetry.debug("X", follower.pose().x());
         panelsTelemetry.debug("Y", follower.pose().y());
         panelsTelemetry.debug("Heading", follower.pose().heading());
-//        panelsTelemetry.debug("Current Pose", Status.currentPose);
-//        panelsTelemetry.debug("Goal Pose", Status.goalPose);
-//        panelsTelemetry.debug("Goal Pose get X", Status.goalPose.getX(DistanceUnit.CM));
-//        panelsTelemetry.debug("Goal Pose get Y", Status.goalPose.getY(DistanceUnit.CM));
-//        panelsTelemetry.debug("Current Pose X", Status.currentX);
-//        panelsTelemetry.debug("Current Pose Y", Status.currentY);
-//        panelsTelemetry.debug("Current Heading", Status.currentHeading);
-//        panelsTelemetry.debug("angle to face the goal", robotContainer.turret.angleToFaceGoal);
+        panelsTelemetry.debug("Current Pose", Status.currentPose);
+        panelsTelemetry.debug("Goal Pose", Status.goalPose);
+        panelsTelemetry.debug("Goal Pose get X", Status.goalPose.getX(DistanceUnit.CM));
+        panelsTelemetry.debug("Goal Pose get Y", Status.goalPose.getY(DistanceUnit.CM));
+        panelsTelemetry.debug("Current Pose X", Status.currentX);
+        panelsTelemetry.debug("Current Pose Y", Status.currentY);
+        panelsTelemetry.debug("Current Heading", Status.currentHeading);
+        panelsTelemetry.debug("angle to face the goal", robotContainer.turret.angleToFaceGoal);
 
         panelsTelemetry.addData("Follower Mode", follower.mode());
         panelsTelemetry.update(telemetry);

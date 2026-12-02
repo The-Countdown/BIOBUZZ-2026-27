@@ -155,7 +155,7 @@ public class Constants {
             DOWN = 0.575,
             FOLLOWER_OFFSET = 0.075;
         public static int
-            POSITION_CHANGE_MS = 200,
+            POSITION_CHANGE_MS = 400,
             TICK_NUMBER = 1;
     }
 
