@@ -74,6 +74,7 @@ public class FlywheelPDF {
                     panelsTelemetry.addData("Velocity", velocity);
                     panelsTelemetry.addData("Error", error);
                     panelsTelemetry.addData("error Diff", errorDiff);
+                    panelsTelemetry.addData("dist to goal", HelperFunctions.disToGoal());
                     panelsTelemetry.update();
                 }
 
