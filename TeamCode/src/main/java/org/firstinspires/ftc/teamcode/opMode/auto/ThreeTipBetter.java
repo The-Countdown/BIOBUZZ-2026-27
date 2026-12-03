@@ -58,6 +58,7 @@ public class ThreeTipBetter extends OpMode {
     private Pose startPose = poseFactory.of(59, 9, 180);
     private Pose beforeGarden = poseFactory.of(18, 7, 180);
     private Pose garden = poseFactory.of(10.5, 7, 180);
+    private Pose noMoreOverShoot = poseFactory.of(50, 9, 180);
     private Pose shootAfterGarden = poseFactory.of(58, 9, 180);
     private Pose moveInFrontOfFlower = poseFactory.of(26, 53, -90);
     private Pose moveInFrontOfFlowerControl1 = poseFactory.of(19, 11, 0);
@@ -78,7 +79,11 @@ public class ThreeTipBetter extends OpMode {
     }
 
     public Path toGarden() {
-        return Paths.line(beforeGarden, garden).linear(beforeGarden, garden);
+        return Paths.line(beforeGarden, noMoreOverShoot).constant(noMoreOverShoot.heading());
+    }
+
+    public Path dontOverShoot() {
+        return Paths.line(noMoreOverShoot, garden).constant(noMoreOverShoot.heading());
     }
 
     public Path gardenToShoot() {
@@ -149,6 +154,8 @@ public class ThreeTipBetter extends OpMode {
                 waitMs(500),
                 follow(follower, toGarden()),
                 waitMs(500),
+                follow(follower, dontOverShoot()),
+                waitMs(1000),
                 follow(follower, gardenToShoot()),
                 waitMs(2000),
                 shoot(),
@@ -186,6 +193,7 @@ public class ThreeTipBetter extends OpMode {
         startPose = HelperFunctions.scalePose(startPose,start);
         beforeGarden = HelperFunctions.scalePose(beforeGarden, start);
         garden = HelperFunctions.scalePose(garden, start);
+        noMoreOverShoot = HelperFunctions.scalePose(noMoreOverShoot, start);
         shootAfterGarden = HelperFunctions.scalePose(shootAfterGarden, start);
         moveInFrontOfFlower = HelperFunctions.scalePose(moveInFrontOfFlower, start);
         moveInFrontOfFlowerControl1 = HelperFunctions.scalePose(moveInFrontOfFlowerControl1, start);
@@ -203,6 +211,7 @@ public class ThreeTipBetter extends OpMode {
             startPose = HelperFunctions.mirrorPoseAboutOrigin(startPose);
             beforeGarden = HelperFunctions.mirrorPoseAboutOrigin(beforeGarden);
             garden = HelperFunctions.mirrorPoseAboutOrigin(garden);
+            noMoreOverShoot = HelperFunctions.mirrorPoseAboutOrigin(noMoreOverShoot);
             shootAfterGarden = HelperFunctions.mirrorPoseAboutOrigin(shootAfterGarden);
             moveInFrontOfFlower = HelperFunctions.mirrorPoseAboutOrigin(moveInFrontOfFlower);
             moveInFrontOfFlowerControl1 = HelperFunctions.mirrorPoseAboutOrigin(moveInFrontOfFlowerControl1);
