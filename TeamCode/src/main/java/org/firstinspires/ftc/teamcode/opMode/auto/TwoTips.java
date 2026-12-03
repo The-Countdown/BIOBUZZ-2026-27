@@ -62,18 +62,18 @@ public class TwoTips extends OpMode {
     private Pose shootAfterGarden = poseFactory.of(57, 9, 180);
     private Pose moveInFrontOfFlower = poseFactory.of(23, 50, 180);
     private Pose moveInFrontOfFlowerControl1 = poseFactory.of(19, 11, 180);
-    private Pose intakeFromFlowerPose = poseFactory.of(15.5, 50, 180);
+    private Pose intakeFromFlowerPose = poseFactory.of(15, 50, 180);
     private Pose backAwayFromFlower = poseFactory.of(17, 50, 180);
     private Pose intakeWithOutProbiscus = poseFactory.of(19, 50, 180);
     private Pose noHitHive = poseFactory.of(13, 200, 90);
     private Pose goToTheFlowerAtTheTop = poseFactory.of(46, 115, 90);
     private Pose goToTheFlowerAtTheTopControl1 = poseFactory.of(19, 141.5, 90);
     private Pose goToTheFlowerAtTheTopControl2 = poseFactory.of(50, 86.3854, 90);
-    private Pose shootAfterFlower = poseFactory.of(46, 124, 90);
-    private Pose goIntoTopFlower = poseFactory.of(46, 128.3, 90);
-    private Pose jiggleTheTopFlower = poseFactory.of(46, 126.3, 90);
-    private Pose backUpFromTheTopFlower = poseFactory.of(46, 125, 90);
-    private Pose putTheProbiscusUp = poseFactory.of(46, 120, 90);
+    private Pose shootAfterFlower = poseFactory.of(47.4, 124, 90);
+    private Pose goIntoTopFlower = poseFactory.of(47.4, 128.8, 90);
+    private Pose jiggleTheTopFlower = poseFactory.of(47.4, 126.8, 90);
+    private Pose backUpFromTheTopFlower = poseFactory.of(47.4, 125, 90);
+    private Pose putTheProbiscusUp = poseFactory.of(47.4, 120, 90);
     private Pose almostPark = poseFactory.of(13, 120, 90);
     private Pose park = poseFactory.of(13, 110, 90);
 
@@ -181,7 +181,7 @@ public class TwoTips extends OpMode {
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
                 follow(follower, startToBeforeGarden()),
-                waitMs(50),
+                waitMs(100),
                 follow(follower, toGarden()),
 //                waitMs(50),
                 follow(follower, dontOverShoot()),
@@ -196,9 +196,10 @@ public class TwoTips extends OpMode {
                 follow(follower, shootToFlower()),
 //                waitMs(50),
                 follow(follower, intakeFromFlower()),
+                waitMs(200),
                 follow(follower, backUpFromFlower()),
                 follow(follower, intakeFromFlower()),
-                waitMs(900),
+                waitMs(1500),
                 follow(follower, backUpFromFlower()),
 //                waitMs(50),
                 proboscisUp(),
@@ -214,9 +215,10 @@ public class TwoTips extends OpMode {
                 waitMs(Constants.Flywheel.SPINUP_MS + Constants.Tongue.POSITION_CHANGE_MS),
                 waitMs(500),
                 follow(follower, moveInTheFlowerNumber2()),
+                waitMs(200),
                 follow(follower, jiggleInAndOutOfTheFlower()),
                 follow(follower, moveInTheFlowerNumber2()),
-                waitMs(1000),
+                waitMs(1500),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
                 waitMs(500),
