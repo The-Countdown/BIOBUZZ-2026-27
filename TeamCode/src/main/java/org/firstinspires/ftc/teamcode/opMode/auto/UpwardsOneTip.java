@@ -12,6 +12,9 @@ import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
+import static com.pedropathing.ivy.groups.Groups.parallel;
+import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -183,10 +186,10 @@ public class UpwardsOneTip extends OpMode {
     private Command autoRoutine() {
         return sequential( // list of *commands* to run in a row when executed
                 startSequence(),
-                follow(follower, startPath()),
+                race(parallel(waitUntil(() -> (cancelPath.getAsBoolean())), follow(follower, startPath()))),
                 shoot(),
                 waitMs(Constants.Flywheel.SPINUP_MS + Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS * 2),
-                follow(follower, startToBeforeGarden()),
+                race(parallel(waitUntil(() -> (cancelPath.getAsBoolean())), follow(follower, startToBeforeGarden()))),
                 waitMs(500),
                 follow(follower, toGarden()),
                 waitMs(500),
@@ -290,7 +293,7 @@ public class UpwardsOneTip extends OpMode {
         // TODO: make path timer only start when it first gets jammed so that this will only happen when it is true for longer than 1000 not just true and the path is running for more than a second
         double distDiff = Math.abs(lastDistance - follower.remainingDistance());
         cancelPath = () -> (distDiff < ((5 / 1000.0) * robotContainer.CURRENT_LOOP_TIME_MS) && follower.following() && pathTimer.milliseconds() > 1000);
-        if (cancelPath.getAsBoolean()) Scheduler.cancel(follow(follower, pathCommand(follower.pathIndex())));
+//        if (cancelPath.getAsBoolean()) Scheduler.cancel(follow(follower, pathCommand(follower.pathIndex())));
 
         lastDistance = follower.remainingDistance();
 
