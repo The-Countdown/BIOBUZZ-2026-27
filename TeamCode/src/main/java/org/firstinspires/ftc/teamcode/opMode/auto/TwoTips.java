@@ -35,6 +35,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 // Our Imports
 import org.firstinspires.ftc.teamcode.main.RobotContainer;
 import org.firstinspires.ftc.teamcode.main.Status;
+import org.firstinspires.ftc.teamcode.util.DelayedActionManager;
 import org.firstinspires.ftc.teamcode.util.HelperFunctions;
 
 @Autonomous
@@ -62,16 +63,16 @@ public class TwoTips extends OpMode {
     private Pose shootAfterGarden = poseFactory.of(57, 9, 180);
     private Pose moveInFrontOfFlower = poseFactory.of(23, 50, 180);
     private Pose moveInFrontOfFlowerControl1 = poseFactory.of(19, 11, 180);
-    private Pose intakeFromFlowerPose = poseFactory.of(15, 50, 180);
-    private Pose backAwayFromFlower = poseFactory.of(16, 50, 180);
-    private Pose intakeWithOutProbiscus = poseFactory.of(19, 50, 180);
+    private Pose intakeFromFlowerPose = poseFactory.of(15, 49, 180);
+    private Pose backAwayFromFlower = poseFactory.of(16, 49, 180);
+    private Pose putProbiscusUp = poseFactory.of(20, 50, 180);
     private Pose noHitHive = poseFactory.of(13, 200, 90);
     private Pose goToTheFlowerAtTheTop = poseFactory.of(47.4, 117, 90);
     private Pose goToTheFlowerAtTheTopControl1 = poseFactory.of(19, 141.5, 90);
     private Pose goToTheFlowerAtTheTopControl2 = poseFactory.of(50, 86.3854, 90);
     private Pose shootAfterFlower = poseFactory.of(47.4, 124, 90);
-    private Pose goIntoTopFlower = poseFactory.of(47.4, 127, 90);
-    private Pose jiggleTheTopFlower = poseFactory.of(47.4, 126, 90);
+    private Pose goIntoTopFlower = poseFactory.of(47.4, 128.3, 90);
+    private Pose jiggleTheTopFlower = poseFactory.of(47.4, 127.3, 90);
     private Pose backUpFromTheTopFlower = poseFactory.of(47.4, 125, 90);
     private Pose putTheProbiscusUp = poseFactory.of(47.4, 120, 90);
     private Pose almostPark = poseFactory.of(13, 120, 90);
@@ -105,8 +106,8 @@ public class TwoTips extends OpMode {
         return Paths.line(intakeFromFlowerPose, backAwayFromFlower).reverseTangent();
     }
 
-    public Path goAlmostToTopFlower() {
-        return Paths.line(backAwayFromFlower, noHitHive).tangent();
+    public Path putTheProbiscusUpForTheFirstFlower() {
+        return Paths.line(backAwayFromFlower, putProbiscusUp).constant(backAwayFromFlower.heading());
     }
 
     public Path goToTheFlower() {
@@ -153,7 +154,7 @@ public class TwoTips extends OpMode {
 
     Command proboscisUp() {
         return instant(() -> {
-            robotContainer.proboscis.up();
+            robotContainer.delayedActionManager.schedule(() -> proboscisUp(), 750);
         });
     }
 
@@ -190,14 +191,12 @@ public class TwoTips extends OpMode {
                 follow(follower, shootToFlower()),
 //                waitMs(50),
                 follow(follower, intakeFromFlower()),
-                waitMs(200),
+                waitMs(50),
                 follow(follower, backUpFromFlower()),
                 follow(follower, intakeFromFlower()),
                 waitMs(1500),
-                follow(follower, backUpFromFlower()),
-//                waitMs(50),
+                follow(follower, putTheProbiscusUpForTheFirstFlower()),
                 proboscisUp(),
-//                follow(follower, goAlmostToTopFlower()),
 //                waitMs(50),
                 follow(follower, goToTheFlower()),
 //                waitMs(50),
@@ -209,13 +208,12 @@ public class TwoTips extends OpMode {
                 waitMs(Constants.Flywheel.SPINUP_MS + Constants.Tongue.POSITION_CHANGE_MS),
                 waitMs(500),
                 follow(follower, moveInTheFlowerNumber2()),
-                waitMs(200),
+                waitMs(50),
                 follow(follower, jiggleInAndOutOfTheFlower()),
                 follow(follower, moveInTheFlowerNumber2()),
                 waitMs(1500),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
-                waitMs(500),
                 follow(follower, thePathThatPutsTheProboscisUp()),
                 proboscisUp(),
                 follow(follower, almostParkPath()),
@@ -243,7 +241,7 @@ public class TwoTips extends OpMode {
         moveInFrontOfFlowerControl1 = HelperFunctions.scalePose(moveInFrontOfFlowerControl1, start);
         intakeFromFlowerPose = HelperFunctions.scalePose(intakeFromFlowerPose, start);
         backAwayFromFlower = HelperFunctions.scalePose(backAwayFromFlower, start);
-        intakeWithOutProbiscus = HelperFunctions.scalePose(intakeWithOutProbiscus, start);
+        putProbiscusUp = HelperFunctions.scalePose(putProbiscusUp, start);
         goToTheFlowerAtTheTop = HelperFunctions.scalePose(goToTheFlowerAtTheTop, start);
         goToTheFlowerAtTheTopControl1 = HelperFunctions.scalePose(goToTheFlowerAtTheTopControl1, start);
         goToTheFlowerAtTheTopControl2 = HelperFunctions.scalePose(goToTheFlowerAtTheTopControl2, start);
@@ -268,7 +266,7 @@ public class TwoTips extends OpMode {
             moveInFrontOfFlowerControl1 = HelperFunctions.mirrorPoseAboutOrigin(moveInFrontOfFlowerControl1);
             intakeFromFlowerPose = HelperFunctions.mirrorPoseAboutOrigin(intakeFromFlowerPose);
             backAwayFromFlower = HelperFunctions.mirrorPoseAboutOrigin(backAwayFromFlower);
-            intakeWithOutProbiscus = HelperFunctions.mirrorPoseAboutOrigin(intakeWithOutProbiscus);
+            putProbiscusUp = HelperFunctions.mirrorPoseAboutOrigin(putProbiscusUp);
             noHitHive = HelperFunctions.mirrorPoseAboutOrigin(noHitHive);
             goToTheFlowerAtTheTop = HelperFunctions.mirrorPoseAboutOrigin(goToTheFlowerAtTheTop);
             goToTheFlowerAtTheTopControl1 = HelperFunctions.mirrorPoseAboutOrigin(goToTheFlowerAtTheTopControl1);
