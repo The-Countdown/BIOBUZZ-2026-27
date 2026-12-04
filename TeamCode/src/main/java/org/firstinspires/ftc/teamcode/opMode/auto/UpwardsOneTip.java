@@ -186,10 +186,10 @@ public class UpwardsOneTip extends OpMode {
     private Command autoRoutine() {
         return sequential( // list of *commands* to run in a row when executed
                 startSequence(),
-                race(parallel(waitUntil(() -> (cancelPath.getAsBoolean())), follow(follower, startPath()))),
+                race(waitUntil(() -> (cancelPath.getAsBoolean())), follow(follower, startPath())),
                 shoot(),
                 waitMs(Constants.Flywheel.SPINUP_MS + Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS * 2),
-                race(parallel(waitUntil(() -> (cancelPath.getAsBoolean())), follow(follower, startToBeforeGarden()))),
+                race(waitUntil(() -> (cancelPath.getAsBoolean())), follow(follower, startToBeforeGarden())),
                 waitMs(500),
                 follow(follower, toGarden()),
                 waitMs(500),
