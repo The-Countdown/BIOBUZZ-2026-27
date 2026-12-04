@@ -56,22 +56,22 @@ public class TwoTips extends OpMode {
     // Poses
     private Pose start = poseFactory.of(63, 7.5, 180);
     private Pose startPose = poseFactory.of(59, 9, 180);
-    private Pose beforeGarden = poseFactory.of(17, 7, 180);
+    private Pose beforeGarden = poseFactory.of(16, 7, 180);
     private Pose garden = poseFactory.of(10.5, 7, 180);
     private Pose noMoreOverShoot = poseFactory.of(50, 9, 180);
     private Pose shootAfterGarden = poseFactory.of(57, 9, 180);
     private Pose moveInFrontOfFlower = poseFactory.of(23, 50, 180);
     private Pose moveInFrontOfFlowerControl1 = poseFactory.of(19, 11, 180);
     private Pose intakeFromFlowerPose = poseFactory.of(15, 50, 180);
-    private Pose backAwayFromFlower = poseFactory.of(17, 50, 180);
+    private Pose backAwayFromFlower = poseFactory.of(16, 50, 180);
     private Pose intakeWithOutProbiscus = poseFactory.of(19, 50, 180);
     private Pose noHitHive = poseFactory.of(13, 200, 90);
-    private Pose goToTheFlowerAtTheTop = poseFactory.of(46, 115, 90);
+    private Pose goToTheFlowerAtTheTop = poseFactory.of(47.4, 117, 90);
     private Pose goToTheFlowerAtTheTopControl1 = poseFactory.of(19, 141.5, 90);
     private Pose goToTheFlowerAtTheTopControl2 = poseFactory.of(50, 86.3854, 90);
     private Pose shootAfterFlower = poseFactory.of(47.4, 124, 90);
-    private Pose goIntoTopFlower = poseFactory.of(47.4, 128.8, 90);
-    private Pose jiggleTheTopFlower = poseFactory.of(47.4, 126.8, 90);
+    private Pose goIntoTopFlower = poseFactory.of(47.4, 127, 90);
+    private Pose jiggleTheTopFlower = poseFactory.of(47.4, 126, 90);
     private Pose backUpFromTheTopFlower = poseFactory.of(47.4, 125, 90);
     private Pose putTheProbiscusUp = poseFactory.of(47.4, 120, 90);
     private Pose almostPark = poseFactory.of(13, 120, 90);
@@ -89,16 +89,12 @@ public class TwoTips extends OpMode {
         return Paths.line(beforeGarden, garden).linear(beforeGarden, garden);
     }
 
-    public Path dontOverShoot() {
+    public Path dontOverShootAndThenShoot() {
         return Paths.line(garden, noMoreOverShoot).reverseTangent();
     }
 
-    public Path gardenToShoot() {
-        return Paths.line(noMoreOverShoot, shootAfterGarden).reverseTangent();
-    }
-
     public Path shootToFlower() {
-        return Paths.curve(shootAfterGarden, moveInFrontOfFlowerControl1, moveInFrontOfFlower).constant(moveInFrontOfFlower.heading());
+        return Paths.curve(noMoreOverShoot, moveInFrontOfFlowerControl1, moveInFrontOfFlower).constant(moveInFrontOfFlower.heading());
     }
 
     public Path intakeFromFlower() {
@@ -181,12 +177,10 @@ public class TwoTips extends OpMode {
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
                 follow(follower, startToBeforeGarden()),
-                waitMs(100),
+                waitMs(1000),
                 follow(follower, toGarden()),
 //                waitMs(50),
-                follow(follower, dontOverShoot()),
-                waitMs(1000),
-                follow(follower, gardenToShoot()),
+                follow(follower, dontOverShootAndThenShoot()),
                 waitMs(1000),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
