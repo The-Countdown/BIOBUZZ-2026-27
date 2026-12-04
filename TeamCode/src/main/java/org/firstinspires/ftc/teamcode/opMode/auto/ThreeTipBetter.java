@@ -56,7 +56,7 @@ public class ThreeTipBetter extends OpMode {
     // Poses
     private Pose start = poseFactory.of(63, 7.5, 180);
     private Pose startPose = poseFactory.of(59, 9, 180);
-    private Pose beforeGarden = poseFactory.of(18, 7, 180);
+    private Pose beforeGarden = poseFactory.of(14, 7, 180);
     private Pose garden = poseFactory.of(10.5, 7, 180);
     private Pose noMoreOverShoot = poseFactory.of(50, 9, 180);
     private Pose shootAfterGarden = poseFactory.of(58, 9, 180);
