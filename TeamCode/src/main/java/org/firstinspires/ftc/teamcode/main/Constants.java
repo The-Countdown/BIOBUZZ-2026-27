@@ -27,7 +27,8 @@ public class Constants {
 
         public static Pose2D
             ORIGIN = new Pose2D(DistanceUnit.CM, 0, 0, AngleUnit.DEGREES, 0),
-            CORNER_RESET_POSE = HelperFunctions.audienceOriginToPinpoint(new Pose2D(DistanceUnit.CM,160 / System.PINPOINT_Y_SCALER, -158 / System.PINPOINT_X_SCALER, AngleUnit.DEGREES, 180)),
+            CORNER_RESET_POSE = HelperFunctions.audienceOriginToPinpoint(new Pose2D(DistanceUnit.CM,163 / System.PINPOINT_Y_SCALER, -157 / System.PINPOINT_X_SCALER, AngleUnit.DEGREES, 180)),
+            PROBOSCIS_RESET_POSE = HelperFunctions.audienceOriginToPinpoint(new Pose2D(DistanceUnit.CM,163 / System.PINPOINT_Y_SCALER, -147 / System.PINPOINT_X_SCALER, AngleUnit.DEGREES, 180)),
             FLOWER_RESET_POSE = HelperFunctions.audienceOriginToPinpoint(new Pose2D(DistanceUnit.CM,161.5 / System.PINPOINT_X_SCALER, 33 / System.PINPOINT_Y_SCALER, AngleUnit.DEGREES, 180));
         public static double
             GRAVITY = 9.811,
@@ -176,9 +177,9 @@ public class Constants {
             TOLERANCE_TICKS = (TOLERANCE_DEGREES - GEAR_SLOP) / DEGREES_PER_TICK,
             GOAL_SHIFT_X = 0,
             GOAL_SHIFT_Y = 0,
-            GOAL_SHIFT_AMPLITUDE = 17.5,
+            GOAL_SHIFT_AMPLITUDE = 10,
             Y_THRESHOLD = 36 * 2.54,
-            X_THRESHOLD = 150;
+            X_THRESHOLD = 180;
         public static int
             ZERO_DEGREE_POSITION = 0,
             MAX_MOTOR = ZERO_DEGREE_POSITION + 300,

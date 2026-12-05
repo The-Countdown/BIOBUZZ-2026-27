@@ -56,18 +56,19 @@ public class ThreeTipBetter extends OpMode {
     // Poses
     private Pose start = poseFactory.of(63, 7.5, 180);
     private Pose startPose = poseFactory.of(59, 9, 180);
-    private Pose beforeGarden = poseFactory.of(14, 7, 180);
+    private Pose beforeGarden = poseFactory.of(13, 7, 180);
     private Pose garden = poseFactory.of(10.5, 7, 180);
-    private Pose noMoreOverShoot = poseFactory.of(50, 9, 180);
+    private Pose noMoreOverShoot = poseFactory.of(55, 9, 180);
     private Pose shootAfterGarden = poseFactory.of(58, 9, 180);
-    private Pose moveInFrontOfFlower = poseFactory.of(26, 53, -90);
+    private Pose moveInFrontOfFlower = poseFactory.of(30, 49, -90);
     private Pose moveInFrontOfFlowerControl1 = poseFactory.of(19, 11, 0);
-    private Pose intakeFromFlowerPose = poseFactory.of(15, 53, -180);
-    private Pose backAwayFromFlower = poseFactory.of(19, 53, -180);
-    private Pose moveToHive = poseFactory.of(58.8554, 8.3611, 89.396);
+    private Pose intakeFromFlowerPose = poseFactory.of(16, 50, -180);
+    private Pose backAwayFromFlower = poseFactory.of(17, 50, -180);
+    private Pose theProbiscusWillHitFlower = poseFactory.of(30, 50, -180);
+    private Pose moveToHive = poseFactory.of(59, 10, 90);
     private Pose moveToHiveControl1 = poseFactory.of(59.287, 49.3112, 0);
     private Pose moveAwayFromHive = poseFactory.of(58.9547, 15.3119, 89.1809);
-    private Pose park = poseFactory.of(11.2127, 101.7306, -91.1506);
+    private Pose park = poseFactory.of(11.2127, 95, -91.1506);
     private Pose parkControl1 = poseFactory.of(23.9306, 15.6416, 0);
     private Pose parkControl2 = poseFactory.of(11.4418, 63.3494, 0);
 
@@ -79,19 +80,19 @@ public class ThreeTipBetter extends OpMode {
     }
 
     public Path toGarden() {
-        return Paths.line(beforeGarden, noMoreOverShoot).constant(noMoreOverShoot.heading());
+        return Paths.line(beforeGarden, garden).constant(garden.heading());
     }
 
     public Path dontOverShoot() {
-        return Paths.line(noMoreOverShoot, garden).constant(noMoreOverShoot.heading());
+        return Paths.line(garden, noMoreOverShoot).constant(noMoreOverShoot.heading());
     }
 
     public Path gardenToShoot() {
-        return Paths.line(garden, shootAfterGarden).reverseTangent();
+        return Paths.line(garden, noMoreOverShoot).constant(noMoreOverShoot.heading());
     }
 
     public Path shootToFlower() {
-        return Paths.curve(shootAfterGarden, moveInFrontOfFlowerControl1, moveInFrontOfFlower).tangent();
+        return Paths.curve(noMoreOverShoot, moveInFrontOfFlowerControl1, moveInFrontOfFlower).constant(noMoreOverShoot.heading());
     }
 
     public Path intakeFromFlower() {
@@ -101,8 +102,13 @@ public class ThreeTipBetter extends OpMode {
     public Path backUpFromFlower() {
        return Paths.line(intakeFromFlowerPose, backAwayFromFlower).reverseTangent();
     }
+
+    public Path noHitProbiscusOnFlower() {
+        return Paths.line(backAwayFromFlower, theProbiscusWillHitFlower).constant(theProbiscusWillHitFlower.heading());
+    }
+
     public Path shootAtHive() {
-        return Paths.curve(backAwayFromFlower, moveToHiveControl1, moveToHive).reverseTangent();
+        return Paths.curve(theProbiscusWillHitFlower, moveToHiveControl1, moveToHive).reverseTangent();
     }
 
     public Path dontHitTheWall() {
@@ -148,16 +154,16 @@ public class ThreeTipBetter extends OpMode {
                 startSequence(),
                 waitMs(300),
                 follow(follower, startPath()),
+                waitMs(1000),
                 shoot(),
                 waitMs(Constants.Flywheel.SPINUP_MS + Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS * 2),
+                waitMs(1000),
                 follow(follower, startToBeforeGarden()),
                 waitMs(500),
                 follow(follower, toGarden()),
                 waitMs(500),
-                follow(follower, dontOverShoot()),
-                waitMs(1000),
                 follow(follower, gardenToShoot()),
-                waitMs(2000),
+                waitMs(1000),
                 shoot(),
                 waitMs(Constants.Flywheel.SPINUP_MS + Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS * 2),
                 waitMs(500),
@@ -165,16 +171,22 @@ public class ThreeTipBetter extends OpMode {
                 waitMs(300),
                 proboscisDown(),
                 follow(follower, intakeFromFlower()),
+                waitMs(900),
                 follow(follower, backUpFromFlower()),
                 follow(follower, intakeFromFlower()),
                 waitMs(1000),
                 follow(follower, backUpFromFlower()),
+                waitMs(400),
+                follow(follower, noHitProbiscusOnFlower()),
+                waitMs(300),
                 proboscisUp(),
-                waitMs(500),
+                waitMs(300),
                 follow(follower, shootAtHive()),
                 waitMs(200),
                 shoot(),
                 waitMs(Constants.Flywheel.SPINUP_MS + Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS * 2),
+                proboscisUp(),
+                waitMs(100),
                 follow(follower, dontHitTheWall()),
                 waitMs(200),
                 follow(follower, park())
@@ -199,6 +211,7 @@ public class ThreeTipBetter extends OpMode {
         moveInFrontOfFlowerControl1 = HelperFunctions.scalePose(moveInFrontOfFlowerControl1, start);
         intakeFromFlowerPose = HelperFunctions.scalePose(intakeFromFlowerPose, start);
         backAwayFromFlower = HelperFunctions.scalePose(backAwayFromFlower, start);
+        theProbiscusWillHitFlower = HelperFunctions.scalePose(theProbiscusWillHitFlower, start);
         moveToHive = HelperFunctions.scalePose(moveToHive, start);
         moveToHiveControl1 = HelperFunctions.scalePose(moveToHiveControl1, start);
         moveAwayFromHive = HelperFunctions.scalePose(moveAwayFromHive, start);
@@ -217,6 +230,7 @@ public class ThreeTipBetter extends OpMode {
             moveInFrontOfFlowerControl1 = HelperFunctions.mirrorPoseAboutOrigin(moveInFrontOfFlowerControl1);
             intakeFromFlowerPose = HelperFunctions.mirrorPoseAboutOrigin(intakeFromFlowerPose);
             backAwayFromFlower = HelperFunctions.mirrorPoseAboutOrigin(backAwayFromFlower);
+            theProbiscusWillHitFlower = HelperFunctions.mirrorPoseAboutOrigin(theProbiscusWillHitFlower);
             moveToHive = HelperFunctions.mirrorPoseAboutOrigin(moveToHive);
             moveToHiveControl1 = HelperFunctions.mirrorPoseAboutOrigin(moveToHiveControl1);
             moveAwayFromHive = HelperFunctions.mirrorPoseAboutOrigin(moveAwayFromHive);
@@ -252,12 +266,13 @@ public class ThreeTipBetter extends OpMode {
     @Override
     public void loop() { // Runs constantly while the opmode is active
         follower.update(); // Updates that pathing follower to make the robot move in auto
-        robotContainer.positionProvider.updateGoalPose();
-        Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
-        robotContainer.positionProvider.updateWithPose2D(HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.DEGREES, (follower.pose().heading()))));
-        robotContainer.update(false); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
-        Scheduler.execute(); // Checks which command should be running right now in the list of your commands that you configured in the start function
 
+        Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
+        robotContainer.positionProvider.updateWithPose2D(HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.RADIANS, (follower.pose().heading()))));
+        robotContainer.positionProvider.updateGoalPose();
+        robotContainer.update(false); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
+
+        Scheduler.execute(); // Checks which command should be running right now in the list of your commands that you configured in the start function
 
         // Log values to Panels and Driver Station
         panelsTelemetry.debug("Turret Target", robotContainer.turret.getTargetPosition());
