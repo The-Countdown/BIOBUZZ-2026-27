@@ -197,17 +197,17 @@ public class Constants {
             KP = 0.03,
             KI = 0.0,
             KD = 0.0,
-            KF = 0.975,
+            KF = 1.08,
             HEIGHT = 0.0,
             DESIRED_MAX_HEIGHT = 0.0,
             POWER_VELOCITY_MULTIPLIER = 1;
         public static double[]
-            SPEED_TABLE = {0.56, 0.58, 0.595, 0.61, 0.63, 0.685, 0.705},
+            SPEED_TABLE = {0.465, 0.48, 0.495, 0.52, 0.54, 0.605, 0.625},
             SPEED_TABLE_DISTANCES = {90, 120, 135, 150, 185, 230, 250};
         public static int
             MAX_VELOCITY = (int) (6000 * GEAR_RATIO * Robot.MOTOR_TICKS_PER_REVOLUTION) / 60, // 2100
             SPINUP_MS = 1500,
-            SHOOT_MS = 200;
+            SHOOT_MS = 250;
     }
 
     @Configurable
