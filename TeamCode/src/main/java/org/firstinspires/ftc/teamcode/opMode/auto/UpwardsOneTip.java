@@ -53,7 +53,6 @@ public class UpwardsOneTip extends OpMode {
     private RobotContainer robotContainer; // Robot container sets up all necessary hardware and software so that it can be immediately used in any code across the codebase without having to set it up in every file
 
     // File Variables
-    boolean holding = false;
     ElapsedTime pathTimer = new ElapsedTime();
     double lastDistance = 0;
     BooleanSupplier cancelPath = () -> {return false;};
@@ -186,10 +185,10 @@ public class UpwardsOneTip extends OpMode {
     private Command autoRoutine() {
         return sequential( // list of *commands* to run in a row when executed
                 startSequence(),
-                race(parallel(waitUntil(() -> (cancelPath.getAsBoolean())), follow(follower, startPath()))),
+                race(waitUntil(() -> (cancelPath.getAsBoolean())), follow(follower, startPath())),
                 shoot(),
                 waitMs(Constants.Flywheel.SPINUP_MS + Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS * 2),
-                race(parallel(waitUntil(() -> (cancelPath.getAsBoolean())), follow(follower, startToBeforeGarden()))),
+                race(waitUntil(() -> (cancelPath.getAsBoolean())), follow(follower, startToBeforeGarden())),
                 waitMs(500),
                 follow(follower, toGarden()),
                 waitMs(500),
@@ -286,30 +285,25 @@ public class UpwardsOneTip extends OpMode {
 
         Scheduler.execute(); // Checks which command should be running right now in the list of your commands that you configured in the start function
 
-        if (!follower.following()) {
-            pathTimer.reset();
-        }
-
         // TODO: make path timer only start when it first gets jammed so that this will only happen when it is true for longer than 1000 not just true and the path is running for more than a second
         double distDiff = Math.abs(lastDistance - follower.remainingDistance());
-        cancelPath = () -> (distDiff < ((5 / 1000.0) * robotContainer.CURRENT_LOOP_TIME_MS) && follower.following() && pathTimer.milliseconds() > 1000);
-//        if (cancelPath.getAsBoolean()) Scheduler.cancel(follow(follower, pathCommand(follower.pathIndex())));
+        boolean noProgression = (distDiff / robotContainer.CURRENT_LOOP_TIME_MS) < (7.5 / 1000.0);
+        if (!noProgression) { pathTimer.reset(); }
+        cancelPath = () -> (noProgression && follower.following() && pathTimer.milliseconds() > 1000);
 
         lastDistance = follower.remainingDistance();
 
         // Log values to Panels and Driver Station
         panelsTelemetry.debug("Turret Target", robotContainer.turret.getTargetPosition());
         panelsTelemetry.debug("Turret Target Degrees", robotContainer.turret.getTargetPositionDegrees());
-        panelsTelemetry.debug("Path Timer", pathTimer.milliseconds());
-        panelsTelemetry.debug("Holding", holding);
+        panelsTelemetry.debug("Current Path", follower.pathIndex());
         panelsTelemetry.addLine("");
         panelsTelemetry.debug("distDiff", distDiff);
+        panelsTelemetry.debug("diff threshold", (7.5 / 1000.0));
         panelsTelemetry.debug("Distance to Endpoint", lastDistance);
-        panelsTelemetry.debug("Current Path", follower.pathIndex());
+        panelsTelemetry.debug("Path Timer", pathTimer.milliseconds());
+        panelsTelemetry.debug("No Progress", noProgression);
         panelsTelemetry.debug("Should Cancel", cancelPath.getAsBoolean());
-        panelsTelemetry.addLine("");
-        panelsTelemetry.debug("Path1", follow(follower, startPath()));
-        panelsTelemetry.debug("calculatedPath", follow(follower, pathCommand(follower.pathIndex())));
         panelsTelemetry.addLine("");
         panelsTelemetry.debug("X", follower.pose().x());
         panelsTelemetry.debug("Y", follower.pose().y());
