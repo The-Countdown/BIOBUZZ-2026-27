@@ -57,7 +57,8 @@ public class Drivetrain {
             robotContainer.driverController.rumble(350);
             robotContainer.operatorController.rumble(350);
         } else if (robotContainer.driverController.square.wasJustPressed() || robotContainer.operatorController.ps.wasJustPressed()){
-            Pose2D resetPose = Status.alliance == Constants.Game.ALLIANCE.BLUE ? Constants.Game.CORNER_RESET_POSE : HelperFunctions.mirrorPose2DAboutOrigin(Constants.Game.CORNER_RESET_POSE);
+            Pose2D resetPose = Status.proboscisDown ? Constants.Game.PROBOSCIS_RESET_POSE : Constants.Game.CORNER_RESET_POSE;
+            resetPose = Status.alliance == Constants.Game.ALLIANCE.BLUE ? resetPose : HelperFunctions.mirrorPose2DAboutOrigin(resetPose);
             RobotContainer.HardwareDevices.pinpoint.setPosition(resetPose);
 //            RobotContainer.HardwareDevices.betterIMU.setAngle(resetPose.getHeading(AngleUnit.DEGREES));
             robotContainer.driverController.rumble(350);

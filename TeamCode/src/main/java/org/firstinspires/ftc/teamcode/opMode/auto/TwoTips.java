@@ -57,17 +57,16 @@ public class TwoTips extends OpMode {
     // Poses
     private Pose start = poseFactory.of(63, 7.5, 180);
     private Pose startPose = poseFactory.of(59, 9, 180);
-    private Pose beforeGarden = poseFactory.of(16, 7, 180);
+    private Pose beforeGarden = poseFactory.of(13, 7, 180);
     private Pose garden = poseFactory.of(10.5, 7, 180);
-    private Pose noMoreOverShoot = poseFactory.of(50, 9, 180);
-    private Pose shootAfterGarden = poseFactory.of(57, 9, 180);
-    private Pose moveInFrontOfFlower = poseFactory.of(23, 50, 180);
-    private Pose moveInFrontOfFlowerControl1 = poseFactory.of(19, 11, 180);
-    private Pose intakeFromFlowerPose = poseFactory.of(15, 49, 180);
-    private Pose backAwayFromFlower = poseFactory.of(16, 49, 180);
-    private Pose putProbiscusUp = poseFactory.of(20, 50, 180);
-    private Pose noHitHive = poseFactory.of(13, 200, 90);
-    private Pose goToTheFlowerAtTheTop = poseFactory.of(47.4, 117, 90);
+    private Pose noMoreOverShoot = poseFactory.of(55, 9, 180);
+    private Pose shootAfterGarden = poseFactory.of(58, 9, 180);
+    private Pose moveInFrontOfFlower = poseFactory.of(30, 49, -90);
+    private Pose moveInFrontOfFlowerControl1 = poseFactory.of(19, 11, 0);
+    private Pose intakeFromFlowerPose = poseFactory.of(16, 50, -180);
+    private Pose backAwayFromFlower = poseFactory.of(17, 50, -180);
+    private Pose theProbiscusWillHitFlower = poseFactory.of(30, 50, -180);
+    private Pose goToTheFlowerAtTheTop = poseFactory.of(47.4, 118, 90);
     private Pose goToTheFlowerAtTheTopControl1 = poseFactory.of(19, 141.5, 90);
     private Pose goToTheFlowerAtTheTopControl2 = poseFactory.of(50, 86.3854, 90);
     private Pose shootAfterFlower = poseFactory.of(47.4, 124, 90);
@@ -76,26 +75,29 @@ public class TwoTips extends OpMode {
     private Pose backUpFromTheTopFlower = poseFactory.of(47.4, 125, 90);
     private Pose putTheProbiscusUp = poseFactory.of(47.4, 120, 90);
     private Pose almostPark = poseFactory.of(13, 120, 90);
-    private Pose park = poseFactory.of(13, 110, 90);
+    private Pose park = poseFactory.of(13, 120, 90);
 
     public Path startPath() {
-        return Paths.line(start, startPose).constant(start.heading());
+        return Paths.line(start, startPose).constant(start);
     }
-
     public Path startToBeforeGarden() {
         return Paths.line(start, beforeGarden).linear(start, beforeGarden);
     }
 
     public Path toGarden() {
-        return Paths.line(beforeGarden, garden).linear(beforeGarden, garden);
+        return Paths.line(beforeGarden, garden).constant(garden.heading());
     }
 
-    public Path dontOverShootAndThenShoot() {
-        return Paths.line(garden, noMoreOverShoot).reverseTangent();
+    public Path dontOverShoot() {
+        return Paths.line(garden, noMoreOverShoot).constant(noMoreOverShoot.heading());
+    }
+
+    public Path gardenToShoot() {
+        return Paths.line(garden, noMoreOverShoot).constant(noMoreOverShoot.heading());
     }
 
     public Path shootToFlower() {
-        return Paths.curve(noMoreOverShoot, moveInFrontOfFlowerControl1, moveInFrontOfFlower).constant(moveInFrontOfFlower.heading());
+        return Paths.curve(noMoreOverShoot, moveInFrontOfFlowerControl1, moveInFrontOfFlower).constant(noMoreOverShoot.heading());
     }
 
     public Path intakeFromFlower() {
@@ -106,24 +108,20 @@ public class TwoTips extends OpMode {
         return Paths.line(intakeFromFlowerPose, backAwayFromFlower).reverseTangent();
     }
 
-    public Path putTheProbiscusUpForTheFirstFlower() {
-        return Paths.line(backAwayFromFlower, putProbiscusUp).constant(backAwayFromFlower.heading());
+    public Path noHitProbiscusOnFlower() {
+        return Paths.line(backAwayFromFlower, theProbiscusWillHitFlower).constant(theProbiscusWillHitFlower.heading());
     }
 
-    public Path goToTheFlower() {
-        return Paths.curve(backAwayFromFlower, goToTheFlowerAtTheTopControl1, goToTheFlowerAtTheTopControl2, goToTheFlowerAtTheTop).constant(goToTheFlowerAtTheTop.heading());
-    }
-
-    public Path shootAtFlower() {
-        return Paths.line(goToTheFlowerAtTheTop, shootAfterFlower).constant(shootAfterFlower.heading());
+    public Path moveInFrontOfFlower2() {
+        return Paths.curve(theProbiscusWillHitFlower, goToTheFlowerAtTheTopControl1, goToTheFlowerAtTheTopControl2, goToTheFlowerAtTheTop).constant(goToTheFlowerAtTheTop.heading());
     }
 
     public Path moveInTheFlowerNumber2() {
-        return Paths.line(shootAfterFlower, goIntoTopFlower).tangent();
+        return Paths.line(shootAfterFlower, goIntoTopFlower).constant(goIntoTopFlower.heading());
     }
 
     public Path jiggleInAndOutOfTheFlower() {
-        return Paths.line(goIntoTopFlower, jiggleTheTopFlower).reverseTangent();
+        return Paths.line(goIntoTopFlower, jiggleTheTopFlower).constant(jiggleTheTopFlower.heading());
     }
 
     public Path thePathThatPutsTheProboscisUp() {
@@ -181,7 +179,7 @@ public class TwoTips extends OpMode {
                 waitMs(1000),
                 follow(follower, toGarden()),
 //                waitMs(50),
-                follow(follower, dontOverShootAndThenShoot()),
+                follow(follower, gardenToShoot()),
                 waitMs(1000),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
@@ -191,31 +189,36 @@ public class TwoTips extends OpMode {
                 follow(follower, shootToFlower()),
 //                waitMs(50),
                 follow(follower, intakeFromFlower()),
-                waitMs(50),
+                waitMs(1000),
                 follow(follower, backUpFromFlower()),
                 follow(follower, intakeFromFlower()),
-                waitMs(1500),
-                follow(follower, putTheProbiscusUpForTheFirstFlower()),
+                waitMs(1000),
+                follow(follower, backUpFromFlower()),
+                waitMs(100),
+                follow(follower, noHitProbiscusOnFlower()),
+                waitMs(300),
                 proboscisUp(),
+                waitMs(500),
+                follow(follower, moveInFrontOfFlower2()),
 //                waitMs(50),
-                follow(follower, goToTheFlower()),
 //                waitMs(50),
-                proboscisDown(),
-//                waitMs(50),
-                follow(follower, shootAtFlower()),
                 waitMs(1000),
                 shoot(),
                 waitMs(Constants.Flywheel.SPINUP_MS + Constants.Tongue.POSITION_CHANGE_MS),
                 waitMs(500),
+                proboscisDown(),
+                waitMs(300),
                 follow(follower, moveInTheFlowerNumber2()),
-                waitMs(50),
+                waitMs(1000),
                 follow(follower, jiggleInAndOutOfTheFlower()),
                 follow(follower, moveInTheFlowerNumber2()),
-                waitMs(1500),
+                waitMs(1000),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
                 follow(follower, thePathThatPutsTheProboscisUp()),
+                waitMs(500),
                 proboscisUp(),
+                waitMs(300),
                 follow(follower, almostParkPath()),
 //                waitMs(50),
                 follow(follower, park())
@@ -241,11 +244,10 @@ public class TwoTips extends OpMode {
         moveInFrontOfFlowerControl1 = HelperFunctions.scalePose(moveInFrontOfFlowerControl1, start);
         intakeFromFlowerPose = HelperFunctions.scalePose(intakeFromFlowerPose, start);
         backAwayFromFlower = HelperFunctions.scalePose(backAwayFromFlower, start);
-        putProbiscusUp = HelperFunctions.scalePose(putProbiscusUp, start);
         goToTheFlowerAtTheTop = HelperFunctions.scalePose(goToTheFlowerAtTheTop, start);
         goToTheFlowerAtTheTopControl1 = HelperFunctions.scalePose(goToTheFlowerAtTheTopControl1, start);
         goToTheFlowerAtTheTopControl2 = HelperFunctions.scalePose(goToTheFlowerAtTheTopControl2, start);
-        noHitHive = HelperFunctions.scalePose(noHitHive, start);
+        theProbiscusWillHitFlower = HelperFunctions.scalePose(theProbiscusWillHitFlower, start);
         shootAfterFlower = HelperFunctions.scalePose(shootAfterFlower, start);
         goIntoTopFlower = HelperFunctions.scalePose(goIntoTopFlower, start);
         jiggleTheTopFlower = HelperFunctions.scalePose(jiggleTheTopFlower, start);
@@ -266,8 +268,7 @@ public class TwoTips extends OpMode {
             moveInFrontOfFlowerControl1 = HelperFunctions.mirrorPoseAboutOrigin(moveInFrontOfFlowerControl1);
             intakeFromFlowerPose = HelperFunctions.mirrorPoseAboutOrigin(intakeFromFlowerPose);
             backAwayFromFlower = HelperFunctions.mirrorPoseAboutOrigin(backAwayFromFlower);
-            putProbiscusUp = HelperFunctions.mirrorPoseAboutOrigin(putProbiscusUp);
-            noHitHive = HelperFunctions.mirrorPoseAboutOrigin(noHitHive);
+            theProbiscusWillHitFlower = HelperFunctions.mirrorPoseAboutOrigin(theProbiscusWillHitFlower);
             goToTheFlowerAtTheTop = HelperFunctions.mirrorPoseAboutOrigin(goToTheFlowerAtTheTop);
             goToTheFlowerAtTheTopControl1 = HelperFunctions.mirrorPoseAboutOrigin(goToTheFlowerAtTheTopControl1);
             goToTheFlowerAtTheTopControl2 = HelperFunctions.mirrorPoseAboutOrigin(goToTheFlowerAtTheTopControl2);
