@@ -2,8 +2,6 @@ package org.firstinspires.ftc.teamcode.main;
 
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
-import com.qualcomm.hardware.adafruit.AdafruitBNO055IMU;
-import com.qualcomm.hardware.bosch.BNO055IMU;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.lynx.LynxModule;
@@ -11,7 +9,6 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorImplEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.ServoImplEx;
@@ -22,7 +19,6 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.VoltageUnit;
 import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
 import org.firstinspires.ftc.teamcode.hardware.BetterDcMotor;
@@ -118,8 +114,7 @@ public class RobotContainer {
         public static BetterDcMotor rightBack;
 
         // Gobuilda RGB indicator light
-        public static ServoImplEx indicatorLightLeft;
-        public static ServoImplEx indicatorLightRight;
+        public static ServoImplEx indicatorLights;
 
         // Turret
         public static BetterDcMotor flywheelMotorLeader;
@@ -149,15 +144,13 @@ public class RobotContainer {
 
         panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
 
-        HardwareDevices.indicatorLightLeft = getHardwareDevice(ServoImplEx.class, "indicatorLightLeft");
-        HardwareDevices.indicatorLightRight = getHardwareDevice(ServoImplEx.class, "indicatorLightRight");
-        indicatorLightLeft = new IndicatorLighting.Light(this, HardwareDevices.indicatorLightLeft);
-        indicatorLightRight = new IndicatorLighting.Light(this, HardwareDevices.indicatorLightRight);
+        HardwareDevices.indicatorLights = getHardwareDevice(ServoImplEx.class, "indicatorLights");
+        indicatorLightLeft = new IndicatorLighting.Light(this, HardwareDevices.indicatorLights);
         allIndicatorLights = new IndicatorLighting.Group(this);
         allIndicatorLights.addLight(indicatorLightLeft);
         allIndicatorLights.addLight(indicatorLightRight);
 
-//        allIndicatorLights.setColor(Constants.LED.COLOR.RED);
+        allIndicatorLights.setColor(Constants.LED.COLOR.RED);
 
         HardwareDevices.imu = getHardwareDevice(IMU.class, "imu");
         HardwareDevices.imu.initialize(Constants.Robot.IMU_PARAMETERS);
@@ -276,7 +269,7 @@ public class RobotContainer {
         panelsTelemetry.debug("Alliance: " + Status.alliance.toString());
         panelsTelemetry.update(telemetry);
         telemetry.update();
-//        allIndicatorLights.rainbow();
+        allIndicatorLights.rainbow();
     }
 
     public void start(OpMode opmode, boolean teleop) {
@@ -336,7 +329,7 @@ public class RobotContainer {
         }
 
         delayedActionManager.update();
-//        allIndicatorLights.lightsUpdate();
+        allIndicatorLights.lightsUpdate();
         tongue.update(teleop);
         proboscis.update(teleop);
         turret.update(teleop);
