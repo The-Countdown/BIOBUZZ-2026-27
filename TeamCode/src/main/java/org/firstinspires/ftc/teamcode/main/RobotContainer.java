@@ -205,7 +205,7 @@ public class RobotContainer {
 
         HardwareDevices.proboscisServo = new BetterServo(getHardwareDevice(ServoImplEx.class, "proboscisServo"), Constants.Robot.SERVO_UPDATE_TIME, Constants.Robot.SERVO_UPDATE_MIN_POS_DIFF);
 
-        HardwareDevices.limeLight = hardwareMap.get(Limelight3A.class, "limeLight");
+        HardwareDevices.limeLight = hardwareMap.get(Limelight3A.class, "Limelight");
 
         LinkedMotors flywheelMotors = new LinkedMotors(HardwareDevices.flywheelMotorLeader, HardwareDevices.flywheelMotorFollower);
         LinkedServos tongueServos = new LinkedServos(HardwareDevices.tongueServoLeader, HardwareDevices.tongueServoFollower);

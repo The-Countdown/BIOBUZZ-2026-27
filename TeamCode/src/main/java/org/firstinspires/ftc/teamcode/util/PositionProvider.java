@@ -55,7 +55,7 @@ public class PositionProvider {
             double goalX = xMultiplier * Constants.Game.CELL_POSITION_X;
             double xShift = Math.signum(Status.currentY) * Constants.Turret.GOAL_SHIFT_X;
             if (Status.shootOnTheMove) xShift -= Status.currentVelocityX;
-            xShift += HelperFunctions.clamp((goalX - Status.currentX) / Constants.Turret.X_THRESHOLD, -1, 1) * Constants.Turret.GOAL_SHIFT_AMPLITUDE;
+            xShift += -HelperFunctions.clamp((goalX - Status.currentX) / Constants.Turret.X_THRESHOLD, -1, 1) * Constants.Turret.GOAL_SHIFT_AMPLITUDE;
 
             // Y Values
             double goalY = Math.signum(Status.currentY) * Constants.Game.CELL_POSITION_Y ;

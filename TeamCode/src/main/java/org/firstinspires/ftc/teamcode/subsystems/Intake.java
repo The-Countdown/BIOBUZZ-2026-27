@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.hardware.BetterDcMotor;
+import org.firstinspires.ftc.teamcode.main.Constants;
 import org.firstinspires.ftc.teamcode.main.RobotContainer;
 import org.firstinspires.ftc.teamcode.main.Status;
 
@@ -19,7 +20,7 @@ public class Intake {
 
     public void update(boolean teleop) {
         if (teleop) {
-            setPower((robotContainer.driverController.rightTriggerRaw() + robotContainer.operatorController.rightTriggerRaw()) - (robotContainer.driverController.leftTriggerRaw() + robotContainer.operatorController.leftTriggerRaw()) / 2.0);
+            setPower(((robotContainer.driverController.rightTriggerRaw() + robotContainer.operatorController.rightTriggerRaw()) * Constants.Intake.BEST_INTAKE_SPEED) - ((robotContainer.driverController.leftTriggerRaw() + robotContainer.operatorController.leftTriggerRaw()) * Constants.Intake.REVERSE_TOP_SPEED));
         }
     }
 
