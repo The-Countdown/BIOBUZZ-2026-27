@@ -74,7 +74,7 @@ public class TwoTips extends OpMode {
     private Pose jiggleTheTopFlower = poseFactory.of(47.4, 127.3, 90);
     private Pose backUpFromTheTopFlower = poseFactory.of(47.4, 125, 90);
     private Pose putTheProbiscusUp = poseFactory.of(47.4, 120, 90);
-    private Pose almostPark = poseFactory.of(13, 120, 90);
+    private Pose almostPark = poseFactory.of(13, 118, 90);
     private Pose park = poseFactory.of(13, 120, 90);
 
     public Path startPath() {
@@ -117,7 +117,7 @@ public class TwoTips extends OpMode {
     }
 
     public Path moveInTheFlowerNumber2() {
-        return Paths.line(shootAfterFlower, goIntoTopFlower).constant(goIntoTopFlower.heading());
+        return Paths.line(goToTheFlowerAtTheTop, goIntoTopFlower).constant(goIntoTopFlower.heading());
     }
 
     public Path jiggleInAndOutOfTheFlower() {
@@ -133,7 +133,7 @@ public class TwoTips extends OpMode {
     }
 
     public Path park() {
-        return Paths.line(almostPark,park).reverseTangent();
+        return Paths.line(almostPark, park).reverseTangent();
     }
 
 
