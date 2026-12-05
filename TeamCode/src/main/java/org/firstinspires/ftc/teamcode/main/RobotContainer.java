@@ -75,8 +75,7 @@ public class RobotContainer {
     public LocalizationUpdater localizationUpdater;
     public DelayedActionManager delayedActionManager = new DelayedActionManager(this);
     public PositionProvider positionProvider;
-    public IndicatorLighting.Light indicatorLightLeft;
-    public IndicatorLighting.Light indicatorLightRight;
+    public IndicatorLighting.Light indicatorLights;
     public IndicatorLighting.Group allIndicatorLights;
 //    public static BNO055IMU.Parameters betterIMUP = new BNO055IMU.Parameters();
     public GamepadWrapper driverController;
@@ -145,10 +144,9 @@ public class RobotContainer {
         panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
 
         HardwareDevices.indicatorLights = getHardwareDevice(ServoImplEx.class, "indicatorLights");
-        indicatorLightLeft = new IndicatorLighting.Light(this, HardwareDevices.indicatorLights);
+        indicatorLights = new IndicatorLighting.Light(this, HardwareDevices.indicatorLights);
         allIndicatorLights = new IndicatorLighting.Group(this);
-        allIndicatorLights.addLight(indicatorLightLeft);
-        allIndicatorLights.addLight(indicatorLightRight);
+        allIndicatorLights.addLight(indicatorLights);
 
         allIndicatorLights.setColor(Constants.LED.COLOR.RED);
 
