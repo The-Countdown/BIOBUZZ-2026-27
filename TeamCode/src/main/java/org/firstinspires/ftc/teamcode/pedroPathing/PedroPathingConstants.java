@@ -60,8 +60,8 @@ public class PedroPathingConstants {
 
                 c.maxAchievableForwardVelocity.set(100.0);
                 c.maxAchievableStrafeVelocity.set(85.0);
-                c.naturalForwardDeceleration.set(70.0);
-                c.naturalStrafeDeceleration.set(100.0);
+                c.naturalForwardDeceleration.set(80.0);
+                c.naturalStrafeDeceleration.set(110.0);
                 c.timeoutConstraint.set(100.0);
             }
     );

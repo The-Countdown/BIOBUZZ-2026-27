@@ -176,9 +176,9 @@ public class Constants {
             TOLERANCE_TICKS = (TOLERANCE_DEGREES - GEAR_SLOP) / DEGREES_PER_TICK,
             GOAL_SHIFT_X = 0,
             GOAL_SHIFT_Y = 0,
-            GOAL_SHIFT_AMPLITUDE = 17.5,
+            GOAL_SHIFT_AMPLITUDE = 10,
             Y_THRESHOLD = 36 * 2.54,
-            X_THRESHOLD = 150;
+            X_THRESHOLD = 180;
         public static int
             ZERO_DEGREE_POSITION = 0,
             MAX_MOTOR = ZERO_DEGREE_POSITION + 300,

@@ -3,6 +3,7 @@
 //
 //// Autonomous Imports
 //import com.pedropathing.api.Paths;
+//import com.qualcomm.hardware.limelightvision.LLResult;
 //import com.qualcomm.hardware.limelightvision.Limelight3A;
 //import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 //import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -54,6 +55,7 @@
 //    ElapsedTime pathTimer = new ElapsedTime();
 //    int pathNumber = 1;
 //    private Limelight3A limelight;
+//    private LLResult result;
 //
 //
 //    // Poses
@@ -91,7 +93,8 @@
 //    // Path methods
 //    private Command autoRoutine() {
 //        return sequential( // list of *commands* to run in a row when executed
-//                startSequence()
+//                startSequence(),
+//                if (limelight.)
 //        );
 //    }
 //
