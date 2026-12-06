@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.pedroPathing;
 
+import org.firstinspires.ftc.teamcode.main.Constants;
+
 import com.pedropathing.algorithm.Foresight;
 import com.pedropathing.algorithm.ForesightConfig;
 import com.pedropathing.controllers.Controller;
@@ -41,28 +43,28 @@ public class PedroPathingConstants {
     });
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
-                Controller primaryTranslationalForward = Controller.proportional(0.3);
-                Controller secondaryTranslationalForward = Controller.proportional(0.1);
-                Controller primaryTranslationalLateral = Controller.proportional(0.260);
-                Controller secondaryTranslationalLateral = Controller.proportional(0.075);
+                Controller primaryTranslationalForward = Controller.proportional(Constants.PedroConstants.primaryTranslationalForward);
+                Controller secondaryTranslationalForward = Controller.proportional(Constants.PedroConstants.secondaryTranslationalForward);
+                Controller primaryTranslationalLateral = Controller.proportional(Constants.PedroConstants.primaryTranslationalLateral);
+                Controller secondaryTranslationalLateral = Controller.proportional(Constants.PedroConstants.secondaryTranslationalLateral);
 
-                c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
-                c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
+                c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(Constants.PedroConstants.threshold, primaryTranslationalForward));
+                c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(Constants.PedroConstants.threshold, primaryTranslationalLateral));
 
-                c.coast.set(Controller.proportionalFeedforward(0.0085));
-                c.brake.set(Controller.proportionalFeedforward(0.0075));
+                c.coast.set(Controller.proportionalFeedforward(Constants.PedroConstants.coast));
+                c.brake.set(Controller.proportionalFeedforward(Constants.PedroConstants.brake));
 
-                c.headingFeedback.set(Controller.proportional(4.5));
-                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.055, 0.005));
+                c.headingFeedback.set(Controller.proportional(Constants.PedroConstants.headingFeedback));
+                c.headingBrakeCoefficients.set(Vector2D.cartesian(Constants.PedroConstants.headingBrakeCoefficientsPrimary, Constants.PedroConstants.headingBrakeCoefficientsSecondary));
 
-                c.linearBrakeCoefficients.set(Matrix.diag(0.075, 0.0495));
-                c.quadraticBrakeCoefficients.set(Matrix.diag(0.001, 0.001));
+                c.linearBrakeCoefficients.set(Matrix.diag(Constants.PedroConstants.linearBrakeCoefficientsPrimary, Constants.PedroConstants.linearBrakeCoefficientsSecondary));
+                c.quadraticBrakeCoefficients.set(Matrix.diag(Constants.PedroConstants.quadraticBrakeCoefficientsPrimary, Constants.PedroConstants.quadraticBrakeCoefficientsSecondary));
 
-                c.maxAchievableForwardVelocity.set(100.0);
-                c.maxAchievableStrafeVelocity.set(85.0);
-                c.naturalForwardDeceleration.set(80.0);
-                c.naturalStrafeDeceleration.set(110.0);
-                c.timeoutConstraint.set(100.0);
+                c.maxAchievableForwardVelocity.set(Constants.PedroConstants.maxAchievableForwardVelocity);
+                c.maxAchievableStrafeVelocity.set(Constants.PedroConstants.maxAchievableStrafeVelocity);
+                c.naturalForwardDeceleration.set(Constants.PedroConstants.naturalForwardDeceleration);
+                c.naturalStrafeDeceleration.set(Constants.PedroConstants.naturalStrafeDeceleration);
+                c.timeoutConstraint.set(Constants.PedroConstants.timeoutConstraint);
             }
     );
 

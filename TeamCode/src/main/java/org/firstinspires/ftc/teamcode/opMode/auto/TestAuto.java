@@ -53,18 +53,17 @@ public class TestAuto extends OpMode {
 
 
     // Poses
-    private Pose start = poseFactory.of(31.1346, 8.1789, 90);
-    private Pose verticalPoint = poseFactory.of(31.3135, 118.8249, 89.9074);
-    private Pose start2 = poseFactory.of(8.9526, 31.4343, 0);
-    private Pose horizontalPoint = poseFactory.of(130.775, 30.9912, -0.2084);
+    private Pose start2 = poseFactory.of(63, 7.5, 180);
+    private Pose startPose = poseFactory.of(59, 9, 180);
+    private Pose horizontalPoint = poseFactory.of(15, 9, 180);
 
-
+    public Path startPath() { return Paths.line(start2, startPose).tangent();}
     public Path horizontalTest() {
-        return Paths.line(start2, horizontalPoint).tangent();
+        return Paths.line(startPose, horizontalPoint).tangent();
     }
 
     public Path verticalTest() {
-        return Paths.line(start, verticalPoint).tangent();
+        return Paths.line(horizontalPoint, startPose).reverseTangent();
     }
 
     // Action Creation
@@ -99,8 +98,8 @@ public class TestAuto extends OpMode {
     // Path methods
     private Command autoRoutine() {
         return sequential( // list of *commands* to run in a row when executed
+                follow(follower, horizontalTest()),
                 follow(follower, verticalTest())
-//                follow(follower, horizontalTest())
         );
     }
 
@@ -112,15 +111,11 @@ public class TestAuto extends OpMode {
             throw new RuntimeException(e);
         }
 
-        start = HelperFunctions.scalePose(start, start);
-        verticalPoint = HelperFunctions.scalePose(verticalPoint, start);
-//        start2 = HelperFunctions.scalePose(start2, start2);
+        start2 = HelperFunctions.scalePose(start2, start2);
         horizontalPoint = HelperFunctions.scalePose(horizontalPoint, start2);
 
         if (Status.alliance == Constants.Game.ALLIANCE.BLUE) {
-            start = HelperFunctions.mirrorPoseAboutOrigin(start);
-            verticalPoint = HelperFunctions.mirrorPoseAboutOrigin(verticalPoint);
-//            start2 = HelperFunctions.mirrorPoseAboutOrigin(start2);
+            start2 = HelperFunctions.mirrorPoseAboutOrigin(start2);
             horizontalPoint = HelperFunctions.mirrorPoseAboutOrigin(horizontalPoint);
 
         }
@@ -131,8 +126,8 @@ public class TestAuto extends OpMode {
         Scheduler.reset(); // resets the command scheduler for the ivy follower
 
         follower = PedroPathingConstants.create(hardwareMap);
-        follower.setPose(start); // Sets the starting pose for the robot
-//        follower.setPose(start2);
+//        follower.setPose(start); // Sets the starting pose for the robot
+        follower.setPose(start2);
         follower.update();
 
         panelsTelemetry.debug("Status", "Initialized");
@@ -142,11 +137,12 @@ public class TestAuto extends OpMode {
 
     @Override
     public void start() { // Runs when the start button is pressed on the driver station
-        follower.setPose(start);
-//        follower.setPose(start2);
+//        follower.setPose(start);
+        follower.setPose(start2);
         robotContainer.start(this, false);
         RobotContainer.HardwareDevices.turretMotor.setPower(0);
-        schedule(autoRoutine()); // This will schedule the auto routine that you had previously created to run in sequence
+//        schedule(autoRoutine()); // This will schedule the auto routine that you had previously created to run in sequence
+        follower.follow(startPath());
 
     }
 
@@ -154,31 +150,45 @@ public class TestAuto extends OpMode {
     public void loop() { // Runs constantly while the opmode is active
         follower.update(); // Updates that pathing follower to make the robot move in auto
         robotContainer.positionProvider.updateGoalPose();
-        Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
-//        Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start2);
-        robotContainer.positionProvider.updateWithPose2D(HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.DEGREES, (follower.pose().heading()))));
+//        Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
+        Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start2);
+        robotContainer.positionProvider.updateWithPose2D(HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.RADIANS, (follower.pose().heading()))));
         robotContainer.update(false); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
-        Scheduler.execute(); // Checks which command should be running right now in the list of your commands that you configured in the start function
 
+         if (follower.holding()){
+             follower = PedroPathingConstants.create(hardwareMap);
+             try {
+                Thread.sleep(1000);
+             } catch (InterruptedException e) {
+                 throw new RuntimeException(e);
+             }
+
+             if (holding) {
+                follower.follow(horizontalTest());
+             } else {
+                 follower.follow(verticalTest());
+             }
+             holding = !holding;
+         }
 
         // Log values to Panels and Driver Station
-        panelsTelemetry.debug("Turret Target", robotContainer.turret.getTargetPosition());
-        panelsTelemetry.debug("Turret Target Degrees", robotContainer.turret.getTargetPositionDegrees());
-        panelsTelemetry.debug("Path Timer", pathTimer.milliseconds());
-        panelsTelemetry.debug("Holding", holding);
-
-        panelsTelemetry.debug("Path Number", pathNumber);
-        panelsTelemetry.debug("X", follower.pose().x());
-        panelsTelemetry.debug("Y", follower.pose().y());
-        panelsTelemetry.debug("Heading", follower.pose().heading());
-        panelsTelemetry.debug("Current Pose", Status.currentPose);
-        panelsTelemetry.debug("Goal Pose", Status.goalPose);
-        panelsTelemetry.debug("Goal Pose get X", Status.goalPose.getX(DistanceUnit.CM));
-        panelsTelemetry.debug("Goal Pose get Y", Status.goalPose.getY(DistanceUnit.CM));
-        panelsTelemetry.debug("Current Pose X", Status.currentX);
-        panelsTelemetry.debug("Current Pose Y", Status.currentY);
-        panelsTelemetry.debug("Current Heading", Status.currentHeading);
-        panelsTelemetry.debug("angle to face the goal", robotContainer.turret.angleToFaceGoal);
+//        panelsTelemetry.debug("Turret Target", robotContainer.turret.getTargetPosition());
+//        panelsTelemetry.debug("Turret Target Degrees", robotContainer.turret.getTargetPositionDegrees());
+//        panelsTelemetry.debug("Path Timer", pathTimer.milliseconds());
+//        panelsTelemetry.debug("Holding", holding);
+//
+//        panelsTelemetry.debug("Path Number", pathNumber);
+//        panelsTelemetry.debug("X", follower.pose().x());
+//        panelsTelemetry.debug("Y", follower.pose().y());
+//        panelsTelemetry.debug("Heading", follower.pose().heading());
+//        panelsTelemetry.debug("Current Pose", Status.currentPose);
+//        panelsTelemetry.debug("Goal Pose", Status.goalPose);
+//        panelsTelemetry.debug("Goal Pose get X", Status.goalPose.getX(DistanceUnit.CM));
+//        panelsTelemetry.debug("Goal Pose get Y", Status.goalPose.getY(DistanceUnit.CM));
+//        panelsTelemetry.debug("Current Pose X", Status.currentX);
+//        panelsTelemetry.debug("Current Pose Y", Status.currentY);
+//        panelsTelemetry.debug("Current Heading", Status.currentHeading);
+//        panelsTelemetry.debug("angle to face the goal", robotContainer.turret.angleToFaceGoal);
 
         panelsTelemetry.addData("Follower Mode", follower.mode());
         panelsTelemetry.update(telemetry);
@@ -188,8 +198,7 @@ public class TestAuto extends OpMode {
 
     @Override
     public void stop() {
-        Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
-//        Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start2);
+        Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start2);
         blackboard.put("Robot Pose", HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.RADIANS, scaledPose.heading())));
     }
 }
