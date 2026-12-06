@@ -35,7 +35,6 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 // Our Imports
 import org.firstinspires.ftc.teamcode.main.RobotContainer;
 import org.firstinspires.ftc.teamcode.main.Status;
-import org.firstinspires.ftc.teamcode.util.DelayedActionManager;
 import org.firstinspires.ftc.teamcode.util.HelperFunctions;
 
 @Autonomous
@@ -57,7 +56,7 @@ public class TwoTips extends OpMode {
     // Poses
     private Pose start = poseFactory.of(63, 7.5, 180);
     private Pose startPose = poseFactory.of(59, 9, 180);
-    private Pose beforeGarden = poseFactory.of(13, 7, 180);
+    private Pose beforeGarden = poseFactory.of(15, 7, 180);
     private Pose garden = poseFactory.of(10.5, 7, 180);
     private Pose noMoreOverShoot = poseFactory.of(55, 9, 180);
     private Pose shootAfterGarden = poseFactory.of(58, 9, 180);
@@ -66,10 +65,10 @@ public class TwoTips extends OpMode {
     private Pose intakeFromFlowerPose = poseFactory.of(16, 50, -180);
     private Pose backAwayFromFlower = poseFactory.of(17, 50, -180);
     private Pose theProbiscusWillHitFlower = poseFactory.of(30, 50, -180);
-    private Pose goToTheFlowerAtTheTop = poseFactory.of(47.4, 118, 90);
+    private Pose goToTheFlowerAtTheTop = poseFactory.of(47.4, 126, 90);
     private Pose goToTheFlowerAtTheTopControl1 = poseFactory.of(19, 141.5, 90);
     private Pose goToTheFlowerAtTheTopControl2 = poseFactory.of(50, 86.3854, 90);
-    private Pose shootAfterFlower = poseFactory.of(47.4, 124, 90);
+    private Pose probiscisDoesNotHitFlower2 = poseFactory.of(47.4, 118, 90);
     private Pose goIntoTopFlower = poseFactory.of(47.4, 128.3, 90);
     private Pose jiggleTheTopFlower = poseFactory.of(47.4, 127.3, 90);
     private Pose backUpFromTheTopFlower = poseFactory.of(47.4, 125, 90);
@@ -116,7 +115,15 @@ public class TwoTips extends OpMode {
         return Paths.curve(theProbiscusWillHitFlower, goToTheFlowerAtTheTopControl1, goToTheFlowerAtTheTopControl2, goToTheFlowerAtTheTop).constant(goToTheFlowerAtTheTop.heading());
     }
 
+    public Path moveSoProbicisDoesNotHitFlower() {
+        return Paths.line(goToTheFlowerAtTheTop, probiscisDoesNotHitFlower2).constant(probiscisDoesNotHitFlower2.heading());
+    }
+
     public Path moveInTheFlowerNumber2() {
+        return Paths.line(probiscisDoesNotHitFlower2, goToTheFlowerAtTheTop).constant(goToTheFlowerAtTheTop.heading());
+    }
+
+    public Path moveAllTheWayInTheFlowerNumber2() {
         return Paths.line(goToTheFlowerAtTheTop, goIntoTopFlower).constant(goIntoTopFlower.heading());
     }
 
@@ -133,7 +140,7 @@ public class TwoTips extends OpMode {
     }
 
     public Path park() {
-        return Paths.line(almostPark, park).reverseTangent();
+        return Paths.line(almostPark, park).constant(park.heading());
     }
 
 
@@ -152,7 +159,7 @@ public class TwoTips extends OpMode {
 
     Command proboscisUp() {
         return instant(() -> {
-            robotContainer.delayedActionManager.schedule(() -> proboscisUp(), 750);
+            robotContainer.proboscis.up();
         });
     }
 
@@ -183,7 +190,7 @@ public class TwoTips extends OpMode {
                 waitMs(1000),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
-                waitMs(500),
+                waitMs(50),
                 proboscisDown(),
 //                waitMs(50),
                 follow(follower, shootToFlower()),
@@ -194,31 +201,34 @@ public class TwoTips extends OpMode {
                 follow(follower, intakeFromFlower()),
                 waitMs(1000),
                 follow(follower, backUpFromFlower()),
-                waitMs(100),
+                waitMs(50),
                 follow(follower, noHitProbiscusOnFlower()),
-                waitMs(300),
+                waitMs(50),
                 proboscisUp(),
-                waitMs(500),
+                waitMs(50),
                 follow(follower, moveInFrontOfFlower2()),
 //                waitMs(50),
 //                waitMs(50),
                 waitMs(1000),
                 shoot(),
                 waitMs(Constants.Flywheel.SPINUP_MS + Constants.Tongue.POSITION_CHANGE_MS),
-                waitMs(500),
+                waitMs(50),
                 proboscisDown(),
-                waitMs(300),
+                waitMs(50),
+                follow(follower, moveSoProbicisDoesNotHitFlower()),
+                waitMs(50),
                 follow(follower, moveInTheFlowerNumber2()),
+                follow(follower, moveAllTheWayInTheFlowerNumber2()),
                 waitMs(1000),
                 follow(follower, jiggleInAndOutOfTheFlower()),
-                follow(follower, moveInTheFlowerNumber2()),
+                follow(follower, moveAllTheWayInTheFlowerNumber2()),
                 waitMs(1000),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
                 follow(follower, thePathThatPutsTheProboscisUp()),
-                waitMs(500),
+                waitMs(50),
                 proboscisUp(),
-                waitMs(300),
+                waitMs(50),
                 follow(follower, almostParkPath()),
 //                waitMs(50),
                 follow(follower, park())
@@ -248,7 +258,7 @@ public class TwoTips extends OpMode {
         goToTheFlowerAtTheTopControl1 = HelperFunctions.scalePose(goToTheFlowerAtTheTopControl1, start);
         goToTheFlowerAtTheTopControl2 = HelperFunctions.scalePose(goToTheFlowerAtTheTopControl2, start);
         theProbiscusWillHitFlower = HelperFunctions.scalePose(theProbiscusWillHitFlower, start);
-        shootAfterFlower = HelperFunctions.scalePose(shootAfterFlower, start);
+        probiscisDoesNotHitFlower2 = HelperFunctions.scalePose(probiscisDoesNotHitFlower2, start);
         goIntoTopFlower = HelperFunctions.scalePose(goIntoTopFlower, start);
         jiggleTheTopFlower = HelperFunctions.scalePose(jiggleTheTopFlower, start);
         backUpFromTheTopFlower = HelperFunctions.scalePose(backUpFromTheTopFlower, start);
@@ -272,7 +282,7 @@ public class TwoTips extends OpMode {
             goToTheFlowerAtTheTop = HelperFunctions.mirrorPoseAboutOrigin(goToTheFlowerAtTheTop);
             goToTheFlowerAtTheTopControl1 = HelperFunctions.mirrorPoseAboutOrigin(goToTheFlowerAtTheTopControl1);
             goToTheFlowerAtTheTopControl2 = HelperFunctions.mirrorPoseAboutOrigin(goToTheFlowerAtTheTopControl2);
-            shootAfterFlower = HelperFunctions.mirrorPoseAboutOrigin(shootAfterFlower);
+            probiscisDoesNotHitFlower2 = HelperFunctions.mirrorPoseAboutOrigin(probiscisDoesNotHitFlower2);
             goIntoTopFlower = HelperFunctions.mirrorPoseAboutOrigin(goIntoTopFlower);
             jiggleTheTopFlower = HelperFunctions.mirrorPoseAboutOrigin(jiggleTheTopFlower);
             backUpFromTheTopFlower = HelperFunctions.mirrorPoseAboutOrigin(backUpFromTheTopFlower);

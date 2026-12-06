@@ -56,19 +56,19 @@ public class ThreeTipBetter extends OpMode {
     // Poses
     private Pose start = poseFactory.of(63, 7.5, 180);
     private Pose startPose = poseFactory.of(59, 9, 180);
-    private Pose beforeGarden = poseFactory.of(13, 7, 180);
+    private Pose beforeGarden = poseFactory.of(15.5, 7, 180);
     private Pose garden = poseFactory.of(10.5, 7, 180);
     private Pose noMoreOverShoot = poseFactory.of(55, 9, 180);
     private Pose shootAfterGarden = poseFactory.of(58, 9, 180);
-    private Pose moveInFrontOfFlower = poseFactory.of(30, 49, -90);
+    private Pose moveInFrontOfFlower = poseFactory.of(30, 48.5, -90);
     private Pose moveInFrontOfFlowerControl1 = poseFactory.of(19, 11, 0);
     private Pose intakeFromFlowerPose = poseFactory.of(16, 50, -180);
     private Pose backAwayFromFlower = poseFactory.of(17, 50, -180);
     private Pose theProbiscusWillHitFlower = poseFactory.of(30, 50, -180);
     private Pose moveToHive = poseFactory.of(59, 10, 90);
-    private Pose moveToHiveControl1 = poseFactory.of(59.287, 49.3112, 0);
-    private Pose moveAwayFromHive = poseFactory.of(58.9547, 15.3119, 89.1809);
-    private Pose park = poseFactory.of(11.2127, 95, -91.1506);
+    private Pose moveToHiveControl1 = poseFactory.of(19, 11, 0);
+    private Pose moveAwayFromHive = poseFactory.of(58.9547, 15.3119, 90);
+    private Pose park = poseFactory.of(11.2127, 92, -90);
     private Pose parkControl1 = poseFactory.of(23.9306, 15.6416, 0);
     private Pose parkControl2 = poseFactory.of(11.4418, 63.3494, 0);
 
@@ -108,7 +108,7 @@ public class ThreeTipBetter extends OpMode {
     }
 
     public Path shootAtHive() {
-        return Paths.curve(theProbiscusWillHitFlower, moveToHiveControl1, moveToHive).reverseTangent();
+        return Paths.curve(theProbiscusWillHitFlower, moveToHiveControl1, moveToHive).constant(moveToHive.heading());
     }
 
     public Path dontHitTheWall() {
@@ -156,19 +156,19 @@ public class ThreeTipBetter extends OpMode {
                 follow(follower, startPath()),
                 waitMs(1000),
                 shoot(),
-                waitMs(Constants.Flywheel.SPINUP_MS + Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS * 2),
-                waitMs(1000),
+                waitMs(Constants.Flywheel.SPINUP_MS + Constants.Tongue.POSITION_CHANGE_MS),
+                waitMs(500),
                 follow(follower, startToBeforeGarden()),
-                waitMs(500),
+                waitMs(50),
                 follow(follower, toGarden()),
-                waitMs(500),
+                waitMs(50),
                 follow(follower, gardenToShoot()),
-                waitMs(1000),
+                waitMs(8000),
                 shoot(),
-                waitMs(Constants.Flywheel.SPINUP_MS + Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS * 2),
+                waitMs(Constants.Flywheel.SPINUP_MS + Constants.Tongue.POSITION_CHANGE_MS),
                 waitMs(500),
                 follow(follower, shootToFlower()),
-                waitMs(300),
+                waitMs(50),
                 proboscisDown(),
                 follow(follower, intakeFromFlower()),
                 waitMs(900),
@@ -176,19 +176,19 @@ public class ThreeTipBetter extends OpMode {
                 follow(follower, intakeFromFlower()),
                 waitMs(1000),
                 follow(follower, backUpFromFlower()),
-                waitMs(400),
+                waitMs(50),
                 follow(follower, noHitProbiscusOnFlower()),
-                waitMs(300),
+                waitMs(50),
                 proboscisUp(),
-                waitMs(300),
+                waitMs(50),
                 follow(follower, shootAtHive()),
-                waitMs(200),
+                waitMs(50),
                 shoot(),
-                waitMs(Constants.Flywheel.SPINUP_MS + Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS * 2),
+                waitMs(Constants.Flywheel.SPINUP_MS + Constants.Tongue.POSITION_CHANGE_MS),
                 proboscisUp(),
-                waitMs(100),
+                waitMs(50),
                 follow(follower, dontHitTheWall()),
-                waitMs(200),
+                waitMs(50),
                 follow(follower, park())
         );
     }
