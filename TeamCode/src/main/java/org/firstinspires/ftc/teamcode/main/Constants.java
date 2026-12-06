@@ -1,6 +1,9 @@
 package org.firstinspires.ftc.teamcode.main;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.pedropathing.controllers.Controller;
+import com.pedropathing.math.Matrix;
+import com.pedropathing.math.Vector2D;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.IMU;
@@ -216,5 +219,33 @@ public class Constants {
             TOP_SPEED = 1,
             BEST_INTAKE_SPEED = 1,
             REVERSE_TOP_SPEED = 0.5;
+    }
+
+    @Configurable
+    public static class PedroConstants {
+        public static double
+                primaryTranslationalForward = 0.3,
+                secondaryTranslationalForward = 0.1,
+                primaryTranslationalLateral = 0.260,
+                secondaryTranslationalLateral = 0.075,
+                threshold = 2.5,
+
+                coast = 0.0085,
+                brake = 0.0075,
+
+                headingFeedback = 4.5,
+                headingBrakeCoefficientsPrimary = 0.055,
+                headingBrakeCoefficientsSecondary = 0.005,
+
+                linearBrakeCoefficientsPrimary = 0.075,
+                linearBrakeCoefficientsSecondary = 0.0495,
+                quadraticBrakeCoefficientsPrimary = 0.001,
+                quadraticBrakeCoefficientsSecondary  = 0.001,
+
+                maxAchievableForwardVelocity = 100.0,
+                maxAchievableStrafeVelocity = 85.0,
+                naturalForwardDeceleration = 75.0,
+                naturalStrafeDeceleration = 105.0,
+                timeoutConstraint = 100.0;
     }
 }
