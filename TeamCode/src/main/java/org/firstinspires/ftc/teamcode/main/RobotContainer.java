@@ -106,6 +106,7 @@ public class RobotContainer {
 
         public static GoBildaPinpointDriver pinpoint;
         public static AnalogInput switchCurrentSensor;
+        public static AnalogInput absoluteEncoder;
 
         public static BetterDcMotor leftFront;
         public static BetterDcMotor rightFront;
@@ -172,6 +173,7 @@ public class RobotContainer {
         HardwareDevices.pinpoint.setEncoderDirections(Constants.System.PINPOINT_X_ENCODER_DIRECTION, Constants.System.PINPOINT_Y_ENCODER_DIRECTION);
 
         HardwareDevices.switchCurrentSensor = getHardwareDevice(AnalogInput.class, "switchCurrentSensor");
+        HardwareDevices.absoluteEncoder = getHardwareDevice(AnalogInput.class, "absoluteEncoder");
 
         HardwareDevices.leftFront = new BetterDcMotor(hardwareMap.get(DcMotorImplEx.class, "leftFront"), Constants.Robot.MOTOR_UPDATE_TIME, Constants.Robot.MOTOR_UPDATE_MIN_POWER_DIFF, Constants.Robot.MOTOR_UPDATE_MIN_VELOCITY_DIFF);
         HardwareDevices.rightFront = new BetterDcMotor(hardwareMap.get(DcMotorImplEx.class, "rightFront"), Constants.Robot.MOTOR_UPDATE_TIME, Constants.Robot.MOTOR_UPDATE_MIN_POWER_DIFF, Constants.Robot.MOTOR_UPDATE_MIN_VELOCITY_DIFF);
@@ -237,6 +239,7 @@ public class RobotContainer {
         HardwareDevices.expansionHub = hardwareMap.get(LynxModule.class, "Expansion Hub 2");
         HardwareDevices.pinpoint.recalibrateIMU();
         HardwareDevices.pinpoint.resetPosAndIMU();
+//        HardwareDevices.absoluteEncoder.resetDeviceConfigurationForOpMode();
         for (LynxModule hub : HardwareDevices.allHubs) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
@@ -574,6 +577,12 @@ public class RobotContainer {
             addDataLog("OpMode Avg Loop Time", (int) getRollingAverageLoopTime("teleOp") + " ms", true);
             addDataLog("OpMode Loop Time", (int) CURRENT_LOOP_TIME_MS + " ms", true);
 //            addDataLog("Pinpoint Avg Loop Time", (int) localizationUpdater.CURRENT_LOOP_TIME_AVG_MS + " ms", false);
+        addBlankLine();
+
+        addCaptionLine("Testing : Absolute Encoder");
+            addDataLog("Name", HardwareDevices.absoluteEncoder.getDeviceName(), true);
+            addDataLog("Connection Info", HardwareDevices.absoluteEncoder.getConnectionInfo(), true);
+            addDataLog("Voltage", HardwareDevices.absoluteEncoder.getVoltage(), true);
         addBlankLine();
 
         if (Status.debugMode) { // Stuff in competition mode.
