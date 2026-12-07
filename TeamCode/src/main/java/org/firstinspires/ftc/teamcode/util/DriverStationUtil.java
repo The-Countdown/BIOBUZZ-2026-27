@@ -30,6 +30,7 @@ public class DriverStationUtil {
     static class ToggleCompetitionMode extends LinearOpMode {
         @Override
         public void runOpMode() {
+
             Status.competitionMode = !Status.competitionMode;
 
             waitForStart();
@@ -44,11 +45,7 @@ public class DriverStationUtil {
     static class ResetTurretZero extends LinearOpMode {
         @Override
         public void runOpMode() {
-            try {
-            RobotContainer robotContainer = new RobotContainer(this);
-            } catch (InterruptedException e){
-                throw new RuntimeException(e);
-            }
+
             Status.turretZeroOffset = RobotContainer.HardwareDevices.turretMotor.getCurrentPosition();
 
             waitForStart();
@@ -63,6 +60,7 @@ public class DriverStationUtil {
     static class ToggleLoggingToFile extends LinearOpMode {
         @Override
         public void runOpMode() {
+
             Status.loggingToFile = !Status.loggingToFile;
 
             waitForStart();

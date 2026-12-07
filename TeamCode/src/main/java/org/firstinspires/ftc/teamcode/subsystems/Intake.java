@@ -18,10 +18,8 @@ public class Intake {
         intakeMotor.start();
     }
 
-    public void update(boolean teleop) {
-        if (teleop) {
-            setPower(((robotContainer.driverController.rightTriggerRaw() + robotContainer.operatorController.rightTriggerRaw()) * Constants.Intake.BEST_INTAKE_SPEED) - ((robotContainer.driverController.leftTriggerRaw() + robotContainer.operatorController.leftTriggerRaw()) * Constants.Intake.REVERSE_TOP_SPEED));
-        }
+    public void update() {
+        setPower(((robotContainer.driverController.rightTriggerRaw() + robotContainer.operatorController.rightTriggerRaw()) * Constants.Intake.BEST_INTAKE_SPEED) - ((robotContainer.driverController.leftTriggerRaw() + robotContainer.operatorController.leftTriggerRaw()) * Constants.Intake.REVERSE_TOP_SPEED));
     }
 
     public void setPower(double inputPower) {

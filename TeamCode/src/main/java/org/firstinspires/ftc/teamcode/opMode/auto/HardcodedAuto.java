@@ -78,9 +78,11 @@ public class HardcodedAuto extends OpMode {
         }
     }
 
-    public void pause(double time){
-        while (pathTimer.milliseconds() < time) {
-
+    public void pause(int time){
+        try {
+            Thread.sleep(time);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
         }
     }
 
@@ -99,15 +101,12 @@ public class HardcodedAuto extends OpMode {
     public void loop() { // Runs constantly while the opmode is active
         if (end) return;
 
-        robotContainer.update(false); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
+        robotContainer.update(Constants.System.OPMODE.AUTO); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
 
-            robotContainer.wings.setPosition(Constants.Wings.EXTENDED);
-            Status.wingsDown = true;
             pause(0);
-            strafe(true, 0.5, 350);
+            strafe(true, 0.5, 500);
             drive(0.4, 2000);
             off();
-            robotContainer.wings.setPosition(Constants.Wings.MIN);
             Status.wingsDown = false;
             end();
 

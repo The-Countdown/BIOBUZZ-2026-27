@@ -17,7 +17,7 @@ public class Turret extends RobotContainer.HardwareDevices {
     private TurretPDF turretPDF;
     public double currentPosition;
     private double targetPosition;
-    private double targetPositionDegrees;
+    public double targetPositionDegrees;
     private double manualTurretPos;
     public double turretAngleOffset;
     private double goalAngle;
@@ -44,7 +44,7 @@ public class Turret extends RobotContainer.HardwareDevices {
         turretMotor.start();
     }
 
-    public void update(boolean teleop) {
+    public void update(boolean teleop, boolean tuner) {
         //robotContainer.turret.hood.setPos(HelperFunctions.clamp(tableInterpolate(Constants.Turret.HOOD_TABLE_DISTANCES, Constants.Turret.HOOD_PRESETS, HelperFunctions.disToGoal()), Constants.Turret.HOOD_PRESETS[0], Constants.Turret.HOOD_PRESETS[Constants.Turret.HOOD_PRESETS.length-1]));
         currentPosition = turretMotor.getCurrentPosition() - Status.turretZeroOffset;
 
@@ -90,8 +90,10 @@ public class Turret extends RobotContainer.HardwareDevices {
              } else if (!Status.manualControl) {
                  robotContainer.turret.pointAtGoal();
              }
-        } else {
+        } else if (!tuner){
             robotContainer.turret.pointAtGoal();
+        } else {
+            goToTarget();
         }
 
         lastAngleToFaceGoal = angleToFaceGoal;
@@ -102,8 +104,13 @@ public class Turret extends RobotContainer.HardwareDevices {
     public double getTargetPositionDegrees(){return targetPositionDegrees;}
 
     public void setTargetAngle(double angleInDegrees) {
-
         targetPositionDegrees = HelperFunctions.normalizeAngle(angleInDegrees);
+        goToTarget();
+    }
+
+    public void goToTarget(){
+        targetPositionDegrees = HelperFunctions.normalizeAngle(targetPositionDegrees);
+
         targetPosition = angleToMotor(targetPositionDegrees);
 
         double position = HelperFunctions.clamp(targetPosition, Constants.Turret.MIN_MOTOR , Constants.Turret.MAX_MOTOR );
@@ -146,10 +153,4 @@ public class Turret extends RobotContainer.HardwareDevices {
     public double getCurrent(){
         return turretMotor.getCurrent(CurrentUnit.AMPS);
     }
-    public class Hood {
-        public void setPos(double pos) {
-            hoodServo.updateSetPosition(pos);
-        }
-    }
-    public final Hood hood = new Hood();
 }

@@ -23,14 +23,11 @@ public class Tongue extends RobotContainer.HardwareDevices{
         this.tickNum = 0;
     }
 
-    public void update(boolean teleop){
-
-        if (teleop) {
-            if (robotContainer.driverController.rightBumper.wasJustReleased()){
-                tick();
-            } else if (!Status.tongueDown) {
-                down();
-            }
+    public void update(){
+        if (robotContainer.driverController.rightBumper.wasJustReleased()){
+            tick();
+        } else if (!Status.tongueDown) {
+            down();
         }
     }
 

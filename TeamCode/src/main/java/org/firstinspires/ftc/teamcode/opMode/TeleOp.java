@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.teamcode.main.Constants;
 import org.firstinspires.ftc.teamcode.main.RobotContainer;
 import org.firstinspires.ftc.teamcode.main.Status;
 import org.firstinspires.ftc.teamcode.util.HelperFunctions;
@@ -38,11 +39,12 @@ public class TeleOp extends OpMode {
         Status.opModeIsActive = true;
         robotContainer.start(this, true);
         Status.isDrivingActive = true;
+        Status.fieldOriented = true;
     }
 
     @Override
     public void loop() {
-        robotContainer.update(true);
+        robotContainer.update(Constants.System.OPMODE.TELEOP);
         Thread.yield();
     }
 

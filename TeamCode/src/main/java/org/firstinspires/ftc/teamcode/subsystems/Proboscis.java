@@ -14,21 +14,18 @@ public class Proboscis extends RobotContainer.HardwareDevices {
         this.proboscisServo = proboscisServo;
     }
 
-    public void update(boolean teleop) {
-        if (teleop) {
+    public void update() {
+        if (robotContainer.driverController.leftBumper.wasJustPressed() || robotContainer.operatorController.leftBumper.wasJustPressed()) {
+            Status.proboscisDown = !Status.proboscisDown;
+        }
 
-            if (robotContainer.driverController.leftBumper.wasJustPressed() || robotContainer.operatorController.leftBumper.wasJustPressed()) {
-                Status.proboscisDown = !Status.proboscisDown;
-            }
+        double pos = proboscisServo.getPosition();
 
-            double pos = proboscisServo.getPosition();
-
-            if (pos != Constants.Proboscis.UP || pos != Constants.Proboscis.DOWN) {
-                if (Status.proboscisDown) {
-                    down();
-                } else {
-                    up();
-                }
+        if (pos != Constants.Proboscis.UP || pos != Constants.Proboscis.DOWN) {
+            if (Status.proboscisDown) {
+                down();
+            } else {
+                up();
             }
         }
     }

@@ -76,6 +76,9 @@ public class Constants {
             PINPOINT_Y_SCALER = 1,
             AUTO_Y_SCALER = 1, //(123.0/81.0), // 1.5185185185185186
             AUTO_X_SCALER = 1; //(111.5/73.5); // 1.5170068027210883
+        public enum OPMODE{
+            TELEOP, AUTO, TUNER
+        }
         public static final GoBildaPinpointDriver.GoBildaOdometryPods PINPOINT_ODOM_POD = GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD;
         public static final GoBildaPinpointDriver.EncoderDirection
             PINPOINT_X_ENCODER_DIRECTION = GoBildaPinpointDriver.EncoderDirection.FORWARD,
@@ -201,16 +204,21 @@ public class Constants {
             KI = 0.0,
             KD = 0.0,
             KF = 1.08,
+            KS = 0.0,
+            KV = 0.0,
+            KA = 0.0,
             HEIGHT = 0.0,
             DESIRED_MAX_HEIGHT = 0.0,
             POWER_VELOCITY_MULTIPLIER = 1;
+        public static int
+                MAX_VELOCITY = (int) (6000 * GEAR_RATIO * Robot.MOTOR_TICKS_PER_REVOLUTION) / 60, // 2100
+                SPINUP_MS = 1500,
+                SHOOT_MS = 250;
         public static double[]
             SPEED_TABLE = {0.465, 0.48, 0.49, 0.51, 0.525, 0.605, 0.625},
-            SPEED_TABLE_DISTANCES = {90, 120, 135, 150, 185, 230, 250};
-        public static int
-            MAX_VELOCITY = (int) (6000 * GEAR_RATIO * Robot.MOTOR_TICKS_PER_REVOLUTION) / 60, // 2100
-            SPINUP_MS = 1500,
-            SHOOT_MS = 250;
+            SPEED_TABLE_DISTANCES = {90, 120, 135, 150, 185, 230, 250},
+            KF_TABLE = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
+            KF_VELOCITY_TABLE = {0.3 * MAX_VELOCITY, 0.35 * MAX_VELOCITY, 0.4 * MAX_VELOCITY, 0.45 * MAX_VELOCITY, 0.5 * MAX_VELOCITY, 0.55 * MAX_VELOCITY, 0.6 * MAX_VELOCITY, 0.65 * MAX_VELOCITY, 0.7 * MAX_VELOCITY, 0.75 * MAX_VELOCITY};
     }
 
     @Configurable

@@ -6,12 +6,22 @@ import org.firstinspires.ftc.teamcode.hardware.LinkedMotors;
 import org.firstinspires.ftc.teamcode.main.Constants;
 import org.firstinspires.ftc.teamcode.main.RobotContainer;
 import org.firstinspires.ftc.teamcode.main.Status;
-import org.firstinspires.ftc.teamcode.util.FlywheelPDF;
 import org.firstinspires.ftc.teamcode.util.HelperFunctions;
+
+import org.firstinspires.ftc.teamcode.util.FlywheelPDF;
+
+import com.qualcomm.robotcore.hardware.PIDCoefficients;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.seattlesolvers.solverslib.controller.PIDFController; // Grrr ):<
+import com.seattlesolvers.solverslib.controller.wpilibcontroller.SimpleMotorFeedforward;
+
 public class Flywheel {
     private final LinkedMotors flyWheelMotors;
     private final RobotContainer robotContainer;
     private FlywheelPDF flywheelPDF;
+    SimpleMotorFeedforward feedforward =
+            new SimpleMotorFeedforward(Constants.Flywheel.KS, Constants.Flywheel.KV, Constants.Flywheel.KA);
+    PIDFController pid = new PIDFController(Constants.Flywheel.KF, Constants.Flywheel.KI, Constants.Flywheel.KD, feedforward.calculate(0));
     public double targetVelocity;
     public double error;
     public double powerModifier;
@@ -25,12 +35,15 @@ public class Flywheel {
         this.powerModifier = 0;
     }
 
-    public void update(boolean teleop){
-        if (Status.flywheelToggle) {
-            targetVelocity = HelperFunctions.tableInterpolate(Constants.Flywheel.SPEED_TABLE_DISTANCES, Constants.Flywheel.SPEED_TABLE, HelperFunctions.disToGoal()) + powerModifier;
-            targetVelocity += Status.shootOnTheMove ? - (robotContainer.turret.goalOrientedVelocityX * Constants.Flywheel.POWER_VELOCITY_MULTIPLIER) : 0;
-        } else {
-            targetVelocity = 0;
+    public void update(boolean teleop, boolean tuner){
+
+        if (!tuner){
+            if (Status.flywheelToggle) {
+                targetVelocity = HelperFunctions.tableInterpolate(Constants.Flywheel.SPEED_TABLE_DISTANCES, Constants.Flywheel.SPEED_TABLE, HelperFunctions.disToGoal()) + powerModifier;
+                targetVelocity += Status.shootOnTheMove ? - (robotContainer.turret.goalOrientedVelocityX * Constants.Flywheel.POWER_VELOCITY_MULTIPLIER) : 0;
+            } else {
+                targetVelocity = 0;
+            }
         }
 
         if (teleop) {
@@ -67,7 +80,10 @@ public class Flywheel {
         Status.flywheelAtTargetSpeed = atTargetVelocity();
 
 
-        flyWheelMotors.setPower(flywheelPDF.calculate(targetVelocity));
+        //flyWheelMotors.setPower(flywheelPDF.calculate(targetVelocity));
+        targetVelocity = targetVelocity * Constants.Flywheel.MAX_VELOCITY;
+        pid.setCoefficients(new PIDFCoefficients(Constants.Flywheel.KF, Constants.Flywheel.KI, Constants.Flywheel.KD, feedforward.calculate(targetVelocity)));
+        pid.calculate(RobotContainer.HardwareDevices.flywheelMotorLeader.getVelocity(), targetVelocity);
     }
 
     public void shootSequence(){
