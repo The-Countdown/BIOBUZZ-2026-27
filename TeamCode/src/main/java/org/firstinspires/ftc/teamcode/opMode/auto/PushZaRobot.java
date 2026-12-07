@@ -54,10 +54,10 @@ public class PushZaRobot extends OpMode {
 
 
     // Poses
-    private Pose start = poseFactory.of(8.7737, 59.1618, 270);
-    private Pose moveAwayFromTheWall = poseFactory.of(23, 59.1618, 270);
-    private Pose pushTeamMate = poseFactory.of(13, 97.1311, 270);
-    private Pose pushTeamMateControl1 = poseFactory.of(13.0104, 73.4119, 270);
+    private Pose start = poseFactory.of(10.5, 52, -90);
+    private Pose moveAwayFromTheWall = poseFactory.of(23, 52, -90);
+    private Pose pushTeamMate = poseFactory.of(11, 98, -90);
+    private Pose pushTeamMateControl1 = poseFactory.of(13.0104, 73.4119, -90);
 
     public Path moveAwayFromTheWall() {
         return Paths.line(start, moveAwayFromTheWall).constant(moveAwayFromTheWall);
@@ -124,10 +124,12 @@ public class PushZaRobot extends OpMode {
     @Override
     public void loop() { // Runs constantly while the opmode is active
         follower.update(); // Updates that pathing follower to make the robot move in auto
-        robotContainer.positionProvider.updateGoalPose();
+
         Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
-        robotContainer.positionProvider.updateWithPose2D(new Pose2D(DistanceUnit.INCH, (scaledPose.x() - 72), (scaledPose.y() - 72), AngleUnit.DEGREES, -HelperFunctions.normalizeAngle(Math.toDegrees(follower.pose().heading()) + 90)));
+        robotContainer.positionProvider.updateWithPose2D(HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.RADIANS, (follower.pose().heading()))));
+        robotContainer.positionProvider.updateGoalPose();
         robotContainer.update(Constants.System.OPMODE.AUTO); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
+
         Scheduler.execute(); // Checks which command should be running right now in the list of your commands that you configured in the start function
 
 
