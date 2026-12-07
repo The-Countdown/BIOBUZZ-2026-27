@@ -89,7 +89,7 @@ public class PIDTuner extends OpMode {
             }
 
         panelsTelemetry.addLine("This opmode will allow you to set targets on the fly for easy tuning using panels");
-        panelsTelemetry.addLine("to use press a button to set increment then use dpad up / down to increase or decrease target");
+        panelsTelemetry.addLine("to change target press a button to set increment then use dpad up / down to increase or decrease target & hold for one second either to reset target to zero");
         panelsTelemetry.addLine("to change selected pid use dpad left / right");
         panelsTelemetry.addLine("to add a new pid add its input value to the switch statement in loop and increase maxPIDNum by 1");
         panelsTelemetry.addLine("");
@@ -123,11 +123,12 @@ public class PIDTuner extends OpMode {
             default:
         }
 
-        if (robotContainer.driverController.dpadRight.wasJustPressed() ||robotContainer.operatorController.dpadRight.wasJustPressed()){ PIDNum++; PIDNum %= maxPIDNum;}
-        if (robotContainer.driverController.dpadLeft.wasJustPressed() ||robotContainer.operatorController.dpadLeft.wasJustPressed()){ PIDNum--; PIDNum %= maxPIDNum;}
+        if (robotContainer.driverController.dpadRight.wasJustPressed() || robotContainer.operatorController.dpadRight.wasJustPressed()){ PIDNum++; PIDNum %= maxPIDNum;}
+        if (robotContainer.driverController.dpadLeft.wasJustPressed() || robotContainer.operatorController.dpadLeft.wasJustPressed()){ PIDNum--; PIDNum %= maxPIDNum;}
 
-        if (robotContainer.driverController.dpadUp.wasJustPressed() ||robotContainer.operatorController.dpadUp.wasJustPressed()){ target =+ increment; }
-        if (robotContainer.driverController.dpadDown.wasJustPressed() ||robotContainer.operatorController.dpadDown.wasJustPressed()){ target =- increment; }
+        if (robotContainer.driverController.dpadUp.wasJustPressed() || robotContainer.operatorController.dpadUp.wasJustPressed()){ target =+ increment; }
+        if (robotContainer.driverController.dpadDown.wasJustPressed() || robotContainer.operatorController.dpadDown.wasJustPressed()){ target =- increment; }
+        if (robotContainer.driverController.dpadDown.isHeldFor(1) || robotContainer.driverController.dpadUp.isHeldFor(1) || robotContainer.operatorController.dpadUp.isHeldFor(1) || robotContainer.operatorController.dpadDown.isHeldFor(1)) { target = 0; }
 
         if (robotContainer.driverController.cross.wasJustPressed() || robotContainer.operatorController.cross.wasJustPressed()){ increment = crossValue; }
         if (robotContainer.driverController.circle.wasJustPressed() || robotContainer.operatorController.circle.wasJustPressed()){ increment = crossValue; }
