@@ -39,7 +39,7 @@ import org.firstinspires.ftc.teamcode.util.HelperFunctions;
 
 @Autonomous
 @Configurable // Allows you to configure in panels
-public class ThreeTipBetterTest extends OpMode {
+public class Scury2 extends OpMode {
 
     // Objects that need initialising
     private Follower follower;
@@ -50,86 +50,54 @@ public class ThreeTipBetterTest extends OpMode {
     // File Variables
     boolean holding = false;
     ElapsedTime pathTimer = new ElapsedTime();
-    int shootWaitMs = 500;
-    int commandWaitMs = 50;
-
+    int pathNumber = 1;
 
     // Poses
-    private Pose start = poseFactory.of(63, 7.5, 180);
-    private Pose startPose = poseFactory.of(59, 9, 180);
-    private Pose beforeGarden = poseFactory.of(15, 7, 180);
-    private Pose garden = poseFactory.of(10.5, 7, 180);
-    private Pose noMoreOverShoot = poseFactory.of(55, 9, 180);
-    private Pose shootAfterGarden = poseFactory.of(58, 9, 180);
-    private Pose moveInFrontOfFlower = poseFactory.of(30, 49, -90);
-    private Pose moveInFrontOfFlowerControl1 = poseFactory.of(19, 11, 0);
-    private Pose intakeFromFlowerPose = poseFactory.of(16, 50, -180);
-    private Pose backAwayFromFlower = poseFactory.of(17, 50, -180);
-    private Pose theProbiscusWillHitFlower = poseFactory.of(30, 50, -180);
-    private Pose park = poseFactory.of(8, 92, -90);
-    private Pose parkControl1 = poseFactory.of(22.7174, 80.5398, 0);
-    private Pose parkControl2 = poseFactory.of(13.2004, 73.4265, 0);
-    private Pose parkControl3 = poseFactory.of(8.0102, 89.8049, 0);
+    private Pose start = poseFactory.of(62.8, 133.2212, 90);
+    private Pose middle = poseFactory.of(62.8, 72, 90);
+    private Pose scury = poseFactory.of(62.8, 9, 90);
+    private Pose moveOutOfTheWay = poseFactory.of(62.8, 120, 90);
+    private Pose park = poseFactory.of(12, 120, 90);
+    private Pose parkControl1 = poseFactory.of(44.0894, 117.708, 0);
+    private Pose parkControl2 = poseFactory.of(9.3434, 141.5, 0);
 
-    public Path startPath() {
-        return Paths.line(start, startPose).constant(start);
-    }
-    public Path startToBeforeGarden() {
-        return Paths.line(startPose, beforeGarden).linear(start, beforeGarden);
+
+    public Path middle1() {
+        return Paths.line(start, middle).constant(middle.heading());
     }
 
-    public Path toGarden() {
-        return Paths.line(beforeGarden, garden).constant(garden.heading());
+    public Path scury() {
+        return Paths.line(middle, scury).constant(scury.heading());
     }
 
-    public Path gardenToShoot() {
-        return Paths.line(garden, noMoreOverShoot).constant(noMoreOverShoot.heading());
+    public Path middle2() {
+        return Paths.line(scury, middle).constant(middle.heading());
     }
 
-    public Path flowerToShoot() {
-        return Paths.curve(theProbiscusWillHitFlower, moveInFrontOfFlowerControl1, noMoreOverShoot).constant(noMoreOverShoot.heading());
-    }
-
-    public Path shootToFlower() {
-        return Paths.curve(noMoreOverShoot, moveInFrontOfFlowerControl1, moveInFrontOfFlower).constant(noMoreOverShoot.heading());
-    }
-
-    public Path intakeFromFlower() {
-        return Paths.line(moveInFrontOfFlower, intakeFromFlowerPose).tangent();
-    }
-
-    public Path backUpFromFlower() {
-        return Paths.line(intakeFromFlowerPose, backAwayFromFlower).reverseTangent();
-    }
-
-    public Path noHitProbiscusOnFlower() {
-        return Paths.line(backAwayFromFlower, theProbiscusWillHitFlower).constant(theProbiscusWillHitFlower.heading());
+    public Path otherSide() {
+        return Paths.line(middle, moveOutOfTheWay).constant(moveOutOfTheWay.heading());
     }
 
     public Path park() {
-        return Paths.curve(noMoreOverShoot, moveInFrontOfFlowerControl1, park).tangent();
+        return Paths.curve(moveOutOfTheWay, parkControl1, parkControl2, park).constant(park.heading());
     }
-
 
     // Action Creation
     Command shoot() {
         return instant(() -> {
             robotContainer.tongue.tick();
-            waitMs(commandWaitMs);
         });
     }
 
     Command proboscisDown() {
         return instant(() -> {
             robotContainer.proboscis.down();
-            waitMs(commandWaitMs);
         });
     }
 
     Command proboscisUp() {
         return instant(() -> {
             robotContainer.proboscis.up();
-            waitMs(commandWaitMs);
         });
     }
 
@@ -140,7 +108,16 @@ public class ThreeTipBetterTest extends OpMode {
             robotContainer.tongue.down();
             robotContainer.intake.on();
             Status.flywheelToggle = true;
-            waitMs(commandWaitMs);
+        });
+    }
+
+    Command stopSequence() {
+        return instant(() -> {
+            robotContainer.proboscis.up();
+            robotContainer.wings.up();
+            robotContainer.tongue.down();
+            robotContainer.intake.off();
+            Status.flywheelToggle = false;
         });
     }
 
@@ -148,38 +125,20 @@ public class ThreeTipBetterTest extends OpMode {
     private Command autoRoutine() {
         return sequential( // list of *commands* to run in a row when executed
                 startSequence(),
-                follow(follower, startPath()),
-                waitMs(shootWaitMs),
-                shoot(),
-                waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
-                proboscisDown(),
-                follow(follower, shootToFlower()),
                 waitMs(50),
-                follow(follower, intakeFromFlower()),
+                follow(follower, middle1()),
+                waitMs(9000),
+                follow(follower, scury()),
                 waitMs(500),
-                follow(follower, backUpFromFlower()),
-                follow(follower, intakeFromFlower()),
-                waitMs(1000),
-                follow(follower, backUpFromFlower()),
-                waitMs(50),
-                follow(follower, noHitProbiscusOnFlower()),
-                waitMs(50),
-                proboscisUp(),
-                follow(follower, flowerToShoot()),
-                waitMs(shootWaitMs),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
-                follow(follower, startToBeforeGarden()),
-                waitMs(1000),
-                follow(follower, toGarden()),
                 waitMs(50),
-                follow(follower, gardenToShoot()),
-                waitMs(shootWaitMs),
-                shoot(),
-                waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
-                follow(follower, park())
-
-
+                follow(follower, middle2()),
+                waitMs(9000),
+                follow(follower, otherSide()),
+                waitMs(50),
+                follow(follower, park()),
+                stopSequence()
         );
     }
 
@@ -192,38 +151,22 @@ public class ThreeTipBetterTest extends OpMode {
         }
 
         start = HelperFunctions.scalePose(start, start);
-        startPose = HelperFunctions.scalePose(startPose,start);
-        beforeGarden = HelperFunctions.scalePose(beforeGarden, start);
-        garden = HelperFunctions.scalePose(garden, start);
-        noMoreOverShoot =HelperFunctions.scalePose(noMoreOverShoot, start);
-        shootAfterGarden = HelperFunctions.scalePose(shootAfterGarden, start);
-        moveInFrontOfFlower = HelperFunctions.scalePose(moveInFrontOfFlower, start);
-        moveInFrontOfFlowerControl1 = HelperFunctions.scalePose(moveInFrontOfFlowerControl1, start);
-        intakeFromFlowerPose = HelperFunctions.scalePose(intakeFromFlowerPose, start);
-        backAwayFromFlower = HelperFunctions.scalePose(backAwayFromFlower, start);
-        theProbiscusWillHitFlower = HelperFunctions.scalePose(theProbiscusWillHitFlower, start);
+        scury = HelperFunctions.scalePose(scury, start);
+        middle = HelperFunctions.scalePose(middle, start);
+        moveOutOfTheWay = HelperFunctions.scalePose(moveOutOfTheWay, start);
         park = HelperFunctions.scalePose(park, start);
         parkControl1 = HelperFunctions.scalePose(parkControl1, start);
         parkControl2 = HelperFunctions.scalePose(parkControl2, start);
-        parkControl3 = HelperFunctions.scalePose(parkControl3, start);
 
 
         if (Status.alliance == Constants.Game.ALLIANCE.BLUE) {
             start = HelperFunctions.mirrorPoseAboutOrigin(start);
-            startPose = HelperFunctions.mirrorPoseAboutOrigin(startPose);
-            beforeGarden = HelperFunctions.mirrorPoseAboutOrigin(beforeGarden);
-            garden = HelperFunctions.mirrorPoseAboutOrigin(garden);
-            shootAfterGarden = HelperFunctions.mirrorPoseAboutOrigin(shootAfterGarden);
-            noMoreOverShoot =HelperFunctions.mirrorPoseAboutOrigin(noMoreOverShoot);
-            moveInFrontOfFlower = HelperFunctions.mirrorPoseAboutOrigin(moveInFrontOfFlower);
-            moveInFrontOfFlowerControl1 = HelperFunctions.mirrorPoseAboutOrigin(moveInFrontOfFlowerControl1);
-            intakeFromFlowerPose = HelperFunctions.mirrorPoseAboutOrigin(intakeFromFlowerPose);
-            backAwayFromFlower = HelperFunctions.mirrorPoseAboutOrigin(backAwayFromFlower);
-            theProbiscusWillHitFlower = HelperFunctions.mirrorPoseAboutOrigin(theProbiscusWillHitFlower);
+            scury = HelperFunctions.mirrorPoseAboutOrigin(scury);
+            middle = HelperFunctions.mirrorPoseAboutOrigin(middle);
+            moveOutOfTheWay = HelperFunctions.mirrorPoseAboutOrigin(moveOutOfTheWay);
             park = HelperFunctions.mirrorPoseAboutOrigin(park);
             parkControl1 = HelperFunctions.mirrorPoseAboutOrigin(parkControl1);
             parkControl2 = HelperFunctions.mirrorPoseAboutOrigin(parkControl2);
-            parkControl3 = HelperFunctions.mirrorPoseAboutOrigin(parkControl3);
         }
 
         robotContainer.init();
@@ -246,13 +189,12 @@ public class ThreeTipBetterTest extends OpMode {
         robotContainer.start(this, false);
         RobotContainer.HardwareDevices.turretMotor.setPower(0);
         schedule(autoRoutine()); // This will schedule the auto routine that you had previously created to run in sequence
-
     }
 
     @Override
     public void loop() { // Runs constantly while the opmode is active
         follower.update(); // Updates that pathing follower to make the robot move in auto
-
+        robotContainer.positionProvider.updateGoalPose();
         Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
         robotContainer.positionProvider.updateWithPose2D(HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.RADIANS, (follower.pose().heading()))));
 
@@ -267,12 +209,11 @@ public class ThreeTipBetterTest extends OpMode {
         panelsTelemetry.debug("Path Timer", pathTimer.milliseconds());
         panelsTelemetry.debug("Holding", holding);
 
+        panelsTelemetry.debug("Path Number", pathNumber);
         panelsTelemetry.debug("X", follower.pose().x());
         panelsTelemetry.debug("Y", follower.pose().y());
         panelsTelemetry.debug("Heading", follower.pose().heading());
         panelsTelemetry.debug("Current Pose", Status.currentPose);
-        panelsTelemetry.debug("Starting Point Heading", startPose.heading());
-        panelsTelemetry.debug("Starting Pose Heading", start.heading());
         panelsTelemetry.debug("Goal Pose", Status.goalPose);
         panelsTelemetry.debug("Goal Pose get X", Status.goalPose.getX(DistanceUnit.CM));
         panelsTelemetry.debug("Goal Pose get Y", Status.goalPose.getY(DistanceUnit.CM));
@@ -290,6 +231,6 @@ public class ThreeTipBetterTest extends OpMode {
     @Override
     public void stop() {
         Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
-        blackboard.put("Robot Pose", HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.RADIANS, scaledPose.heading())));
+        blackboard.put("Robot Pose", new Pose2D(DistanceUnit.INCH, (follower.pose().x() - 72) / Constants.System.AUTO_X_SCALER, (follower.pose().y() - 72) / Constants.System.AUTO_Y_SCALER, AngleUnit.DEGREES, -HelperFunctions.normalizeAngle(Math.toDegrees(follower.pose().heading()) + 90)));
     }
 }

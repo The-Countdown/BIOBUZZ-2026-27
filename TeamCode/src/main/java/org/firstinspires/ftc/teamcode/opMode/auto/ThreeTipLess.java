@@ -56,46 +56,44 @@ public class ThreeTipLess extends OpMode {
     private Pose start = poseFactory.of(60.1144, 133.2212, 90);
     private Pose goShoot = poseFactory.of(46.3401, 124.3704, 90);
     private Pose goShootControl1 = poseFactory.of(62.6841, 113.9706, 0);
-    private Pose flowerIntake = poseFactory.of(46.4312, 134, 89.564);
-    private Pose out = poseFactory.of(46.3248, 132.2875, 88.497);
-    private Pose inAndShoot = poseFactory.of(46.4344, 134, 88.4509);
-    private Pose outAndProciscusUp = poseFactory.of(46.2511, 118.8091, 89.4009);
-    private Pose stayInCorner = poseFactory.of(8.9126, 129.1116, 90);
-    private Pose stayInCornerControl1 = poseFactory.of(32.1959, 132.1893, 0);
-    private Pose park = poseFactory.of(8.8143, 113.0727, 89.6487);
+    private Pose goIntoTopFlower = poseFactory.of(49, 128, 90);
+    private Pose jiggleTheTopFlower = poseFactory.of(49, 127, 90);
+    private Pose backUpFromTheTopFlower = poseFactory.of(49, 125, 90);
+    private Pose putTheProbiscusUp = poseFactory.of(49, 120, 90);
+    private Pose park = poseFactory.of(15, 120, 90);
 
     public Path initallyShoot() {
-        return Paths.curve(start, goShootControl1, goShoot).constant(goShoot);
+        return Paths.curve(start, goShootControl1, goShoot).constant(goShoot.heading());
     }
 
     public Path goIntoFlower() {
-        return Paths.line(goShoot, flowerIntake).tangent();
+        return Paths.line(goShoot, goIntoTopFlower).constant(goIntoTopFlower.heading());
     }
 
     public Path jiggleOut() {
-        return Paths.line(flowerIntake, out).reverseTangent();
+        return Paths.line(goIntoTopFlower, jiggleTheTopFlower).constant(jiggleTheTopFlower.heading());
     }
 
-    public Path intoFlower() {
-        return Paths.line(out, inAndShoot).tangent();
+    public Path backIn() {
+        return Paths.line(jiggleTheTopFlower, goIntoTopFlower).constant(goIntoTopFlower.heading());
+    }
+
+    public Path outFlower() {
+        return Paths.line(jiggleTheTopFlower, backUpFromTheTopFlower).constant(backUpFromTheTopFlower.heading());
     }
 
     public Path putProbiscusUp() {
-        return Paths.line(inAndShoot, outAndProciscusUp).reverseTangent();
+        return Paths.line(backUpFromTheTopFlower, putTheProbiscusUp).constant(putTheProbiscusUp.heading());
     }
 
     public Path getOutOfWay() {
-        return Paths.curve(outAndProciscusUp, stayInCornerControl1, stayInCorner).constant(stayInCorner);
-    }
-
-    public Path park() {
-        return Paths.line(stayInCorner, park).reverseTangent();
+        return Paths.line(putTheProbiscusUp, park).constant(park.heading());
     }
 
     // Action Creation
     Command shoot() {
         return instant(() -> {
-            robotContainer.delayedActionManager.schedule(() -> robotContainer.tongue.tick(), Constants.Flywheel.SPINUP_MS);
+            robotContainer.tongue.tick();
         });
     }
 
@@ -121,31 +119,47 @@ public class ThreeTipLess extends OpMode {
         });
     }
 
+    Command stopSequence() {
+        return instant(() -> {
+            robotContainer.proboscis.up();
+            robotContainer.wings.up();
+            robotContainer.tongue.down();
+            robotContainer.intake.off();
+            Status.flywheelToggle = false;
+        });
+    }
 
     // Path methods
     private Command autoRoutine() {
         return sequential( // list of *commands* to run in a row when executed
                 startSequence(),
                 waitMs(8000),
-                follow(follower, initallyShoot()),
                 shoot(),
-                waitMs(Constants.Flywheel.SPINUP_MS),
-                proboscisDown(),
-                follow(follower, goIntoFlower()),
-                waitMs(200),
-                shoot(),
-                waitMs(Constants.Flywheel.SPINUP_MS),
-                follow(follower, jiggleOut()),
-                waitMs(300),
-                follow(follower, intoFlower()),
+                waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
                 waitMs(250),
+                proboscisDown(),
+                waitMs(50),
+                follow(follower, initallyShoot()),
+                waitMs(50),
+                follow(follower, goIntoFlower()),
+                waitMs(1000),
+                follow(follower, jiggleOut()),
+                follow(follower, backIn()),
+                waitMs(500),
+                follow(follower, jiggleOut()),
+                follow(follower, outFlower()),
+                waitMs(500),
                 shoot(),
-                follow(follower, intoFlower()),
-                waitMs(200),
+                waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
+                follow(follower, outFlower()),
+                waitMs(20),
                 follow(follower, putProbiscusUp()),
+                waitMs(250),
                 proboscisUp(),
+                waitMs(50),
                 follow(follower, getOutOfWay()),
-                follow(follower, park())
+                waitMs(50),
+                stopSequence()
         );
     }
 
@@ -160,24 +174,20 @@ public class ThreeTipLess extends OpMode {
         start = HelperFunctions.scalePose(start, start);
         goShoot = HelperFunctions.scalePose(goShoot, start);
         goShootControl1 = HelperFunctions.scalePose(goShootControl1, start);
-        flowerIntake = HelperFunctions.scalePose(flowerIntake, start);
-        out = HelperFunctions.scalePose(out, start);
-        inAndShoot = HelperFunctions.scalePose(inAndShoot, start);
-        outAndProciscusUp = HelperFunctions.scalePose(outAndProciscusUp, start);
-        stayInCorner = HelperFunctions.scalePose(stayInCorner, start);
-        stayInCornerControl1 =  HelperFunctions.scalePose(stayInCornerControl1, start);
+        goIntoTopFlower = HelperFunctions.scalePose(goIntoTopFlower, start);
+        jiggleTheTopFlower = HelperFunctions.scalePose(jiggleTheTopFlower, start);
+        backUpFromTheTopFlower = HelperFunctions.scalePose(backUpFromTheTopFlower, start);
+        putTheProbiscusUp = HelperFunctions.scalePose(putTheProbiscusUp, start);
         park = HelperFunctions.scalePose(park, start);
 
         if (Status.alliance == Constants.Game.ALLIANCE.BLUE) {
             start = HelperFunctions.mirrorPoseAboutOrigin(start);
             goShoot = HelperFunctions.mirrorPoseAboutOrigin(goShoot);
             goShootControl1 = HelperFunctions.mirrorPoseAboutOrigin(goShootControl1);
-            flowerIntake = HelperFunctions.mirrorPoseAboutOrigin(flowerIntake);
-            out = HelperFunctions.mirrorPoseAboutOrigin(out);
-            inAndShoot = HelperFunctions.mirrorPoseAboutOrigin(inAndShoot);
-            outAndProciscusUp = HelperFunctions.mirrorPoseAboutOrigin(outAndProciscusUp);
-            stayInCorner = HelperFunctions.mirrorPoseAboutOrigin(stayInCorner);
-            stayInCornerControl1 = HelperFunctions.mirrorPoseAboutOrigin(stayInCornerControl1);
+            goIntoTopFlower = HelperFunctions.mirrorPoseAboutOrigin(goIntoTopFlower);
+            jiggleTheTopFlower = HelperFunctions.mirrorPoseAboutOrigin(jiggleTheTopFlower);
+            backUpFromTheTopFlower = HelperFunctions.mirrorPoseAboutOrigin(backUpFromTheTopFlower);
+            putTheProbiscusUp = HelperFunctions.mirrorPoseAboutOrigin(putTheProbiscusUp);
             park = HelperFunctions.mirrorPoseAboutOrigin(park);
         }
 
@@ -206,11 +216,11 @@ public class ThreeTipLess extends OpMode {
     @Override
     public void loop() { // Runs constantly while the opmode is active
         follower.update(); // Updates that pathing follower to make the robot move in auto
-
+        robotContainer.positionProvider.updateGoalPose();
         Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
         robotContainer.positionProvider.updateWithPose2D(HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.RADIANS, (follower.pose().heading()))));
-        robotContainer.positionProvider.updateGoalPose();
-        robotContainer.update(Constants.System.OPMODE.AUTO); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
+        robotContainer.update(false); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
+        Scheduler.execute(); // Checks which command should be running right now in the list of your commands that you configured in the start function
 
 
         // Log values to Panels and Driver Station
@@ -240,6 +250,7 @@ public class ThreeTipLess extends OpMode {
 
     @Override
     public void stop() {
+        Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
         blackboard.put("Robot Pose", new Pose2D(DistanceUnit.INCH, (follower.pose().x() - 72) / Constants.System.AUTO_X_SCALER, (follower.pose().y() - 72) / Constants.System.AUTO_Y_SCALER, AngleUnit.DEGREES, -HelperFunctions.normalizeAngle(Math.toDegrees(follower.pose().heading()) + 90)));
     }
 }

@@ -247,8 +247,8 @@ public class Constants {
 
                 maxAchievableForwardVelocity = 100.0,
                 maxAchievableStrafeVelocity = 85.0,
-                naturalForwardDeceleration = 75.0,
-                naturalStrafeDeceleration = 105.0,
+                naturalForwardDeceleration = 76.0,
+                naturalStrafeDeceleration = 106.0,
                 timeoutConstraint = 100.0;
     }
 }

@@ -11,6 +11,7 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -53,23 +54,70 @@ public class TestAuto extends OpMode {
 
 
     // Poses
-    private Pose start2 = poseFactory.of(63, 7.5, 180);
+    private Pose start = poseFactory.of(63, 7.5, 180);
     private Pose startPose = poseFactory.of(59, 9, 180);
-    private Pose horizontalPoint = poseFactory.of(15, 9, 180);
+    private Pose beforeGarden = poseFactory.of(15, 7, 180);
+    private Pose garden = poseFactory.of(10.5, 7, 180);
+    private Pose noMoreOverShoot = poseFactory.of(55, 9, 180);
+    private Pose shootAfterGarden = poseFactory.of(58, 9, 180);
+    private Pose moveInFrontOfFlower = poseFactory.of(30, 49, -90);
+    private Pose moveInFrontOfFlowerControl1 = poseFactory.of(19, 11, 0);
+    private Pose intakeFromFlowerPose = poseFactory.of(16, 50, -180);
+    private Pose backAwayFromFlower = poseFactory.of(17, 50, -180);
+    private Pose theProbiscusWillHitFlower = poseFactory.of(30, 50, -180);
+    private Pose park = poseFactory.of(8, 92, -90.0617);
+    private Pose parkControl1 = poseFactory.of(22.7174, 80.5398, 0);
+    private Pose parkControl2 = poseFactory.of(13.2004, 73.4265, 0);
+    private Pose parkControl3 = poseFactory.of(8.0102, 89.8049, 0);
 
-    public Path startPath() { return Paths.line(start2, startPose).tangent();}
-    public Path horizontalTest() {
-        return Paths.line(startPose, horizontalPoint).tangent();
+    public Path startPath() {
+        return Paths.line(start, startPose).constant(start);
+    }
+    public Path startToBeforeGarden() {
+        return Paths.line(startPose, beforeGarden).linear(start, beforeGarden);
     }
 
-    public Path verticalTest() {
-        return Paths.line(horizontalPoint, startPose).reverseTangent();
+    public Path beforeGardenToStart() {
+        return Paths.line(beforeGarden, startPose).linear(start, beforeGarden);
     }
+
+    public Path toGarden() {
+        return Paths.line(beforeGarden, garden).constant(garden.heading());
+    }
+
+    public Path dontOverShoot() {
+        return Paths.line(garden, noMoreOverShoot).constant(noMoreOverShoot.heading());
+    }
+
+    public Path gardenToShoot() {
+        return Paths.line(garden, noMoreOverShoot).constant(noMoreOverShoot.heading());
+    }
+
+    public Path shootToFlower() {
+        return Paths.curve(noMoreOverShoot, moveInFrontOfFlowerControl1, moveInFrontOfFlower).constant(noMoreOverShoot.heading());
+    }
+
+    public Path intakeFromFlower() {
+        return Paths.line(moveInFrontOfFlower, intakeFromFlowerPose).tangent();
+    }
+
+    public Path backUpFromFlower() {
+        return Paths.line(intakeFromFlowerPose, backAwayFromFlower).reverseTangent();
+    }
+
+    public Path noHitProbiscusOnFlower() {
+        return Paths.line(backAwayFromFlower, theProbiscusWillHitFlower).constant(theProbiscusWillHitFlower.heading());
+    }
+
+    public Path park() {
+        return Paths.curve(theProbiscusWillHitFlower, parkControl1, parkControl2, parkControl3, park).reverseTangent();
+    }
+
 
     // Action Creation
     Command shoot() {
         return instant(() -> {
-            robotContainer.delayedActionManager.schedule(() -> robotContainer.tongue.tick(), Constants.Flywheel.SPINUP_MS);
+            robotContainer.tongue.tick();
         });
     }
 
@@ -90,16 +138,47 @@ public class TestAuto extends OpMode {
             robotContainer.proboscis.up();
             robotContainer.wings.up();
             robotContainer.tongue.down();
-            robotContainer.intake.on();
-            Status.flywheelToggle = true;
+//            robotContainer.intake.on();
+//            Status.flywheelToggle = true;
         });
     }
 
     // Path methods
     private Command autoRoutine() {
         return sequential( // list of *commands* to run in a row when executed
-                follow(follower, horizontalTest()),
-                follow(follower, verticalTest())
+                startSequence(),
+                waitMs(50),
+                follow(follower, startPath())
+//                waitMs(1000),
+//                shoot(),
+//                waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
+//                follow(follower, startToBeforeGarden()),
+//                waitMs(1000),
+//                follow(follower, toGarden()),
+////                waitMs(50),
+//                follow(follower, gardenToShoot()),
+//                waitMs(1000),
+//                shoot(),
+//                waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
+//                waitMs(50),
+//                proboscisDown(),
+////                waitMs(50),
+//                follow(follower, shootToFlower()),
+////                waitMs(50),
+//                follow(follower, intakeFromFlower()),
+//                waitMs(1000),
+//                follow(follower, backUpFromFlower()),
+//                follow(follower, intakeFromFlower()),
+//                waitMs(1000),
+//                follow(follower, backUpFromFlower()),
+//                waitMs(50),
+//                follow(follower, noHitProbiscusOnFlower()),
+//                waitMs(50),
+//                proboscisUp(),
+//                waitMs(50),
+//                follow(follower, park())
+
+
         );
     }
 
@@ -111,13 +190,39 @@ public class TestAuto extends OpMode {
             throw new RuntimeException(e);
         }
 
-        start2 = HelperFunctions.scalePose(start2, start2);
-        horizontalPoint = HelperFunctions.scalePose(horizontalPoint, start2);
+        start = HelperFunctions.scalePose(start, start);
+        startPose = HelperFunctions.scalePose(startPose,start);
+        beforeGarden = HelperFunctions.scalePose(beforeGarden, start);
+        garden = HelperFunctions.scalePose(garden, start);
+        noMoreOverShoot =HelperFunctions.scalePose(noMoreOverShoot, start);
+        shootAfterGarden = HelperFunctions.scalePose(shootAfterGarden, start);
+        moveInFrontOfFlower = HelperFunctions.scalePose(moveInFrontOfFlower, start);
+        moveInFrontOfFlowerControl1 = HelperFunctions.scalePose(moveInFrontOfFlowerControl1, start);
+        intakeFromFlowerPose = HelperFunctions.scalePose(intakeFromFlowerPose, start);
+        backAwayFromFlower = HelperFunctions.scalePose(backAwayFromFlower, start);
+        theProbiscusWillHitFlower = HelperFunctions.scalePose(theProbiscusWillHitFlower, start);
+        park = HelperFunctions.scalePose(park, start);
+        parkControl1 = HelperFunctions.scalePose(parkControl1, start);
+        parkControl2 = HelperFunctions.scalePose(parkControl2, start);
+        parkControl3 = HelperFunctions.scalePose(parkControl3, start);
+
 
         if (Status.alliance == Constants.Game.ALLIANCE.BLUE) {
-            start2 = HelperFunctions.mirrorPoseAboutOrigin(start2);
-            horizontalPoint = HelperFunctions.mirrorPoseAboutOrigin(horizontalPoint);
-
+            start = HelperFunctions.mirrorPoseAboutOrigin(start);
+            startPose = HelperFunctions.mirrorPoseAboutOrigin(startPose);
+            beforeGarden = HelperFunctions.mirrorPoseAboutOrigin(beforeGarden);
+            garden = HelperFunctions.mirrorPoseAboutOrigin(garden);
+            shootAfterGarden = HelperFunctions.mirrorPoseAboutOrigin(shootAfterGarden);
+            noMoreOverShoot =HelperFunctions.mirrorPoseAboutOrigin(noMoreOverShoot);
+            moveInFrontOfFlower = HelperFunctions.mirrorPoseAboutOrigin(moveInFrontOfFlower);
+            moveInFrontOfFlowerControl1 = HelperFunctions.mirrorPoseAboutOrigin(moveInFrontOfFlowerControl1);
+            intakeFromFlowerPose = HelperFunctions.mirrorPoseAboutOrigin(intakeFromFlowerPose);
+            backAwayFromFlower = HelperFunctions.mirrorPoseAboutOrigin(backAwayFromFlower);
+            theProbiscusWillHitFlower = HelperFunctions.mirrorPoseAboutOrigin(theProbiscusWillHitFlower);
+            park = HelperFunctions.mirrorPoseAboutOrigin(park);
+            parkControl1 = HelperFunctions.mirrorPoseAboutOrigin(parkControl1);
+            parkControl2 = HelperFunctions.mirrorPoseAboutOrigin(parkControl2);
+            parkControl3 = HelperFunctions.mirrorPoseAboutOrigin(parkControl3);
         }
 
         robotContainer.init();
@@ -126,8 +231,7 @@ public class TestAuto extends OpMode {
         Scheduler.reset(); // resets the command scheduler for the ivy follower
 
         follower = PedroPathingConstants.create(hardwareMap);
-//        follower.setPose(start); // Sets the starting pose for the robot
-        follower.setPose(start2);
+        follower.setPose(start); // Sets the starting pose for the robot
         follower.update();
 
         panelsTelemetry.debug("Status", "Initialized");
@@ -137,51 +241,67 @@ public class TestAuto extends OpMode {
 
     @Override
     public void start() { // Runs when the start button is pressed on the driver station
-//        follower.setPose(start);
-        follower.setPose(start2);
+        follower.setPose(start);
         robotContainer.start(this, false);
         RobotContainer.HardwareDevices.turretMotor.setPower(0);
-//        schedule(autoRoutine()); // This will schedule the auto routine that you had previously created to run in sequence
-        follower.follow(startPath());
+        schedule(autoRoutine()); // This will schedule the auto routine that you had previously created to run in sequence
 
     }
 
     @Override
     public void loop() { // Runs constantly while the opmode is active
         follower.update(); // Updates that pathing follower to make the robot move in auto
-        robotContainer.positionProvider.updateGoalPose();
-//        Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
-        Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start2);
+
+        Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
         robotContainer.positionProvider.updateWithPose2D(HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.RADIANS, (follower.pose().heading()))));
-        robotContainer.update(Constants.System.OPMODE.AUTO); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
+        robotContainer.positionProvider.updateGoalPose();
+        robotContainer.update(false); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
+
+        Scheduler.execute();
 
          if (follower.holding()){
              follower = PedroPathingConstants.create(hardwareMap);
+
              try {
-                Thread.sleep(1000);
+                 Thread.sleep(500);
              } catch (InterruptedException e) {
                  throw new RuntimeException(e);
              }
 
+             Path path = null;
              if (holding) {
-                follower.follow(horizontalTest());
+                 follower.setPose(startPose);
+                 path = startToBeforeGarden();
              } else {
-                 follower.follow(verticalTest());
+                 follower.setPose(beforeGarden);
+                 path = (beforeGardenToStart());
              }
+
+             follower.update();
+
+             try {
+                 Thread.sleep(500);
+             } catch (InterruptedException e) {
+                 throw new RuntimeException(e);
+             }
+
+             follower.follow(path);
              holding = !holding;
          }
 
         // Log values to Panels and Driver Station
 //        panelsTelemetry.debug("Turret Target", robotContainer.turret.getTargetPosition());
 //        panelsTelemetry.debug("Turret Target Degrees", robotContainer.turret.getTargetPositionDegrees());
-//        panelsTelemetry.debug("Path Timer", pathTimer.milliseconds());
+        panelsTelemetry.debug("Path Timer", pathTimer.milliseconds());
 //        panelsTelemetry.debug("Holding", holding);
 //
 //        panelsTelemetry.debug("Path Number", pathNumber);
-//        panelsTelemetry.debug("X", follower.pose().x());
-//        panelsTelemetry.debug("Y", follower.pose().y());
-//        panelsTelemetry.debug("Heading", follower.pose().heading());
+        panelsTelemetry.debug("X", follower.pose().x());
+        panelsTelemetry.debug("Y", follower.pose().y());
+        panelsTelemetry.debug("Heading", follower.pose().heading());
 //        panelsTelemetry.debug("Current Pose", Status.currentPose);
+//        panelsTelemetry.debug("Starting Point Heading", startPose.heading());
+//        panelsTelemetry.debug("Starting Pose Heading", start.heading());
 //        panelsTelemetry.debug("Goal Pose", Status.goalPose);
 //        panelsTelemetry.debug("Goal Pose get X", Status.goalPose.getX(DistanceUnit.CM));
 //        panelsTelemetry.debug("Goal Pose get Y", Status.goalPose.getY(DistanceUnit.CM));
@@ -198,7 +318,7 @@ public class TestAuto extends OpMode {
 
     @Override
     public void stop() {
-        Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start2);
+        Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
         blackboard.put("Robot Pose", HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.RADIANS, scaledPose.heading())));
     }
 }
