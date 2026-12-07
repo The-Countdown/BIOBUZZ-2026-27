@@ -204,6 +204,9 @@ public class Constants {
             KI = 0.0,
             KD = 0.0,
             KF = 1.08,
+            KS = 0.0,
+            KV = 0.0,
+            KA = 0.0,
             HEIGHT = 0.0,
             DESIRED_MAX_HEIGHT = 0.0,
             POWER_VELOCITY_MULTIPLIER = 1;
