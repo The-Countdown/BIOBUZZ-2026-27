@@ -107,7 +107,7 @@ public class ThreeTipBetter extends OpMode {
     }
 
     public Path park() {
-        return Paths.curve(noMoreOverShoot, moveInFrontOfFlowerControl1, park).tangent();
+        return Paths.curve(noMoreOverShoot, moveInFrontOfFlowerControl1, park).constant(park.heading());
     }
 
 
@@ -146,8 +146,8 @@ public class ThreeTipBetter extends OpMode {
 
     Command stopSequence() {
         return instant(() -> {
-            robotContainer.proboscis.down();
-            robotContainer.wings.down();
+            robotContainer.proboscis.up();
+            robotContainer.wings.up();
             robotContainer.tongue.down();
             robotContainer.intake.off();
             Status.flywheelToggle = false;
@@ -162,6 +162,7 @@ public class ThreeTipBetter extends OpMode {
                 waitMs(shootWaitMs),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
+                waitMs(2000),
                 proboscisDown(),
                 follow(follower, shootToFlower()),
                 waitMs(50),
@@ -173,12 +174,13 @@ public class ThreeTipBetter extends OpMode {
                 follow(follower, backUpFromFlower()),
                 waitMs(50),
                 follow(follower, noHitProbiscusOnFlower()),
-                waitMs(50),
+                waitMs(250),
                 proboscisUp(),
                 follow(follower, flowerToShoot()),
-                waitMs(shootWaitMs),
+                waitMs(9000),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
+                waitMs(500),
                 follow(follower, startToBeforeGarden()),
                 waitMs(1000),
                 follow(follower, toGarden()),
@@ -187,6 +189,7 @@ public class ThreeTipBetter extends OpMode {
                 waitMs(shootWaitMs),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
+                waitMs(500),
                 follow(follower, park()),
                 waitMs(50),
                 stopSequence()
