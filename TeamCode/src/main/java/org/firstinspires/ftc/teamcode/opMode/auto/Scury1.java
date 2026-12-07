@@ -136,7 +136,6 @@ public class Scury1 extends OpMode {
                 follow(follower, dance1()),
                 follow(follower, dance2()),
                 follow(follower, dance1()),
-                waitMs(50),
                 follow(follower, dance2()),
                 follow(follower, dance1()),
                 follow(follower, dance2()),
@@ -148,6 +147,7 @@ public class Scury1 extends OpMode {
                 follow(follower, dance2()),
                 follow(follower, dance1()),
                 follow(follower, dance2()),
+                follow(follower, dance1()),
                 waitMs(250),
                 proboscisUp(),
                 waitMs(250),
@@ -161,7 +161,8 @@ public class Scury1 extends OpMode {
                 waitMs(250),
                 proboscisUp(),
                 waitMs(250),
-                follow(follower, park())
+                follow(follower, park()),
+                stopSequence()
         );
     }
 

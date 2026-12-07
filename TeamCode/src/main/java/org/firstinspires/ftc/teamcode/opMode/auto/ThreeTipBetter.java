@@ -62,6 +62,7 @@ public class ThreeTipBetter extends OpMode {
     private Pose noMoreOverShoot = poseFactory.of(55, 9, 180);
     private Pose shootAfterGarden = poseFactory.of(58, 9, 180);
     private Pose moveInFrontOfFlower = poseFactory.of(30, 49, -90);
+    private Pose blockNectar = poseFactory.of(20, 14, 135);
     private Pose moveInFrontOfFlowerControl1 = poseFactory.of(19, 11, 0);
     private Pose intakeFromFlowerPose = poseFactory.of(16, 50, -180);
     private Pose backAwayFromFlower = poseFactory.of(17, 50, -180);
@@ -84,6 +85,10 @@ public class ThreeTipBetter extends OpMode {
 
     public Path gardenToShoot() {
         return Paths.line(garden, noMoreOverShoot).constant(noMoreOverShoot.heading());
+    }
+
+    public Path blockNectar() {
+        return Paths.line(startPose, blockNectar).constant(blockNectar.heading());
     }
 
     public Path flowerToShoot() {
@@ -162,8 +167,11 @@ public class ThreeTipBetter extends OpMode {
                 waitMs(shootWaitMs),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
-                waitMs(2000),
+                waitMs(500),
                 proboscisDown(),
+                waitMs(250),
+                follow(follower, blockNectar()),
+                waitMs(2000),
                 follow(follower, shootToFlower()),
                 waitMs(50),
                 follow(follower, intakeFromFlower()),
@@ -210,6 +218,7 @@ public class ThreeTipBetter extends OpMode {
         garden = HelperFunctions.scalePose(garden, start);
         noMoreOverShoot =HelperFunctions.scalePose(noMoreOverShoot, start);
         shootAfterGarden = HelperFunctions.scalePose(shootAfterGarden, start);
+        blockNectar = HelperFunctions.scalePose(blockNectar, start);
         moveInFrontOfFlower = HelperFunctions.scalePose(moveInFrontOfFlower, start);
         moveInFrontOfFlowerControl1 = HelperFunctions.scalePose(moveInFrontOfFlowerControl1, start);
         intakeFromFlowerPose = HelperFunctions.scalePose(intakeFromFlowerPose, start);
@@ -227,6 +236,7 @@ public class ThreeTipBetter extends OpMode {
             beforeGarden = HelperFunctions.mirrorPoseAboutOrigin(beforeGarden);
             garden = HelperFunctions.mirrorPoseAboutOrigin(garden);
             shootAfterGarden = HelperFunctions.mirrorPoseAboutOrigin(shootAfterGarden);
+            blockNectar = HelperFunctions.mirrorPoseAboutOrigin(blockNectar);
             noMoreOverShoot =HelperFunctions.mirrorPoseAboutOrigin(noMoreOverShoot);
             moveInFrontOfFlower = HelperFunctions.mirrorPoseAboutOrigin(moveInFrontOfFlower);
             moveInFrontOfFlowerControl1 = HelperFunctions.mirrorPoseAboutOrigin(moveInFrontOfFlowerControl1);
