@@ -127,7 +127,7 @@ public class PushZaRobot extends OpMode {
         robotContainer.positionProvider.updateGoalPose();
         Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
         robotContainer.positionProvider.updateWithPose2D(new Pose2D(DistanceUnit.INCH, (scaledPose.x() - 72), (scaledPose.y() - 72), AngleUnit.DEGREES, -HelperFunctions.normalizeAngle(Math.toDegrees(follower.pose().heading()) + 90)));
-        robotContainer.update(false); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
+        robotContainer.update(Constants.System.OPMODE.AUTO); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
         Scheduler.execute(); // Checks which command should be running right now in the list of your commands that you configured in the start function
 
 

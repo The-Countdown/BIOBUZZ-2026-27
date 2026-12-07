@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import org.firstinspires.ftc.teamcode.main.RobotContainer;
 import org.firstinspires.ftc.teamcode.main.Status;
 
-@com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "ServoTest", group = "TeleOp")
+@com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "ServoTest", group = "Tuner")
 //@Disabled
 public class ServoTest extends OpMode {
     private RobotContainer robotContainer;
@@ -89,7 +89,7 @@ public class ServoTest extends OpMode {
         }
 
 //        robotContainer.wings.update(true);
-        robotContainer.tongue.update(true);
+//        robotContainer.tongue.update(true);
 //        robotContainer.proboscis.update(true);
 
         Thread.yield();

@@ -314,29 +314,34 @@ public class RobotContainer {
         }
     }
 
-    public void update(boolean teleop) {
+    public void update(Constants.System.OPMODE opmode) {
         CURRENT_LOOP_TIME_MS = updateLoopTime("teleOp");
         refreshData();
-
 //        switchCurrent = (HardwareDevices.switchCurrentSensor.getVoltage() / 3.3) * 80;
 
-        if (teleop){
+        delayedActionManager.update();
+        allIndicatorLights.lightsUpdate();
+
+        if (opmode == Constants.System.OPMODE.TELEOP || opmode == Constants.System.OPMODE.TUNER){
             driverController.update();
             operatorController.update();
             drivetrain.driveJoystickUpdate();
             drivetrain.update();
             if(!Status.debugMode) updateTelemetry();
             positionProvider.update();
+
+            tongue.update();
+            proboscis.update();
+            wings.update();
+            intake.update();
         }
 
-        delayedActionManager.update();
-        allIndicatorLights.lightsUpdate();
-        tongue.update(teleop);
-        proboscis.update(teleop);
-        turret.update(teleop);
-        flywheel.update(teleop);
-        wings.update(teleop);
-        intake.update(teleop);
+        if (opmode == Constants.System.OPMODE.AUTO) {
+            positionProvider.updateGoalPose();
+        }
+
+        turret.update(opmode == Constants.System.OPMODE.TELEOP, opmode == Constants.System.OPMODE.TUNER);
+        flywheel.update(opmode == Constants.System.OPMODE.TELEOP);
 
         PREV_LOOP_TIME_MS = CURRENT_LOOP_TIME_MS;
     }
@@ -583,6 +588,9 @@ public class RobotContainer {
             addDataLog("Name", HardwareDevices.absoluteEncoder.getDeviceName(), true);
             addDataLog("Connection Info", HardwareDevices.absoluteEncoder.getConnectionInfo(), true);
             addDataLog("Voltage", HardwareDevices.absoluteEncoder.getVoltage(), true);
+            addDataLog("Manufacturer", HardwareDevices.absoluteEncoder.getManufacturer(), true);
+            addDataLog("Version", HardwareDevices.absoluteEncoder.getVersion(), true);
+            addDataLog("Max Voltage", HardwareDevices.absoluteEncoder.getMaxVoltage(), true);
         addBlankLine();
 
         if (Status.debugMode) { // Stuff in competition mode.

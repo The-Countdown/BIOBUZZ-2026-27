@@ -148,7 +148,7 @@ public class ExampleAuto extends OpMode {
         follower.update(); // Updates that pathing follower to make the robot move in auto
         Scheduler.execute(); // Checks which command should be running right now in the list of your commands that you configured in the start function
 
-        robotContainer.update(false); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
+        robotContainer.update(Constants.System.OPMODE.AUTO); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
 
         if (Math.abs(follower.tangentialVelocity()) < PedroPathingConstants.foresightConfig.velocityConstraint.get() && follower.distanceToEndpoint() < 4) {
 

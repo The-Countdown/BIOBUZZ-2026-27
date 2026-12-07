@@ -17,19 +17,16 @@ public class Wings extends RobotContainer.HardwareDevices {
         this.wingServos = wingServos;
     }
 
-    public void update(boolean teleop) {
-        if (teleop) {
-
-            // Actions to happen when wingsDown boolean was just changed
-            if (robotContainer.driverController.dpadDown.wasJustPressed() || robotContainer.operatorController.square.wasJustPressed()) {
-                Status.wingsDown = !Status.wingsDown;
-                if (Status.wingsDown) {
-                    robotContainer.delayedActionManager.schedule(() -> down(), Constants.Wings.DELAY_EXTENSION_MS);
+    public void update() {
+        // Actions to happen when wingsDown boolean was just changed
+        if (robotContainer.driverController.dpadDown.wasJustPressed() || robotContainer.operatorController.square.wasJustPressed()) {
+            Status.wingsDown = !Status.wingsDown;
+            if (Status.wingsDown) {
+                robotContainer.delayedActionManager.schedule(() -> down(), Constants.Wings.DELAY_EXTENSION_MS);
 //                } else if (Status.parked) {
 //                    park();
-                } else {
-                    up();
-                }
+            } else {
+                up();
             }
         }
     }

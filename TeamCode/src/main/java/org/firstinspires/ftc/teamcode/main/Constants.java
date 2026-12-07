@@ -76,6 +76,9 @@ public class Constants {
             PINPOINT_Y_SCALER = 1,
             AUTO_Y_SCALER = 1, //(123.0/81.0), // 1.5185185185185186
             AUTO_X_SCALER = 1; //(111.5/73.5); // 1.5170068027210883
+        public enum OPMODE{
+            TELEOP, AUTO, TUNER
+        }
         public static final GoBildaPinpointDriver.GoBildaOdometryPods PINPOINT_ODOM_POD = GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD;
         public static final GoBildaPinpointDriver.EncoderDirection
             PINPOINT_X_ENCODER_DIRECTION = GoBildaPinpointDriver.EncoderDirection.FORWARD,

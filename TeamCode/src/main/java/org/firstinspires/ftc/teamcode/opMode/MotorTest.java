@@ -8,7 +8,7 @@ import org.firstinspires.ftc.teamcode.main.Status;
 import org.firstinspires.ftc.teamcode.util.FlywheelPDF;
 import org.firstinspires.ftc.teamcode.util.TurretPDF;
 
-@com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "MotorTest", group = "TeleOp")
+@com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "MotorTest", group = "Tuner")
 //@Disabled
 public class MotorTest extends OpMode {
     private RobotContainer robotContainer;
