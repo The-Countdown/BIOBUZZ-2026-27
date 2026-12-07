@@ -139,6 +139,16 @@ public class UpwardsOneTip extends OpMode {
         });
     }
 
+    Command stopSequence() {
+        return instant(() -> {
+            robotContainer.proboscis.up();
+            robotContainer.wings.up();
+            robotContainer.tongue.down();
+            robotContainer.intake.off();
+            Status.flywheelToggle = false;
+        });
+    }
+
     // Path methods
     private Command autoRoutine() {
         return sequential( // list of *commands* to run in a row when executed
@@ -172,9 +182,9 @@ public class UpwardsOneTip extends OpMode {
                 waitMs(50),
                 proboscisUp(),
                 waitMs(50),
-                follow(follower, park())
-
-
+                follow(follower, park()),
+                waitMs(50),
+                stopSequence()
         );
     }
 

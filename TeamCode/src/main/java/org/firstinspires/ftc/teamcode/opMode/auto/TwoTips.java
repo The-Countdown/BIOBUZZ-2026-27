@@ -62,15 +62,15 @@ public class TwoTips extends OpMode {
     private Pose shootAfterGarden = poseFactory.of(58, 9, 180);
     private Pose moveInFrontOfFlower = poseFactory.of(30, 49, -90);
     private Pose moveInFrontOfFlowerControl1 = poseFactory.of(19, 11, 0);
-    private Pose intakeFromFlowerPose = poseFactory.of(16, 50, -180);
-    private Pose backAwayFromFlower = poseFactory.of(17, 50, -180);
+    private Pose intakeFromFlowerPose = poseFactory.of(16.3, 50, -180);
+    private Pose backAwayFromFlower = poseFactory.of(17.3, 50, -180);
     private Pose theProbiscusWillHitFlower = poseFactory.of(30, 50, -180);
     private Pose goToTheFlowerAtTheTop = poseFactory.of(47.4, 126, 90);
     private Pose goToTheFlowerAtTheTopControl1 = poseFactory.of(19, 141.5, 90);
     private Pose goToTheFlowerAtTheTopControl2 = poseFactory.of(50, 86.3854, 90);
     private Pose probiscisDoesNotHitFlower2 = poseFactory.of(47.4, 118, 90);
-    private Pose goIntoTopFlower = poseFactory.of(47.4, 128.3, 90);
-    private Pose jiggleTheTopFlower = poseFactory.of(47.4, 127.3, 90);
+    private Pose goIntoTopFlower = poseFactory.of(47.4, 128, 90);
+    private Pose jiggleTheTopFlower = poseFactory.of(47.4, 127.5, 90);
     private Pose backUpFromTheTopFlower = poseFactory.of(47.4, 125, 90);
     private Pose putTheProbiscusUp = poseFactory.of(47.4, 120, 90);
     private Pose almostPark = poseFactory.of(13, 118, 90);
@@ -173,6 +173,16 @@ public class TwoTips extends OpMode {
         });
     }
 
+    Command stopSequence() {
+        return instant(() -> {
+            robotContainer.proboscis.up();
+            robotContainer.wings.up();
+            robotContainer.tongue.down();
+            robotContainer.intake.off();
+            Status.flywheelToggle = false;
+        });
+    }
+
     // Path methods
     private Command autoRoutine() {
         return sequential( // list of *commands* to run in a row when executed
@@ -231,7 +241,9 @@ public class TwoTips extends OpMode {
                 waitMs(50),
                 follow(follower, almostParkPath()),
 //                waitMs(50),
-                follow(follower, park())
+                follow(follower, park()),
+                waitMs(50),
+                stopSequence()
 
         );
     }
