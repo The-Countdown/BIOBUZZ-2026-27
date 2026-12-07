@@ -340,8 +340,9 @@ public class RobotContainer {
             positionProvider.updateGoalPose();
         }
 
-        turret.update(opmode == Constants.System.OPMODE.TELEOP, opmode == Constants.System.OPMODE.TUNER);
-        flywheel.update(opmode == Constants.System.OPMODE.TELEOP);
+        // Subsystems with PIDs will need both of these booleans
+            turret.update(opmode == Constants.System.OPMODE.TELEOP, opmode == Constants.System.OPMODE.TUNER);
+            flywheel.update(opmode == Constants.System.OPMODE.TELEOP, opmode == Constants.System.OPMODE.TUNER);
 
         PREV_LOOP_TIME_MS = CURRENT_LOOP_TIME_MS;
     }

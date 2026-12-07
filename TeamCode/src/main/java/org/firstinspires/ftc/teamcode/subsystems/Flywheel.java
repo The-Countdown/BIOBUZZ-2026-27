@@ -25,12 +25,15 @@ public class Flywheel {
         this.powerModifier = 0;
     }
 
-    public void update(boolean teleop){
-        if (Status.flywheelToggle) {
-            targetVelocity = HelperFunctions.tableInterpolate(Constants.Flywheel.SPEED_TABLE_DISTANCES, Constants.Flywheel.SPEED_TABLE, HelperFunctions.disToGoal()) + powerModifier;
-            targetVelocity += Status.shootOnTheMove ? - (robotContainer.turret.goalOrientedVelocityX * Constants.Flywheel.POWER_VELOCITY_MULTIPLIER) : 0;
-        } else {
-            targetVelocity = 0;
+    public void update(boolean teleop, boolean tuner){
+
+        if (!tuner){
+            if (Status.flywheelToggle) {
+                targetVelocity = HelperFunctions.tableInterpolate(Constants.Flywheel.SPEED_TABLE_DISTANCES, Constants.Flywheel.SPEED_TABLE, HelperFunctions.disToGoal()) + powerModifier;
+                targetVelocity += Status.shootOnTheMove ? - (robotContainer.turret.goalOrientedVelocityX * Constants.Flywheel.POWER_VELOCITY_MULTIPLIER) : 0;
+            } else {
+                targetVelocity = 0;
+            }
         }
 
         if (teleop) {
