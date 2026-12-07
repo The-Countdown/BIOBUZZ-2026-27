@@ -210,13 +210,15 @@ public class Constants {
             HEIGHT = 0.0,
             DESIRED_MAX_HEIGHT = 0.0,
             POWER_VELOCITY_MULTIPLIER = 1;
+        public static int
+                MAX_VELOCITY = (int) (6000 * GEAR_RATIO * Robot.MOTOR_TICKS_PER_REVOLUTION) / 60, // 2100
+                SPINUP_MS = 1500,
+                SHOOT_MS = 250;
         public static double[]
             SPEED_TABLE = {0.465, 0.48, 0.49, 0.51, 0.525, 0.605, 0.625},
-            SPEED_TABLE_DISTANCES = {90, 120, 135, 150, 185, 230, 250};
-        public static int
-            MAX_VELOCITY = (int) (6000 * GEAR_RATIO * Robot.MOTOR_TICKS_PER_REVOLUTION) / 60, // 2100
-            SPINUP_MS = 1500,
-            SHOOT_MS = 250;
+            SPEED_TABLE_DISTANCES = {90, 120, 135, 150, 185, 230, 250},
+            KF_TABLE = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
+            KF_VELOCITY_TABLE = {0.3 * MAX_VELOCITY, 0.35 * MAX_VELOCITY, 0.4 * MAX_VELOCITY, 0.45 * MAX_VELOCITY, 0.5 * MAX_VELOCITY, 0.55 * MAX_VELOCITY, 0.6 * MAX_VELOCITY, 0.65 * MAX_VELOCITY, 0.7 * MAX_VELOCITY, 0.75 * MAX_VELOCITY};
     }
 
     @Configurable
