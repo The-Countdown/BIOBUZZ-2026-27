@@ -160,6 +160,7 @@ public class PushZaRobot extends OpMode {
 
     @Override
     public void stop() {
+        Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
         blackboard.put("Robot Pose", new Pose2D(DistanceUnit.INCH, (follower.pose().x() - 72) / Constants.System.AUTO_X_SCALER, (follower.pose().y() - 72) / Constants.System.AUTO_Y_SCALER, AngleUnit.DEGREES, -HelperFunctions.normalizeAngle(Math.toDegrees(follower.pose().heading()) + 90)));
     }
 }

@@ -65,14 +65,14 @@ public class TwoTips extends OpMode {
     private Pose intakeFromFlowerPose = poseFactory.of(16.3, 50, -180);
     private Pose backAwayFromFlower = poseFactory.of(17.3, 50, -180);
     private Pose theProbiscusWillHitFlower = poseFactory.of(30, 50, -180);
-    private Pose goToTheFlowerAtTheTop = poseFactory.of(47.4, 126, 90);
+    private Pose goToTheFlowerAtTheTop = poseFactory.of(49, 126, 90);
     private Pose goToTheFlowerAtTheTopControl1 = poseFactory.of(19, 141.5, 90);
     private Pose goToTheFlowerAtTheTopControl2 = poseFactory.of(50, 86.3854, 90);
-    private Pose probiscisDoesNotHitFlower2 = poseFactory.of(47.4, 118, 90);
-    private Pose goIntoTopFlower = poseFactory.of(47.4, 127.25, 90);
-    private Pose jiggleTheTopFlower = poseFactory.of(47.4, 126.5, 90);
-    private Pose backUpFromTheTopFlower = poseFactory.of(47.4, 125, 90);
-    private Pose putTheProbiscusUp = poseFactory.of(47.4, 120, 90);
+    private Pose probiscisDoesNotHitFlower2 = poseFactory.of(49, 118, 90);
+    private Pose goIntoTopFlower = poseFactory.of(49, 127.25, 90);
+    private Pose jiggleTheTopFlower = poseFactory.of(49, 126.5, 90);
+    private Pose backUpFromTheTopFlower = poseFactory.of(49, 125, 90);
+    private Pose putTheProbiscusUp = poseFactory.of(49, 120, 90);
     private Pose almostPark = poseFactory.of(13, 118, 90);
     private Pose park = poseFactory.of(13, 120, 90);
 
