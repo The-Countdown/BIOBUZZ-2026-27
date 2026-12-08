@@ -92,9 +92,7 @@ public class PIDTuner extends OpMode {
         panelsTelemetry.addLine("to change target press a button to set increment then use dpad up / down to increase or decrease target & hold for one second either to reset target to zero");
         panelsTelemetry.addLine("to change selected pid use dpad left / right");
         panelsTelemetry.addLine("to add a new pid add its input value to the switch statement in loop and increase maxPIDNum by 1");
-        panelsTelemetry.addLine("");
         panelsTelemetry.addLine("to set increments press the button whose value you wish to change then use dpad up or down to change it by a factor of ten");
-        panelsTelemetry.addLine("");
         panelsTelemetry.addData("Selected Button", selectedButton);
         panelsTelemetry.addData("Cross Value", crossValue);
         panelsTelemetry.addData("Circle Value", circleValue);

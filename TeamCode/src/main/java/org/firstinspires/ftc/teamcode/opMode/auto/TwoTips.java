@@ -213,7 +213,7 @@ public class TwoTips extends OpMode {
                 follow(follower, backUpFromFlower()),
                 waitMs(50),
                 follow(follower, noHitProbiscusOnFlower()),
-                waitMs(50),
+                waitMs(250),
                 proboscisUp(),
                 waitMs(50),
                 follow(follower, moveInFrontOfFlower2()),
