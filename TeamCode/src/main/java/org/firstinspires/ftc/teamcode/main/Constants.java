@@ -185,7 +185,9 @@ public class Constants {
             GOAL_SHIFT_Y = 0,
             GOAL_SHIFT_AMPLITUDE = 10,
             Y_THRESHOLD = 36 * 2.54,
-            X_THRESHOLD = 180;
+            X_THRESHOLD = 180,
+            ABSOLUTE_ENCODER_DEGREE_VARIANCE = 3.6 / 2.0,
+            ABSOLUTE_ENCODER_OFFSET = -(ABSOLUTE_ENCODER_DEGREE_VARIANCE - 7.56);
         public static int
             ZERO_DEGREE_POSITION = 0,
             MAX_MOTOR = ZERO_DEGREE_POSITION + 300,
@@ -205,7 +207,7 @@ public class Constants {
             KD = 0.0,
             KF = 1.08,
             KS = 0.0,
-            KV = 0.0,
+            KV = 1.08,
             KA = 0.0,
             HEIGHT = 0.0,
             DESIRED_MAX_HEIGHT = 0.0,

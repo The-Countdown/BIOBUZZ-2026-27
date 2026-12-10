@@ -22,8 +22,7 @@ public class Turret extends RobotContainer.HardwareDevices {
     public double turretAngleOffset;
     private double goalAngle;
     public double goalOrientedVelocityX;
-    public double goalOrientedVelocityY;
-    public double goalOrientedVelocityRX;
+    public double errorTicks;
     public double angleToFaceGoal;
     public double lastAngleToFaceGoal;
     public double turretPDFOutput;
@@ -37,6 +36,7 @@ public class Turret extends RobotContainer.HardwareDevices {
         this.targetPosition = 0;
         this.manualTurretPos = 0;
         this.turretAngleOffset = 0;
+        this.errorTicks = 0;
         this.currentPosition = turretMotor.getCurrentPosition();
 
         flywheelMotorLeader.start();
@@ -47,6 +47,11 @@ public class Turret extends RobotContainer.HardwareDevices {
     public void update(boolean teleop, boolean tuner) {
         //robotContainer.turret.hood.setPos(HelperFunctions.clamp(tableInterpolate(Constants.Turret.HOOD_TABLE_DISTANCES, Constants.Turret.HOOD_PRESETS, HelperFunctions.disToGoal()), Constants.Turret.HOOD_PRESETS[0], Constants.Turret.HOOD_PRESETS[Constants.Turret.HOOD_PRESETS.length-1]));
         currentPosition = turretMotor.getCurrentPosition() - Status.turretZeroOffset;
+        errorTicks = angleToMotor(absolutePositionDegrees()) - currentPosition;
+
+        if (Math.abs(errorTicks) > Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE * 5) {
+            Status.turretZeroOffset += - errorTicks + angleToMotor(Math.signum(errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE);
+        }
 
         if (Status.currentY < 0) {
             goalAngle = 180;
@@ -120,12 +125,12 @@ public class Turret extends RobotContainer.HardwareDevices {
         turretMotor.updateSetPower(turretPDFOutput);
     }
 
-    private double angleToMotor(double angle) {
+    public double angleToMotor(double angle) {
         return ((HelperFunctions.normalizeAngle(angle) + 180) / Constants.Turret.DEGREES_PER_TICK) + Constants.Turret.MIN_MOTOR;
     }
 
-    private double motorToAngle(double motorTicks) {
-        return HelperFunctions.normalizeAngle((motorTicks - Constants.Turret.MIN_MOTOR) * Constants.Turret.DEGREES_PER_TICK);
+    public double motorToAngle(double motorTicks) {
+        return HelperFunctions.normalizeAngle(motorTicks * Constants.Turret.DEGREES_PER_TICK);
     }
 
     public double getPosition() {
@@ -134,6 +139,9 @@ public class Turret extends RobotContainer.HardwareDevices {
 
     public double getPositionDegrees() {
         return motorToAngle(currentPosition);
+    }
+    public double absolutePositionDegrees() {
+        return -HelperFunctions.normalizeAngle((RobotContainer.HardwareDevices.absoluteEncoder.getVoltage() * 360) + 180 + Constants.Turret.ABSOLUTE_ENCODER_OFFSET);
     }
 
     public void pointAtGoal() {

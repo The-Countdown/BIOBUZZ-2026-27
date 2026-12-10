@@ -83,7 +83,7 @@ public class Flywheel {
         //flyWheelMotors.setPower(flywheelPDF.calculate(targetVelocity));
         targetVelocity = targetVelocity * Constants.Flywheel.MAX_VELOCITY;
         pid.setCoefficients(new PIDFCoefficients(Constants.Flywheel.KF, Constants.Flywheel.KI, Constants.Flywheel.KD, feedforward.calculate(targetVelocity)));
-        pid.calculate(RobotContainer.HardwareDevices.flywheelMotorLeader.getVelocity(), targetVelocity);
+        if (targetVelocity > 10) flyWheelMotors.setPower(pid.calculate(RobotContainer.HardwareDevices.flywheelMotorLeader.getVelocity(), targetVelocity)); else flyWheelMotors.setPower(0);
     }
 
     public void shootSequence(){

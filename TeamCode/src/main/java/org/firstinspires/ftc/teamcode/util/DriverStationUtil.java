@@ -43,8 +43,15 @@ public class DriverStationUtil {
     }
 
     static class ResetTurretZero extends LinearOpMode {
+        private RobotContainer robotContainer;
+
         @Override
         public void runOpMode() {
+            try {
+                robotContainer = new RobotContainer(this);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
 
             Status.turretZeroOffset = RobotContainer.HardwareDevices.turretMotor.getCurrentPosition();
 

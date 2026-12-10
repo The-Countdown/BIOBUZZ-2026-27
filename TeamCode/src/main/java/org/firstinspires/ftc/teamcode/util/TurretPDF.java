@@ -33,9 +33,9 @@ public class TurretPDF {
      */
     public double calculate(double target, double currentPosition, double headingVelocity) {
         if (Math.abs(target - currentPosition) < Constants.Turret.TOLERANCE_TICKS) {
-            lastTargetPower = 0;
+            lastTargetPower = Constants.Turret.KF * Math.signum(error);
 //            if (Status.debugMode){ panelsTelemetry.addLine("Returned within tolerance"); panelsTelemetry.update(); }
-            return 0;
+            return lastTargetPower;
         }
 
         double error = target - currentPosition;
