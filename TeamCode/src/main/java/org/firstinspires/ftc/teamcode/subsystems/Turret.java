@@ -53,6 +53,7 @@ public class Turret extends RobotContainer.HardwareDevices {
         }
 
         Status.turretZeroOffset = Status.turretZeroOffset > 300 ? (Status.turretZeroOffset % 600) - 600 : Status.turretZeroOffset;
+        Status.turretZeroOffset = Status.turretZeroOffset < -300 ? (Status.turretZeroOffset % 600) + 600 : Status.turretZeroOffset;
 
         if (Status.currentY < 0) {
             goalAngle = 180;
