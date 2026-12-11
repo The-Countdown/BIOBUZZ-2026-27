@@ -56,17 +56,18 @@ public class TwoTipTest extends OpMode {
     // Poses
     private Pose start = poseFactory.of(63, 7.5, 180);
     private Pose startPose = poseFactory.of(59, 9, 180);
-    private Pose beforeGarden = poseFactory.of(20, 7, 180);
+    private Pose beforeGarden = poseFactory.of(22, 7, 180);
     private Pose garden = poseFactory.of(10.5, 7, 180);
     private Pose noMoreOverShoot = poseFactory.of(55, 9, 180);
     private Pose shootAfterGarden = poseFactory.of(58, 9, 180);
-    private Pose moveInFrontOfFlower = poseFactory.of(30, 49, -90);
+    private Pose moveInFrontOfFlower = poseFactory.of(30, 48, -90);
+    private Pose blockNectar = poseFactory.of(20, 14, 135);
     private Pose shootAfterFirstTip = poseFactory.of(30, 127, 90);
     private Pose shootAfterFirstTipControl1 = poseFactory.of(19, 11, 0);
     private Pose moveInFrontOfFlowerControl1 = poseFactory.of(19, 11, 0);
-    private Pose intakeFromFlowerPose = poseFactory.of(16.3, 50, -180);
-    private Pose backAwayFromFlower = poseFactory.of(17.3, 50, -180);
-    private Pose theProbiscusWillHitFlower = poseFactory.of(30, 50, -180);
+    private Pose intakeFromFlowerPose = poseFactory.of(16.3, 48, -180);
+    private Pose backAwayFromFlower = poseFactory.of(17.3, 48, -180);
+    private Pose theProbiscusWillHitFlower = poseFactory.of(30, 48, -180);
     private Pose goToTheFlowerAtTheTop = poseFactory.of(49, 126, 90);
     private Pose goToTheFlowerAtTheTopControl1 = poseFactory.of(19, 141.5, 90);
     private Pose goToTheFlowerAtTheTopControl2 = poseFactory.of(50, 86.3854, 90);
@@ -93,8 +94,12 @@ public class TwoTipTest extends OpMode {
         return Paths.line(beforeGarden, noMoreOverShoot).constant(noMoreOverShoot.heading());
     }
 
+    public Path blockTheNectar() {
+        return Paths.line(blockNectar, beforeGarden).constant(beforeGarden.heading());
+    }
+
     public Path shootThenGarden() {
-        return Paths.line(noMoreOverShoot, beforeGarden).constant(beforeGarden.heading());
+        return Paths.line(noMoreOverShoot, blockNectar).constant(blockNectar.heading());
     }
 
     public Path shootAfterGarden() {
@@ -201,19 +206,25 @@ public class TwoTipTest extends OpMode {
                 startSequence(),
                 waitMs(50),
                 follow(follower, startPath()),
-                waitMs(400),
+                waitMs(1000),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
-                waitMs(200),
+                waitMs(500),
                 follow(follower, startToBeforeGarden()),
                 waitMs(200),
                 follow(follower, gardenThenShoot()),
                 waitMs(400),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
-                waitMs(200),
+                waitMs(250),
+                proboscisDown(),
+                waitMs(50),
                 follow(follower, shootThenGarden()),
+                waitMs(500),
+                follow(follower, blockTheNectar()),
                 follow(follower, toGarden()),
+                waitMs(250),
+                proboscisUp(),
                 waitMs(50),
                 follow(follower, shootAfterGarden()),
                 waitMs(400),
@@ -278,6 +289,7 @@ public class TwoTipTest extends OpMode {
         shootAfterGarden = HelperFunctions.scalePose(shootAfterGarden, start);
         moveInFrontOfFlower = HelperFunctions.scalePose(moveInFrontOfFlower, start);
         moveInFrontOfFlowerControl1 = HelperFunctions.scalePose(moveInFrontOfFlowerControl1, start);
+        blockNectar = HelperFunctions.scalePose(blockNectar, start);
         shootAfterFirstTip = HelperFunctions.scalePose(shootAfterFirstTip, start);
         shootAfterFirstTipControl1 = HelperFunctions.scalePose(shootAfterFirstTipControl1, start);
         intakeFromFlowerPose = HelperFunctions.scalePose(intakeFromFlowerPose, start);
@@ -304,6 +316,7 @@ public class TwoTipTest extends OpMode {
             noMoreOverShoot =HelperFunctions.mirrorPoseAboutOrigin(noMoreOverShoot);
             moveInFrontOfFlower = HelperFunctions.mirrorPoseAboutOrigin(moveInFrontOfFlower);
             moveInFrontOfFlowerControl1 = HelperFunctions.mirrorPoseAboutOrigin(moveInFrontOfFlowerControl1);
+            blockNectar = HelperFunctions.mirrorPoseAboutOrigin(blockNectar);
             shootAfterFirstTip = HelperFunctions.mirrorPoseAboutOrigin(shootAfterFirstTip);
             shootAfterFirstTipControl1 = HelperFunctions.mirrorPoseAboutOrigin(shootAfterFirstTipControl1);
             intakeFromFlowerPose = HelperFunctions.mirrorPoseAboutOrigin(intakeFromFlowerPose);
