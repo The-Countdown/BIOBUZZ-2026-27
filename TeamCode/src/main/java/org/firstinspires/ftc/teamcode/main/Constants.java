@@ -149,7 +149,8 @@ public class Constants {
     public static class Proboscis {
         public static double
             DOWN = 0.825,
-            UP = 0.25;
+            UP = 0.25,
+            HIT_FLOWER = 0.725;
     }
 
     @Configurable

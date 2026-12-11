@@ -45,4 +45,7 @@ public class Proboscis extends RobotContainer.HardwareDevices {
         setPosition(Constants.Proboscis.UP);
     }
 
+    public void hitFlower() {
+        setPosition(Constants.Proboscis.HIT_FLOWER);
+    }
 }

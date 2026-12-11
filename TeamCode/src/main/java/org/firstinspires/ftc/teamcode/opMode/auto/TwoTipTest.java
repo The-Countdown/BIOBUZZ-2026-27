@@ -169,6 +169,12 @@ public class TwoTipTest extends OpMode {
         });
     }
 
+    Command probiscusHitsFlower() {
+        return instant(() -> {
+           robotContainer.proboscis.hitFlower();
+        });
+    }
+
     Command startSequence() {
         return instant(() -> {
             robotContainer.proboscis.up();
@@ -218,13 +224,11 @@ public class TwoTipTest extends OpMode {
                 proboscisDown(),
                 waitMs(250),
                 follow(follower, intakeFromFlower()),
+                waitMs(250),
+                probiscusHitsFlower(),
+                waitMs(250),
+                proboscisDown(),
                 waitMs(500),
-                follow(follower, backUpFromFlower()),
-                follow(follower, intakeFromFlower()),
-                follow(follower, backUpFromFlower()),
-                follow(follower, intakeFromFlower()),
-                follow(follower, backUpFromFlower()),
-                waitMs(50),
                 follow(follower, noHitProbiscusOnFlower()),
                 proboscisUp(),
                 waitMs(250),
@@ -238,12 +242,12 @@ public class TwoTipTest extends OpMode {
                 waitMs(250),
                 follow(follower, moveInTheFlowerNumber2()),
                 follow(follower, moveAllTheWayInTheFlowerNumber2()),
-                waitMs(200),
-                follow(follower, jiggleInAndOutOfTheFlower()),
-                follow(follower, moveAllTheWayInTheFlowerNumber2()),
-                follow(follower, jiggleInAndOutOfTheFlower()),
-                follow(follower, moveAllTheWayInTheFlowerNumber2()),
-                waitMs(400),
+                waitMs(250),
+                waitMs(250),
+                probiscusHitsFlower(),
+                waitMs(250),
+                proboscisDown(),
+                waitMs(500),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
                 follow(follower, thePathThatPutsTheProboscisUp()),
