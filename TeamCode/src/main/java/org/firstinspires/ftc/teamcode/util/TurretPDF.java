@@ -7,18 +7,20 @@ import org.firstinspires.ftc.teamcode.main.Constants;
 import org.firstinspires.ftc.teamcode.main.Status;
 
 public class TurretPDF {
-    private double error;
-    private double lastError;
-    private double p;
-    private double i;
-    private double ff;
-    private double vff;
-    private double d;
-    private double pid;
-    private double dt;
-    private double errorDiff;
-    private double lastTime;
-    private double lastTargetPower;
+    public double error;
+    public double lastError;
+    public double p;
+    public double i;
+    public double ff;
+    public double vff;
+    public double d;
+    public double pid;
+    public double dt;
+    public double errorDiff;
+    public double current;
+    public double target;
+    public double lastTime;
+    public double lastTargetPower;
     public TelemetryManager panelsTelemetry;
 
     public TurretPDF() {
@@ -31,14 +33,17 @@ public class TurretPDF {
      * Calculates the PDF output for the servo.
      * @return The calculated PDF output.
      */
-    public double calculate(double target, double currentPosition, double headingVelocity) {
+    public double calculate(double targetPosition, double currentPosition, double headingVelocity) {
+        current = currentPosition;
+        target = targetPosition;
+
         if (Math.abs(target - currentPosition) < Constants.Turret.TOLERANCE_TICKS) {
-            lastTargetPower = 0;
+            lastTargetPower = (Constants.Turret.KF / 2.0) * Math.signum(error);
 //            if (Status.debugMode){ panelsTelemetry.addLine("Returned within tolerance"); panelsTelemetry.update(); }
-            return 0;
+            return lastTargetPower;
         }
 
-        double error = target - currentPosition;
+        error = target - current;
         dt = System.currentTimeMillis() - lastTime;
         errorDiff = (error - lastError) / dt; // differance between the errors scaled by time
 
@@ -59,7 +64,7 @@ public class TurretPDF {
 
         lastTargetPower = HelperFunctions.clamp(lastTargetPower, -1, 1);
 
-         if (Status.debugMode){
+//         if (Status.debugMode){
 //            panelsTelemetry.addData("Power", lastTargetPower);
 //            panelsTelemetry.addData("P", p);
 //            panelsTelemetry.addData("I", i);
@@ -72,7 +77,7 @@ public class TurretPDF {
 //            panelsTelemetry.addData("Error", error);
 //            panelsTelemetry.addData("error Diff", errorDiff);
 //            panelsTelemetry.update();
-        }
+//        }
 
         lastError = error;
         lastTime += dt;

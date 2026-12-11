@@ -1,9 +1,6 @@
 package org.firstinspires.ftc.teamcode.main;
 
 import com.bylazar.configurables.annotations.Configurable;
-import com.pedropathing.controllers.Controller;
-import com.pedropathing.math.Matrix;
-import com.pedropathing.math.Vector2D;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.IMU;
@@ -186,7 +183,9 @@ public class Constants {
             GOAL_SHIFT_Y = 0,
             GOAL_SHIFT_AMPLITUDE = 10,
             Y_THRESHOLD = 36 * 2.54,
-            X_THRESHOLD = 180;
+            X_THRESHOLD = 180,
+            ABSOLUTE_ENCODER_DEGREE_VARIANCE = 3.6 / 2.0,
+            ABSOLUTE_ENCODER_OFFSET = -(ABSOLUTE_ENCODER_DEGREE_VARIANCE - 7.56);
         public static int
             ZERO_DEGREE_POSITION = 0,
             MAX_MOTOR = ZERO_DEGREE_POSITION + 300,
@@ -205,21 +204,21 @@ public class Constants {
             KI = 0.0,
             KD = 0.0,
             KF = 1.08,
-            KS = 0.0,
-            KV = 0.0,
+            KS = 0.2,
+            KV = 1.175,
             KA = 0.0,
             HEIGHT = 0.0,
             DESIRED_MAX_HEIGHT = 0.0,
             POWER_VELOCITY_MULTIPLIER = 1;
         public static int
-                MAX_VELOCITY = (int) (6000 * GEAR_RATIO * Robot.MOTOR_TICKS_PER_REVOLUTION) / 60, // 2100
+                MAX_VELOCITY = 1900,
                 SPINUP_MS = 1500,
                 SHOOT_MS = 250;
         public static double[]
-            SPEED_TABLE = {0.465, 0.48, 0.49, 0.51, 0.525, 0.605, 0.625},
+            SPEED_TABLE = {0.495, 0.51, 0.52, 0.54, 0.555, 0.635, 0.655},
             SPEED_TABLE_DISTANCES = {90, 120, 135, 150, 185, 230, 250},
-            KF_TABLE = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
-            KF_VELOCITY_TABLE = {0.3 * MAX_VELOCITY, 0.35 * MAX_VELOCITY, 0.4 * MAX_VELOCITY, 0.45 * MAX_VELOCITY, 0.5 * MAX_VELOCITY, 0.55 * MAX_VELOCITY, 0.6 * MAX_VELOCITY, 0.65 * MAX_VELOCITY, 0.7 * MAX_VELOCITY, 0.75 * MAX_VELOCITY};
+            KF_TABLE = {1.385, 1.315, 1.25, 1.21, 1.175, 1.16, 1.145, 1.1225, 1.1, 1.08},
+            KF_POWER_TABLE = {0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75};
     }
 
     @Configurable

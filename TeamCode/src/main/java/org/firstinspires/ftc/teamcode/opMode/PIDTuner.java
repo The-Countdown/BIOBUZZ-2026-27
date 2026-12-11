@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.opMode;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
@@ -34,7 +35,10 @@ public class PIDTuner extends OpMode {
     public int
         PIDNum,
         maxPIDNum = 2;
-    public boolean PIDActive;
+    public boolean
+            PIDActive,
+            setup,
+            setupText;
 
     @Override
     public void init() {
@@ -44,27 +48,46 @@ public class PIDTuner extends OpMode {
             throw new RuntimeException(e);
         }
         robotContainer.init();
-
+        panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry(); // creates a new instance of panels
         selectedButton = Buttons.none;
     }
 
     public void toButton(double value){
         switch (selectedButton) {
             case none:
-            case cross: crossValue *= value;
-            case circle: circleValue *= value;
-            case square: squareValue *= value;
-            case triangle: triangleValue *= value;
+            case cross: crossValue *= value; break;
+            case circle: circleValue *= value; break;
+            case square: squareValue *= value; break;
+            case triangle: triangleValue *= value; break;
             default:
         }
     }
 
     @Override
     public void init_loop() {
-
         robotContainer.initLoop();
+    }
 
-        // Button selection
+    @Override
+    public void start() {
+        Status.opModeIsActive = true;
+        robotContainer.start(this, true);
+        Status.isDrivingActive = true;
+        Status.debugMode = true;
+        setup = true;
+        setupText = true;
+    }
+
+    @Override
+    public void loop() {
+        robotContainer.update(Constants.System.OPMODE.TUNER);
+
+        if (robotContainer.driverController.ps.wasJustPressed() || robotContainer.operatorController.ps.wasJustPressed()){
+            setup = !setup;
+        }
+
+        if (setup){
+            // Button selection
             if (robotContainer.driverController.cross.wasJustPressed() || robotContainer.operatorController.cross.wasJustPressed()){
                 selectedButton = Buttons.cross;
             }
@@ -78,7 +101,7 @@ public class PIDTuner extends OpMode {
                 selectedButton = Buttons.triangle;
             }
 
-        // Value Assignment
+            // Value Assignment
 
             if (robotContainer.driverController.dpadUp.wasJustPressed() || robotContainer.operatorController.dpadUp.wasJustPressed()){
                 toButton(10);
@@ -88,52 +111,75 @@ public class PIDTuner extends OpMode {
                 toButton(0.1);
             }
 
-        panelsTelemetry.addLine("This opmode will allow you to set targets on the fly for easy tuning using panels");
-        panelsTelemetry.addLine("to change target press a button to set increment then use dpad up / down to increase or decrease target & hold for one second either to reset target to zero");
-        panelsTelemetry.addLine("to change selected pid use dpad left / right");
-        panelsTelemetry.addLine("to add a new pid add its input value to the switch statement in loop and increase maxPIDNum by 1");
-        panelsTelemetry.addLine("to set increments press the button whose value you wish to change then use dpad up or down to change it by a factor of ten");
-        panelsTelemetry.addData("Selected Button", selectedButton);
-        panelsTelemetry.addData("Cross Value", crossValue);
-        panelsTelemetry.addData("Circle Value", circleValue);
-        panelsTelemetry.addData("Square Value", squareValue);
-        panelsTelemetry.addData("triangle Value", triangleValue);
+            if (robotContainer.driverController.options.wasJustPressed() || robotContainer.operatorController.options.wasJustPressed()){
+                setupText = false;
+            }
 
-        panelsTelemetry.update(telemetry);
-    }
+            panelsTelemetry.addLine("This opmode will allow you to set targets on the fly for easy tuning using panels");
+            panelsTelemetry.addLine("");
+            if (setupText) {
+                panelsTelemetry.addLine("to change target press a button to set increment then use dpad up / down to increase or decrease target & hold for one second either to reset target to zero");
+                panelsTelemetry.addLine("to change selected pid use dpad left / right");
+                panelsTelemetry.addLine("to add a new pid add its input value to the switch statement in loop and increase maxPIDNum by 1");
+                panelsTelemetry.addLine("to set increments press the button whose value you wish to change then use dpad up or down to change it by a factor of ten");
+                panelsTelemetry.addLine("to turn off PID press share");
+                panelsTelemetry.addLine("to remove text press options");
+                panelsTelemetry.addLine("to continue press home button");
+                panelsTelemetry.addLine("");
+            }
+            panelsTelemetry.addData("Selected Button", selectedButton);
+            panelsTelemetry.addData("Cross Value", crossValue);
+            panelsTelemetry.addData("Circle Value", circleValue);
+            panelsTelemetry.addData("Square Value", squareValue);
+            panelsTelemetry.addData("triangle Value", triangleValue);
+        } else {
+            switch (PIDNum){
+                case 0:
+                case 1: if(PIDActive) robotContainer.flywheel.targetVelocity = target; else robotContainer.flywheel.targetVelocity = 0;
+                case 2: //robotContainer.turret.targetPositionDegrees = target;
+                default:
+            }
 
-    @Override
-    public void start() {
-        Status.opModeIsActive = true;
-        robotContainer.start(this, true);
-        Status.isDrivingActive = true;
-        Status.debugMode = true;
-    }
+            if(robotContainer.driverController.share.wasJustPressed() || robotContainer.operatorController.share.wasJustPressed()){ PIDActive = !PIDActive;}
 
-    @Override
-    public void loop() {
-        robotContainer.update(Constants.System.OPMODE.TUNER);
+            if (robotContainer.driverController.dpadRight.wasJustPressed() || robotContainer.operatorController.dpadRight.wasJustPressed()){ PIDNum++; PIDNum %= maxPIDNum;}
+            if (robotContainer.driverController.dpadLeft.wasJustPressed() || robotContainer.operatorController.dpadLeft.wasJustPressed()){ PIDNum--; PIDNum %= maxPIDNum;}
 
-        switch (PIDNum){
-            case 0:
-            case 1: robotContainer.flywheel.targetVelocity = target;
-            case 2: //robotContainer.turret.targetPositionDegrees = target;
-            default:
+            if (robotContainer.driverController.dpadUp.wasJustPressed() || robotContainer.operatorController.dpadUp.wasJustPressed()){ target += increment; }
+            if (robotContainer.driverController.dpadDown.wasJustPressed() || robotContainer.operatorController.dpadDown.wasJustPressed()){ target -= increment; }
+            if (robotContainer.driverController.dpadDown.isHeldFor(1) || robotContainer.driverController.dpadUp.isHeldFor(1) || robotContainer.operatorController.dpadUp.isHeldFor(1) || robotContainer.operatorController.dpadDown.isHeldFor(1)) { target = 0; }
+
+            if (robotContainer.driverController.cross.wasJustPressed() || robotContainer.operatorController.cross.wasJustPressed()){ increment = crossValue; }
+            if (robotContainer.driverController.circle.wasJustPressed() || robotContainer.operatorController.circle.wasJustPressed()){ increment = circleValue; }
+            if (robotContainer.driverController.square.wasJustPressed() || robotContainer.operatorController.square.wasJustPressed()){ increment = squareValue; }
+            if (robotContainer.driverController.triangle.wasJustPressed() || robotContainer.operatorController.triangle.wasJustPressed()){ increment = triangleValue; }
+
+            panelsTelemetry.addData("Target", target);
+            panelsTelemetry.addData("Increment Value", increment);
+            panelsTelemetry.addData("PID Number", PIDNum);
+            panelsTelemetry.addLine("");
+            panelsTelemetry.addData("Cross Value", crossValue);
+            panelsTelemetry.addData("Circle Value", circleValue);
+            panelsTelemetry.addData("Square Value", squareValue);
+            panelsTelemetry.addData("triangle Value", triangleValue);
+            panelsTelemetry.addLine("");
+            panelsTelemetry.addData("Power", robotContainer.flywheel.flywheelPDF.lastTargetPower);
+            panelsTelemetry.addData("P", robotContainer.flywheel.flywheelPDF.p);
+            panelsTelemetry.addData("I", robotContainer.flywheel.flywheelPDF.i);
+            panelsTelemetry.addData("D", robotContainer.flywheel.flywheelPDF.d);
+            panelsTelemetry.addData("FF", robotContainer.flywheel.flywheelPDF.ff);
+            panelsTelemetry.addData("PID", robotContainer.flywheel.flywheelPDF.pid);
+            panelsTelemetry.addData("DT", robotContainer.flywheel.flywheelPDF.dt);
+            panelsTelemetry.addData("Target Velocity", robotContainer.flywheel.flywheelPDF.target);
+            panelsTelemetry.addData("Velocity", robotContainer.flywheel.flywheelPDF.velocity);
+            panelsTelemetry.addData("Error", robotContainer.flywheel.flywheelPDF.error);
+            panelsTelemetry.addData("error Diff", robotContainer.flywheel.flywheelPDF.errorDiff);
+            panelsTelemetry.update();
         }
 
-        if (robotContainer.driverController.dpadRight.wasJustPressed() || robotContainer.operatorController.dpadRight.wasJustPressed()){ PIDNum++; PIDNum %= maxPIDNum;}
-        if (robotContainer.driverController.dpadLeft.wasJustPressed() || robotContainer.operatorController.dpadLeft.wasJustPressed()){ PIDNum--; PIDNum %= maxPIDNum;}
-
-        if (robotContainer.driverController.dpadUp.wasJustPressed() || robotContainer.operatorController.dpadUp.wasJustPressed()){ target =+ increment; }
-        if (robotContainer.driverController.dpadDown.wasJustPressed() || robotContainer.operatorController.dpadDown.wasJustPressed()){ target =- increment; }
-        if (robotContainer.driverController.dpadDown.isHeldFor(1) || robotContainer.driverController.dpadUp.isHeldFor(1) || robotContainer.operatorController.dpadUp.isHeldFor(1) || robotContainer.operatorController.dpadDown.isHeldFor(1)) { target = 0; }
-
-        if (robotContainer.driverController.cross.wasJustPressed() || robotContainer.operatorController.cross.wasJustPressed()){ increment = crossValue; }
-        if (robotContainer.driverController.circle.wasJustPressed() || robotContainer.operatorController.circle.wasJustPressed()){ increment = crossValue; }
-        if (robotContainer.driverController.square.wasJustPressed() || robotContainer.operatorController.square.wasJustPressed()){ increment = squareValue; }
-        if (robotContainer.driverController.triangle.wasJustPressed() || robotContainer.operatorController.triangle.wasJustPressed()){ increment = triangleValue; }
-
-        Thread.yield();
+        panelsTelemetry.addLine("");
+        panelsTelemetry.addData("Setup Mode", setup);
+        panelsTelemetry.update(telemetry);
     }
 
     @Override

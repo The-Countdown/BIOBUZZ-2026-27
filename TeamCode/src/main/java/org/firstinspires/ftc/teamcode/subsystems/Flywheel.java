@@ -18,7 +18,7 @@ import com.seattlesolvers.solverslib.controller.wpilibcontroller.SimpleMotorFeed
 public class Flywheel {
     private final LinkedMotors flyWheelMotors;
     private final RobotContainer robotContainer;
-    private FlywheelPDF flywheelPDF;
+    public FlywheelPDF flywheelPDF;
     SimpleMotorFeedforward feedforward =
             new SimpleMotorFeedforward(Constants.Flywheel.KS, Constants.Flywheel.KV, Constants.Flywheel.KA);
     PIDFController pid = new PIDFController(Constants.Flywheel.KF, Constants.Flywheel.KI, Constants.Flywheel.KD, feedforward.calculate(0));
@@ -80,10 +80,9 @@ public class Flywheel {
         Status.flywheelAtTargetSpeed = atTargetVelocity();
 
 
-        //flyWheelMotors.setPower(flywheelPDF.calculate(targetVelocity));
-        targetVelocity = targetVelocity * Constants.Flywheel.MAX_VELOCITY;
-        pid.setCoefficients(new PIDFCoefficients(Constants.Flywheel.KF, Constants.Flywheel.KI, Constants.Flywheel.KD, feedforward.calculate(targetVelocity)));
-        pid.calculate(RobotContainer.HardwareDevices.flywheelMotorLeader.getVelocity(), targetVelocity);
+        flyWheelMotors.setPower(flywheelPDF.calculate(targetVelocity));
+//        pid.setCoefficients(new PIDFCoefficients(Constants.Flywheel.KF, Constants.Flywheel.KI, Constants.Flywheel.KD, feedforward.calculate(targetVelocity)));
+//        if (targetVelocity > 10) flyWheelMotors.setPower(pid.calculate(RobotContainer.HardwareDevices.flywheelMotorLeader.getVelocity(), targetVelocity)); else flyWheelMotors.setPower(0);
     }
 
     public void shootSequence(){

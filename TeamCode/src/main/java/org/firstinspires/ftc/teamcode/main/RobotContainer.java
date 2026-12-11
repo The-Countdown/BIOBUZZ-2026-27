@@ -386,11 +386,11 @@ public class RobotContainer {
 
     public void addDataLog(String caption, Object data, boolean driveStation) {
         if (driveStation) {
-            if (Status.competitionMode && !Status.debugMode){
+//            if (Status.competitionMode && !Status.debugMode){
                 telemetry.addData(caption, data);
-            } else {
+//            } else {
                 panelsTelemetry.addData(caption, data);
-            }
+//            }
         }
 
         if (Status.loggingToFile) {
@@ -586,12 +586,13 @@ public class RobotContainer {
         addBlankLine();
 
         addCaptionLine("Testing : Absolute Encoder");
-            addDataLog("Name", HardwareDevices.absoluteEncoder.getDeviceName(), true);
-            addDataLog("Connection Info", HardwareDevices.absoluteEncoder.getConnectionInfo(), true);
-            addDataLog("Voltage", HardwareDevices.absoluteEncoder.getVoltage(), true);
-            addDataLog("Manufacturer", HardwareDevices.absoluteEncoder.getManufacturer(), true);
-            addDataLog("Version", HardwareDevices.absoluteEncoder.getVersion(), true);
-            addDataLog("Max Voltage", HardwareDevices.absoluteEncoder.getMaxVoltage(), true);
+            addDataLog("Preposed Offset", Status.turretZeroOffset - turret.errorTicks + turret.angleToMotor(Math.signum(turret.errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE), true);
+            addDataLog("Abs Offset", turret.errorTicks - turret.angleToMotor(Math.signum(turret.errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE), true);
+            addDataLog("Error Ticks", turret.angleToMotor(turret.absolutePositionDegrees() - turret.motorToAngle(turret.currentPosition)), true);
+            addDataLog("Turret Offset", Status.turretZeroOffset, true);
+            addDataLog("Absolute Degrees", turret.absolutePositionDegrees(), true);
+            addDataLog("Degrees", turret.motorToAngle(turret.currentPosition), true);
+            addDataLog("Error degrees", turret.absolutePositionDegrees() - turret.motorToAngle(turret.currentPosition), true);
         addBlankLine();
 
         if (Status.debugMode) { // Stuff in competition mode.
@@ -732,7 +733,6 @@ public class RobotContainer {
             displayEventTelemetry();
         }
         commitLoopData();
-        if (!Status.competitionMode) { panelsTelemetry.update(telemetry); }
-        telemetry.update();
+        panelsTelemetry.update(telemetry);
     }
 }
