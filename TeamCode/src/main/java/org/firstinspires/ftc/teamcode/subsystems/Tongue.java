@@ -68,4 +68,9 @@ public class Tongue extends RobotContainer.HardwareDevices{
 //        RobotContainer.HardwareDevices.tongueServoFollower.updateSetPosition(0.225);
         Status.tongueDown = true;
     }
+
+    public void halfWay(){
+        tongueServos.setPosition(Constants.Tongue.HALFWAY, Constants.Tongue.FOLLOWER_OFFSET);
+        Status.tongueDown = false;
+    }
 }

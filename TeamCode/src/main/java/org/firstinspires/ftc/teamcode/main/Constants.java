@@ -158,6 +158,7 @@ public class Constants {
         public static double
             UP = 0.15,
             DOWN = 0.575,
+            HALFWAY = ((0.575 - 0.15) / 2) + 0.15,
             FOLLOWER_OFFSET = 0.075;
         public static int
             POSITION_CHANGE_MS = 400,
