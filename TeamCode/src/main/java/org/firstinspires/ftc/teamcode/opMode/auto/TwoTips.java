@@ -163,6 +163,12 @@ public class TwoTips extends OpMode {
         });
     }
 
+    Command probiscusHitsFlower() {
+        return instant(() -> {
+            robotContainer.proboscis.hitFlower();
+        });
+    }
+
     Command startSequence() {
         return instant(() -> {
             robotContainer.proboscis.up();
@@ -206,9 +212,10 @@ public class TwoTips extends OpMode {
                 follow(follower, shootToFlower()),
 //                waitMs(50),
                 follow(follower, intakeFromFlower()),
-                waitMs(1000),
-                follow(follower, backUpFromFlower()),
-                follow(follower, intakeFromFlower()),
+                waitMs(250),
+                probiscusHitsFlower(),
+                waitMs(250),
+                proboscisDown(),
                 waitMs(1000),
                 follow(follower, backUpFromFlower()),
                 waitMs(50),
@@ -229,11 +236,10 @@ public class TwoTips extends OpMode {
                 waitMs(250),
                 follow(follower, moveInTheFlowerNumber2()),
                 follow(follower, moveAllTheWayInTheFlowerNumber2()),
-                waitMs(500),
-                follow(follower, jiggleInAndOutOfTheFlower()),
-                follow(follower, moveAllTheWayInTheFlowerNumber2()),
-                follow(follower, jiggleInAndOutOfTheFlower()),
-                follow(follower, moveAllTheWayInTheFlowerNumber2()),
+                waitMs(250),
+                probiscusHitsFlower(),
+                waitMs(250),
+                proboscisDown(),
                 waitMs(1000),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
