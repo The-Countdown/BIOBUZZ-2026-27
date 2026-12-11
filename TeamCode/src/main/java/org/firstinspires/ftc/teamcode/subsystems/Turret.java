@@ -49,7 +49,7 @@ public class Turret extends RobotContainer.HardwareDevices {
         currentPosition = turretMotor.getCurrentPosition() - Status.turretZeroOffset;
         errorTicks = angleToMotor(absolutePositionDegrees()) - currentPosition;
 
-        if (Math.abs(errorTicks) > Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE * 5) {
+        if (Math.abs(errorTicks) > Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE * 5 && Math.abs(absolutePositionDegrees()) < 135 && Math.abs(motorToAngle(errorTicks)) < 135) {
             Status.turretZeroOffset += - errorTicks + angleToMotor(Math.signum(errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE);
         }
 

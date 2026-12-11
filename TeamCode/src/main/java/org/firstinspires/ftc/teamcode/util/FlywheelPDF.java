@@ -3,31 +3,31 @@ package org.firstinspires.ftc.teamcode.util;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 
-import org.firstinspires.ftc.teamcode.hardware.LinkedMotors;
 import org.firstinspires.ftc.teamcode.main.Constants;
 import org.firstinspires.ftc.teamcode.main.RobotContainer;
-import org.firstinspires.ftc.teamcode.main.Status;
 
 public class FlywheelPDF {
-    private double error;
-    private double lastError;
-    private double p;
-    private double i;
-    private double s;
-    private double ff;
-    private double d;
-    private double pid;
-    private double dt;
-    private double errorDiff;
-    private double velocity;
-    private double lastTime;
-    private double lastTargetPower;
+    public double error;
+    public double lastError;
+    public double p;
+    public double i;
+    public double s;
+    public double ff;
+    public double d;
+    public double pid;
+    public double dt;
+    public double errorDiff;
+    public double velocity;
+    public double target;
+    public double lastTime;
+    public double lastTargetPower;
     public TelemetryManager panelsTelemetry;
 
     public FlywheelPDF() {
         this.lastTargetPower = 0;
         this.lastTime = 0;
         this.velocity = 0;
+        this.target = 0;
         this.i = 0;
         panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
     }
@@ -36,7 +36,8 @@ public class FlywheelPDF {
              * Calculates the PDF output for the Flywheel Motor.
              * @return The calculated PDF output.
              */
-            public double calculate(double target) {
+            public double calculate(double targetVelocity) {
+                target = targetVelocity;
                 if (target < 10) {
                     return 0;
                 }
@@ -53,7 +54,7 @@ public class FlywheelPDF {
 
                 d = Constants.Flywheel.KD * errorDiff; // this slows the acceleration down
 
-                ff = (Constants.Flywheel.KF * target) / Constants.Flywheel.MAX_VELOCITY; // 1. flat addition to the power
+                ff = (HelperFunctions.tableInterpolate(Constants.Flywheel.KF_POWER_TABLE, Constants.Flywheel.KF_TABLE, velocity / Constants.Flywheel.MAX_VELOCITY) * target) / Constants.Flywheel.MAX_VELOCITY; // 1. flat addition to the power
 
 
                 pid = (s + p + i + d) + ff;
@@ -62,21 +63,21 @@ public class FlywheelPDF {
 
                 lastTargetPower = HelperFunctions.clamp(lastTargetPower, 0, 1);
 
-                if (Status.debugMode){
-                    panelsTelemetry.addData("Power", lastTargetPower);
-                    panelsTelemetry.addData("P", p);
-                    panelsTelemetry.addData("I", i);
-                    panelsTelemetry.addData("D", d);
-                    panelsTelemetry.addData("FF", ff);
-                    panelsTelemetry.addData("PID", pid);
-                    panelsTelemetry.addData("DT", dt);
-                    panelsTelemetry.addData("Target Velocity", target);
-                    panelsTelemetry.addData("Velocity", velocity);
-                    panelsTelemetry.addData("Error", error);
-                    panelsTelemetry.addData("error Diff", errorDiff);
-                    panelsTelemetry.addData("dist to goal", HelperFunctions.disToGoal());
-                    panelsTelemetry.update();
-                }
+//                if (Status.debugMode){
+//                    panelsTelemetry.addData("Power", lastTargetPower);
+//                    panelsTelemetry.addData("P", p);
+//                    panelsTelemetry.addData("I", i);
+//                    panelsTelemetry.addData("D", d);
+//                    panelsTelemetry.addData("FF", ff);
+//                    panelsTelemetry.addData("PID", pid);
+//                    panelsTelemetry.addData("DT", dt);
+//                    panelsTelemetry.addData("Target Velocity", target);
+//                    panelsTelemetry.addData("Velocity", velocity);
+//                    panelsTelemetry.addData("Error", error);
+//                    panelsTelemetry.addData("error Diff", errorDiff);
+//                    panelsTelemetry.addData("dist to goal", HelperFunctions.disToGoal());
+//                    panelsTelemetry.update();
+//                }
 
                 lastError = error;
                 lastTime += dt;
