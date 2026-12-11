@@ -45,12 +45,11 @@ public class Turret extends RobotContainer.HardwareDevices {
     }
 
     public void update(boolean teleop, boolean tuner) {
-        //robotContainer.turret.hood.setPos(HelperFunctions.clamp(tableInterpolate(Constants.Turret.HOOD_TABLE_DISTANCES, Constants.Turret.HOOD_PRESETS, HelperFunctions.disToGoal()), Constants.Turret.HOOD_PRESETS[0], Constants.Turret.HOOD_PRESETS[Constants.Turret.HOOD_PRESETS.length-1]));
         currentPosition = turretMotor.getCurrentPosition() - Status.turretZeroOffset;
-        errorTicks = angleToMotor(absolutePositionDegrees()) - currentPosition;
+        errorTicks = currentPosition - angleToMotor(absolutePositionDegrees());
 
-        if (Math.abs(errorTicks) > Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE * 5 && Math.abs(absolutePositionDegrees()) < 135 && Math.abs(motorToAngle(errorTicks)) < 135) {
-            Status.turretZeroOffset += - errorTicks + angleToMotor(Math.signum(errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE);
+        if (Math.abs(errorTicks) > Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE * 5 && Math.abs(absolutePositionDegrees()) < 135 && Math.abs(motorToAngle(errorTicks)) < 135 && Math.abs(turretPDF.lastTargetPower) < 0.3) {
+            Status.turretZeroOffset += errorTicks - angleToMotor(Math.signum(errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE);
         }
 
         if (Status.currentY < 0) {
