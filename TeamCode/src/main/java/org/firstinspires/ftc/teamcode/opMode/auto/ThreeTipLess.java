@@ -56,11 +56,11 @@ public class ThreeTipLess extends OpMode {
     private Pose start = poseFactory.of(60.1144, 133.2212, 90);
     private Pose goShoot = poseFactory.of(46.3401, 124.3704, 90);
     private Pose goShootControl1 = poseFactory.of(62.6841, 113.9706, 0);
-    private Pose goIntoTopFlower = poseFactory.of(49, 128, 90);
+    private Pose goIntoTopFlower = poseFactory.of(48, 128, 90);
     private Pose jiggleTheTopFlower = poseFactory.of(49, 127, 90);
     private Pose backUpFromTheTopFlower = poseFactory.of(49, 125, 90);
     private Pose putTheProbiscusUp = poseFactory.of(49, 120, 90);
-    private Pose park = poseFactory.of(15, 120, 90);
+    private Pose park = poseFactory.of(10, 120, 90);
 
     public Path initallyShoot() {
         return Paths.curve(start, goShootControl1, goShoot).constant(goShoot.heading());

@@ -57,7 +57,7 @@ public class Scury2 extends OpMode {
     private Pose middle = poseFactory.of(62.8, 72, 90);
     private Pose scury = poseFactory.of(62.8, 9, 90);
     private Pose moveOutOfTheWay = poseFactory.of(62.8, 120, 90);
-    private Pose park = poseFactory.of(12, 120, 90);
+    private Pose park = poseFactory.of(10, 120, 90);
     private Pose parkControl1 = poseFactory.of(44.0894, 117.708, 0);
     private Pose parkControl2 = poseFactory.of(9.3434, 141.5, 0);
 

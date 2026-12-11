@@ -55,7 +55,7 @@ public class ShootThenPark extends OpMode {
     // Poses
     private Pose start = poseFactory.of(35.3, 133, -90);
     private Pose startControl1 = poseFactory.of(15, 133, -90);
-    private Pose park = poseFactory.of(11, 96, -90);
+    private Pose park = poseFactory.of(10, 96, -90);
     public Path park() {
         return Paths.curve(start, startControl1, park).constant(startControl1.heading());
     }
