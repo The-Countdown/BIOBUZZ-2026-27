@@ -586,12 +586,13 @@ public class RobotContainer {
         addBlankLine();
 
         addCaptionLine("Testing : Absolute Encoder");
+            addDataLog("Turret ticks", turret.currentPosition, true);
+            addDataLog("Absolute Degrees", turret.absolutePositionDegrees(), true);
+            addDataLog("Degrees", turret.motorToAngle(turret.currentPosition), true);
             addDataLog("Preposed Offset", Status.turretZeroOffset - turret.errorTicks + turret.angleToMotor(Math.signum(turret.errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE), true);
             addDataLog("Abs Offset", turret.errorTicks - turret.angleToMotor(Math.signum(turret.errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE), true);
             addDataLog("Error Ticks", turret.angleToMotor(turret.absolutePositionDegrees() - turret.motorToAngle(turret.currentPosition)), true);
             addDataLog("Turret Offset", Status.turretZeroOffset, true);
-            addDataLog("Absolute Degrees", turret.absolutePositionDegrees(), true);
-            addDataLog("Degrees", turret.motorToAngle(turret.currentPosition), true);
             addDataLog("Error degrees", turret.absolutePositionDegrees() - turret.motorToAngle(turret.currentPosition), true);
         addBlankLine();
 
