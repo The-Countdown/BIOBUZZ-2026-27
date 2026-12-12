@@ -39,7 +39,7 @@ import org.firstinspires.ftc.teamcode.util.HelperFunctions;
 
 @Autonomous
 @Configurable // Allows you to configure in panels
-public class Scury2 extends OpMode {
+public class ShootThenScury extends OpMode {
 
     // Objects that need initialising
     private Follower follower;
@@ -53,33 +53,26 @@ public class Scury2 extends OpMode {
     int pathNumber = 1;
 
     // Poses
-    private Pose start = poseFactory.of(62.8, 133.2212, 90);
-    private Pose middle = poseFactory.of(62.8, 72, 90);
-    private Pose scury = poseFactory.of(62.8, 9, 90);
-    private Pose moveOutOfTheWay = poseFactory.of(62.8, 120, 90);
-    private Pose park = poseFactory.of(10, 120, 90);
-    private Pose parkControl1 = poseFactory.of(44.0894, 117.708, 0);
-    private Pose parkControl2 = poseFactory.of(9.3434, 141.5, 0);
-
-
-    public Path middle1() {
-        return Paths.line(start, middle).constant(middle.heading());
-    }
+    private Pose start = poseFactory.of(60.1144, 133.2212, 90);
+    private Pose scury = poseFactory.of(58.15, 30, 90);
+    private Pose dance = poseFactory.of(58.15, 31, -90);
+    private Pose parkControl1 = poseFactory.of(9.2, 54.08, -90);
+    private Pose park = poseFactory.of(10, 96.76, -90);
 
     public Path scury() {
-        return Paths.line(middle, scury).constant(scury.heading());
+        return Paths.line(start, scury).constant(scury.heading());
     }
 
-    public Path middle2() {
-        return Paths.line(scury, middle).constant(middle.heading());
+    public Path dance1() {
+        return Paths.line(scury, dance).constant(dance.heading());
     }
 
-    public Path otherSide() {
-        return Paths.line(middle, moveOutOfTheWay).constant(moveOutOfTheWay.heading());
+    public Path dance2() {
+        return Paths.line(dance, scury).constant(dance.heading());
     }
 
     public Path park() {
-        return Paths.curve(moveOutOfTheWay, parkControl1, parkControl2, park).constant(park.heading());
+        return Paths.curve(scury, parkControl1, park).constant(park.heading());
     }
 
     // Action Creation
@@ -125,18 +118,13 @@ public class Scury2 extends OpMode {
     private Command autoRoutine() {
         return sequential( // list of *commands* to run in a row when executed
                 startSequence(),
-                waitMs(50),
-                follow(follower, middle1()),
-                waitMs(9000),
-                follow(follower, scury()),
-                waitMs(500),
+                waitMs(8000),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
                 waitMs(50),
-                follow(follower, middle2()),
-                waitMs(9000),
-                follow(follower, otherSide()),
-                waitMs(50),
+                stopSequence(),
+                follow(follower, scury()),
+                waitMs(10000),
                 follow(follower, park()),
                 stopSequence()
         );
@@ -152,21 +140,16 @@ public class Scury2 extends OpMode {
 
         start = HelperFunctions.scalePose(start, start);
         scury = HelperFunctions.scalePose(scury, start);
-        middle = HelperFunctions.scalePose(middle, start);
-        moveOutOfTheWay = HelperFunctions.scalePose(moveOutOfTheWay, start);
-        park = HelperFunctions.scalePose(park, start);
         parkControl1 = HelperFunctions.scalePose(parkControl1, start);
-        parkControl2 = HelperFunctions.scalePose(parkControl2, start);
-
+        dance = HelperFunctions.scalePose(dance, start);
+        park = HelperFunctions.scalePose(park, start);
 
         if (Status.alliance == Constants.Game.ALLIANCE.BLUE) {
             start = HelperFunctions.mirrorPoseAboutOrigin(start);
             scury = HelperFunctions.mirrorPoseAboutOrigin(scury);
-            middle = HelperFunctions.mirrorPoseAboutOrigin(middle);
-            moveOutOfTheWay = HelperFunctions.mirrorPoseAboutOrigin(moveOutOfTheWay);
-            park = HelperFunctions.mirrorPoseAboutOrigin(park);
             parkControl1 = HelperFunctions.mirrorPoseAboutOrigin(parkControl1);
-            parkControl2 = HelperFunctions.mirrorPoseAboutOrigin(parkControl2);
+            dance = HelperFunctions.mirrorPoseAboutOrigin(dance);
+            park = HelperFunctions.mirrorPoseAboutOrigin(park);
         }
 
         robotContainer.init();
@@ -197,9 +180,7 @@ public class Scury2 extends OpMode {
         robotContainer.positionProvider.updateGoalPose();
         Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
         robotContainer.positionProvider.updateWithPose2D(HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.RADIANS, (follower.pose().heading()))));
-
         robotContainer.update(Constants.System.OPMODE.AUTO); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
-
         Scheduler.execute(); // Checks which command should be running right now in the list of your commands that you configured in the start function
 
 
