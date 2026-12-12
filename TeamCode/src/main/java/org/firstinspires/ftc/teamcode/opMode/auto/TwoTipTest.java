@@ -91,11 +91,11 @@ public class TwoTipTest extends OpMode {
     }
 
     public Path gardenThenShoot() {
-        return Paths.line(beforeGarden, noMoreOverShoot).constant(noMoreOverShoot.heading());
+        return Paths.line(beforeGarden, blockNectar).constant(blockNectar.heading());
     }
 
     public Path blockTheNectar() {
-        return Paths.line(blockNectar, beforeGarden).constant(beforeGarden.heading());
+        return Paths.line(blockNectar, noMoreOverShoot).constant(noMoreOverShoot.heading());
     }
 
     public Path shootThenGarden() {
@@ -211,20 +211,20 @@ public class TwoTipTest extends OpMode {
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
                 waitMs(500),
                 follow(follower, startToBeforeGarden()),
-                waitMs(200),
+                waitMs(50),
                 follow(follower, gardenThenShoot()),
-                waitMs(400),
+                waitMs(250),
+                proboscisDown(),
+                waitMs(600),
+                follow(follower, blockTheNectar()),
+                waitMs(50),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
                 waitMs(250),
-                proboscisDown(),
+                proboscisUp(),
                 waitMs(50),
                 follow(follower, shootThenGarden()),
-                waitMs(500),
-                follow(follower, blockTheNectar()),
                 follow(follower, toGarden()),
-                waitMs(250),
-                proboscisUp(),
                 waitMs(50),
                 follow(follower, shootAfterGarden()),
                 waitMs(400),
@@ -242,7 +242,7 @@ public class TwoTipTest extends OpMode {
                 waitMs(500),
                 follow(follower, noHitProbiscusOnFlower()),
                 proboscisUp(),
-                waitMs(250),
+                waitMs(1000),
                 follow(follower, moveInFrontOfFlower2()),
                 waitMs(400),
                 shoot(),
@@ -254,11 +254,10 @@ public class TwoTipTest extends OpMode {
                 follow(follower, moveInTheFlowerNumber2()),
                 follow(follower, moveAllTheWayInTheFlowerNumber2()),
                 waitMs(250),
-                waitMs(250),
                 probiscusHitsFlower(),
                 waitMs(250),
                 proboscisDown(),
-                waitMs(500),
+                waitMs(1500),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
                 follow(follower, thePathThatPutsTheProboscisUp()),
