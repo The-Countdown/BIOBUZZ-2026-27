@@ -20,7 +20,6 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.*;
 import com.pedropathing.paths.*;
 
-import org.firstinspires.ftc.robotcore.external.Const;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
@@ -59,23 +58,23 @@ public class TwoTips extends OpMode {
     private Pose startPose = poseFactory.of(59, 9, 180);
     private Pose beforeGarden = poseFactory.of(20, 7, 180);
     private Pose garden = poseFactory.of(10.5, 7, 180);
-    private Pose noMoreOverShoot = poseFactory.of(55, 11, 180);
+    private Pose noMoreOverShoot = poseFactory.of(30, 11, 180);
     private Pose shootAfterGarden = poseFactory.of(58, 9, 180);
     private Pose moveInFrontOfFlower = poseFactory.of(30, 47, -90);
     private Pose moveInFrontOfFlowerControl1 = poseFactory.of(12.63, 132.67, 0);
     private Pose intakeFromFlowerPose = poseFactory.of(16.3, 48, -180);
-    private Pose backAwayFromFlower = poseFactory.of(17.3, 48, -180);
+    private Pose backAwayFromFlower = poseFactory.of(16.7, 48, -180);
     private Pose theProbiscusWillHitFlower = poseFactory.of(30, 50, -180);
     private Pose goToTheFlowerAtTheTop = poseFactory.of(49, 126, 90);
     private Pose goToTheFlowerAtTheTopControl1 = poseFactory.of(19, 141.5, 90);
     private Pose goToTheFlowerAtTheTopControl2 = poseFactory.of(50, 86.3854, 90);
     private Pose probiscisDoesNotHitFlower2 = poseFactory.of(49, 118, 90);
-    private Pose goIntoTopFlower = poseFactory.of(49, 127.25, 90);
-    private Pose jiggleTheTopFlower = poseFactory.of(49, 126.5, 90);
-    private Pose backUpFromTheTopFlower = poseFactory.of(49, 125, 90);
-    private Pose putTheProbiscusUp = poseFactory.of(49, 120, 90);
+    private Pose goIntoTopFlower = poseFactory.of(51, 127.25, 90);
+    private Pose jiggleTheTopFlower = poseFactory.of(51, 126.5, 90);
+    private Pose backUpFromTheTopFlower = poseFactory.of(51, 125, 90);
+    private Pose putTheProbiscusUp = poseFactory.of(51, 116, 90);
     private Pose almostPark = poseFactory.of(13, 118, 90);
-    private Pose park = poseFactory.of(13, 120, 90);
+    private Pose park = poseFactory.of(12, 120, 90);
 
     public Path startPath() {
         return Paths.line(start, startPose).constant(start);
@@ -133,7 +132,7 @@ public class TwoTips extends OpMode {
     }
 
     public Path thePathThatPutsTheProboscisUp() {
-        return Paths.line(jiggleTheTopFlower, backUpFromTheTopFlower).constant(jiggleTheTopFlower.heading());
+        return Paths.line(jiggleTheTopFlower, probiscisDoesNotHitFlower2).constant(jiggleTheTopFlower.heading());
     }
 
     public Path almostParkPath() {
@@ -204,58 +203,48 @@ public class TwoTips extends OpMode {
                 startSequence(),
                 waitMs(50),
                 follow(follower, startPath()),
-                waitMs(600),
+                waitMs(1000),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
+                waitMs(600),
                 follow(follower, startToBeforeGarden()),
-                waitMs(700),
+                waitMs(100),
                 follow(follower, toGarden()),
                 follow(follower, gardenToShoot()),
-                waitMs(800),
-                shootTwo(),
-                waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
-                waitMs(600),
                 follow(follower, moveInFrontOfFlower2()),
-                waitMs(800),
+                waitMs(500),
                 shoot(),
                 waitMs(Constants.Flywheel.SPINUP_MS + Constants.Tongue.POSITION_CHANGE_MS),
-                waitMs(500),
+                waitMs(400),
                 follow(follower, thePathThatPutsTheProboscisUp()),
                 waitMs(250),
                 proboscisDown(),
                 follow(follower, shootToFlower()),
                 follow(follower, intakeFromFlower()),
-                waitMs(250),
-                probiscusHitsFlower(),
-                waitMs(50),
-                proboscisDown(),
-                waitMs(250),
                 follow(follower, backUpFromFlower()),
                 follow(follower, intakeFromFlower()),
-                follow(follower, backUpFromFlower()),
-                follow(follower, intakeFromFlower()),
-                waitMs(600),
+                waitMs(1000),
                 follow(follower, backUpFromFlower()),
                 follow(follower, noHitProbiscusOnFlower()),
                 waitMs(250),
                 proboscisUp(),
                 waitMs(50),
                 follow(follower, moveInFrontOfFlower2()),
-                waitMs(600),
+                waitMs(400),
                 shoot(),
                 waitMs(Constants.Flywheel.SPINUP_MS + Constants.Tongue.POSITION_CHANGE_MS),
-                waitMs(250),
+                waitMs(500),
                 follow(follower, moveSoProbicisDoesNotHitFlower()),
-                waitMs(50),
+                waitMs(250),
                 proboscisDown(),
                 waitMs(250),
                 follow(follower, moveInTheFlowerNumber2()),
                 follow(follower, moveAllTheWayInTheFlowerNumber2()),
                 waitMs(250),
-                probiscusHitsFlower(),
-                waitMs(50),
-                proboscisDown(),
-                waitMs(100),
+//                probiscusHitsFlower(),
+//                waitMs(50),
+//                proboscisDown(),
+//                waitMs(50),
                 follow(follower, moveInTheFlowerNumber2()),
                 follow(follower, moveAllTheWayInTheFlowerNumber2()),
                 follow(follower, moveInTheFlowerNumber2()),
@@ -263,7 +252,7 @@ public class TwoTips extends OpMode {
                 waitMs(500),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
-                waitMs(250),
+                waitMs(500),
                 follow(follower, thePathThatPutsTheProboscisUp()),
                 waitMs(50),
                 proboscisUp(),
