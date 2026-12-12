@@ -114,7 +114,7 @@ public class IndicatorLighting {
         }
 
         public void setColor(Constants.LED.COLOR color) {
-//            indicatorLight.setPosition(Objects.requireNonNull(Constants.LED.COLOR_MAP.get(color)).ANALOG);
+            indicatorLight.setPosition(Objects.requireNonNull(Constants.LED.COLOR_MAP.get(color)).ANALOG);
         }
 
         public void setColorAnalog(double color) {
@@ -131,7 +131,7 @@ public class IndicatorLighting {
                     rainbowSign = 1;
                 }
             }
-//            indicatorLight.setPosition(scalePosition(rainbowValue));
+            indicatorLight.setPosition(scalePosition(rainbowValue));
         }
 
         public void rainbowReset() {

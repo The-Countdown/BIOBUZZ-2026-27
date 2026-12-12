@@ -5,6 +5,7 @@ import com.bylazar.telemetry.TelemetryManager;
 
 import org.firstinspires.ftc.teamcode.main.Constants;
 import org.firstinspires.ftc.teamcode.main.RobotContainer;
+import org.firstinspires.ftc.teamcode.main.Status;
 
 public class FlywheelPDF {
     public double error;
@@ -43,6 +44,8 @@ public class FlywheelPDF {
                 }
 
                 velocity = RobotContainer.HardwareDevices.flywheelMotorLeader.getVelocity();
+                if (velocity > 4000) { velocity =  RobotContainer.HardwareDevices.flywheelMotorFollower.getVelocity();}
+                if (velocity > 4000) { return targetVelocity / Constants.Flywheel.MAX_VELOCITY;}
 
                 error = target - velocity;
                 dt = System.currentTimeMillis() - lastTime;
@@ -63,21 +66,21 @@ public class FlywheelPDF {
 
                 lastTargetPower = HelperFunctions.clamp(lastTargetPower, 0, 1);
 
-//                if (Status.debugMode){
-//                    panelsTelemetry.addData("Power", lastTargetPower);
-//                    panelsTelemetry.addData("P", p);
-//                    panelsTelemetry.addData("I", i);
-//                    panelsTelemetry.addData("D", d);
-//                    panelsTelemetry.addData("FF", ff);
-//                    panelsTelemetry.addData("PID", pid);
-//                    panelsTelemetry.addData("DT", dt);
-//                    panelsTelemetry.addData("Target Velocity", target);
-//                    panelsTelemetry.addData("Velocity", velocity);
-//                    panelsTelemetry.addData("Error", error);
-//                    panelsTelemetry.addData("error Diff", errorDiff);
-//                    panelsTelemetry.addData("dist to goal", HelperFunctions.disToGoal());
-//                    panelsTelemetry.update();
-//                }
+                if (Status.debugMode){
+                    panelsTelemetry.addData("Power", lastTargetPower);
+                    panelsTelemetry.addData("P", p);
+                    panelsTelemetry.addData("I", i);
+                    panelsTelemetry.addData("D", d);
+                    panelsTelemetry.addData("FF", ff);
+                    panelsTelemetry.addData("PID", pid);
+                    panelsTelemetry.addData("DT", dt);
+                    panelsTelemetry.addData("Target Velocity", target);
+                    panelsTelemetry.addData("Velocity", velocity);
+                    panelsTelemetry.addData("Error", error);
+                    panelsTelemetry.addData("error Diff", errorDiff);
+                    panelsTelemetry.addData("dist to goal", HelperFunctions.disToGoal());
+                    panelsTelemetry.update();
+                }
 
                 lastError = error;
                 lastTime += dt;

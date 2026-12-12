@@ -27,8 +27,8 @@ public class Constants {
 
         public static Pose2D
             ORIGIN = new Pose2D(DistanceUnit.CM, 0, 0, AngleUnit.DEGREES, 0),
-            CORNER_RESET_POSE = HelperFunctions.audienceOriginToPinpoint(new Pose2D(DistanceUnit.CM,163 / System.PINPOINT_Y_SCALER, -160 / System.PINPOINT_X_SCALER, AngleUnit.DEGREES, 180)),
-            PROBOSCIS_RESET_POSE = HelperFunctions.audienceOriginToPinpoint(new Pose2D(DistanceUnit.CM,163 / System.PINPOINT_Y_SCALER, -148 / System.PINPOINT_X_SCALER, AngleUnit.DEGREES, 180)),
+            CORNER_RESET_POSE = HelperFunctions.audienceOriginToPinpoint(new Pose2D(DistanceUnit.CM,162 / System.PINPOINT_Y_SCALER, -159 / System.PINPOINT_X_SCALER, AngleUnit.DEGREES, 180)),
+            PROBOSCIS_RESET_POSE = HelperFunctions.audienceOriginToPinpoint(new Pose2D(DistanceUnit.CM,162 / System.PINPOINT_Y_SCALER, -149 / System.PINPOINT_X_SCALER, AngleUnit.DEGREES, 180)),
             FLOWER_RESET_POSE = HelperFunctions.audienceOriginToPinpoint(new Pose2D(DistanceUnit.CM,161.5 / System.PINPOINT_X_SCALER, 33 / System.PINPOINT_Y_SCALER, AngleUnit.DEGREES, 180));
         public static double
             GRAVITY = 9.811,
