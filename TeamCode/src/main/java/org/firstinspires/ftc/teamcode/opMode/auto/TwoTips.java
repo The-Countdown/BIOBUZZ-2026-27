@@ -202,6 +202,8 @@ public class TwoTips extends OpMode {
         return sequential( // list of *commands* to run in a row when executed
                 startSequence(),
                 waitMs(50),
+                startSequence(),
+                waitMs(50),
                 follow(follower, startPath()),
                 waitMs(1000),
                 shoot(),
