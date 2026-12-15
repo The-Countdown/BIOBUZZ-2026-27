@@ -254,7 +254,10 @@ public class RobotContainer {
             telemetry.setMsTransmissionInterval(Constants.System.TELEMETRY_UPDATE_INTERVAL_MS);
         }
 
+        limeLight.updatePipeline();
+
         panelsTelemetry.debug("Calibrating Pinpoint...");
+        panelsTelemetry.debug("Setting Limelight Pipeline...");
         panelsTelemetry.update(telemetry);
         telemetry.update();
 
@@ -321,6 +324,7 @@ public class RobotContainer {
 
         delayedActionManager.update();
         allIndicatorLights.lightsUpdate();
+        limeLight.update();
 
         if (opmode == Constants.System.OPMODE.TELEOP || opmode == Constants.System.OPMODE.TUNER){
             driverController.update();
@@ -595,6 +599,15 @@ public class RobotContainer {
 //            addDataLog("Turret Offset", Status.turretZeroOffset, true);
 //            addDataLog("Error degrees", turret.absolutePositionDegrees() - turret.motorToAngle(turret.currentPosition), true);
 //        addBlankLine();
+
+        addCaptionLine("Testing : Limelight");
+            addDataLog("Turret ticks", turret.currentPosition, true);
+            addDataLog("Preposed Offset diff", turret.angleToMotor(limeLight.hiveTrackingOffset()), true);
+            addDataLog("Total TX Degrees", limeLight.hiveTrackingOffset(), true);
+            addDataLog("Degrees", turret.motorToAngle(turret.currentPosition), true);
+            addDataLog("Hive Tipped", !limeLight.hiveNotTipped(), true);
+            addDataLog("Valid result", limeLight.hasResult(), true);
+        addBlankLine();
 
         if (Status.debugMode) { // Stuff in competition mode.
 

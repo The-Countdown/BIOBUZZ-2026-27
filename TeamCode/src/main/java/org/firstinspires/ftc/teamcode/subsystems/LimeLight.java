@@ -88,11 +88,15 @@ public class LimeLight {
     }
 
     public void updatePipeline() {
+        pipelineInUse = true;
+
         if (Status.alliance == Constants.Game.ALLIANCE.RED) {
             limelight.pipelineSwitch(0);
-        } else {
+        } else if (Status.alliance == Constants.Game.ALLIANCE.BLUE){
             limelight.pipelineSwitch(1);
+        } else {
+            pipelineInUse = false;
         }
-        pipelineInUse = true;
+
     }
 }
