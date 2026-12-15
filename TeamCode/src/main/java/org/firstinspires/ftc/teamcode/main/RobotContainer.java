@@ -223,7 +223,7 @@ public class RobotContainer {
         tongue = new Tongue(this, tongueServos);
         wings = new Wings(this, wingsServos);
         proboscis = new Proboscis(this, HardwareDevices.proboscisServo);
-        limeLight = new LimeLight(this, HardwareDevices.limeLight);
+        limeLight = new LimeLight(HardwareDevices.limeLight);
         drivetrain = new Drivetrain(this, HardwareDevices.leftFront, HardwareDevices.rightFront, HardwareDevices.leftBack, HardwareDevices.rightBack);
 
         registerLoopTimer("teleOp");
@@ -585,16 +585,16 @@ public class RobotContainer {
 //            addDataLog("Pinpoint Avg Loop Time", (int) localizationUpdater.CURRENT_LOOP_TIME_AVG_MS + " ms", false);
         addBlankLine();
 
-        addCaptionLine("Testing : Absolute Encoder");
-            addDataLog("Turret ticks", turret.currentPosition, true);
-            addDataLog("Absolute Degrees", turret.absolutePositionDegrees(), true);
-            addDataLog("Degrees", turret.motorToAngle(turret.currentPosition), true);
-            addDataLog("Preposed Offset", Status.turretZeroOffset - turret.errorTicks + turret.angleToMotor(Math.signum(turret.errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE), true);
-            addDataLog("Abs Offset", turret.errorTicks - turret.angleToMotor(Math.signum(turret.errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE), true);
-            addDataLog("Error Ticks", turret.angleToMotor(turret.absolutePositionDegrees() - turret.motorToAngle(turret.currentPosition)), true);
-            addDataLog("Turret Offset", Status.turretZeroOffset, true);
-            addDataLog("Error degrees", turret.absolutePositionDegrees() - turret.motorToAngle(turret.currentPosition), true);
-        addBlankLine();
+//        addCaptionLine("Testing : Absolute Encoder");
+//            addDataLog("Turret ticks", turret.currentPosition, true);
+//            addDataLog("Absolute Degrees", turret.absolutePositionDegrees(), true);
+//            addDataLog("Degrees", turret.motorToAngle(turret.currentPosition), true);
+//            addDataLog("Preposed Offset", Status.turretZeroOffset - turret.errorTicks + turret.angleToMotor(Math.signum(turret.errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE), true);
+//            addDataLog("Abs Offset", turret.errorTicks - turret.angleToMotor(Math.signum(turret.errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE), true);
+//            addDataLog("Error Ticks", turret.angleToMotor(turret.absolutePositionDegrees() - turret.motorToAngle(turret.currentPosition)), true);
+//            addDataLog("Turret Offset", Status.turretZeroOffset, true);
+//            addDataLog("Error degrees", turret.absolutePositionDegrees() - turret.motorToAngle(turret.currentPosition), true);
+//        addBlankLine();
 
         if (Status.debugMode) { // Stuff in competition mode.
 
