@@ -126,6 +126,8 @@ public class ScuryThenShoot extends OpMode {
         return sequential( // list of *commands* to run in a row when executed
                 startSequence(),
                 waitMs(50),
+                startSequence(),
+                waitMs(50),
                 follow(follower, middle1()),
                 waitMs(9000),
                 follow(follower, scury()),

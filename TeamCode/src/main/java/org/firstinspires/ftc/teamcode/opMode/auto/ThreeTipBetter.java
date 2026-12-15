@@ -163,6 +163,8 @@ public class ThreeTipBetter extends OpMode {
     private Command autoRoutine() {
         return sequential( // list of *commands* to run in a row when executed
                 startSequence(),
+                waitMs(50),
+                startSequence(),
                 follow(follower, startPath()),
                 waitMs(shootWaitMs),
                 shoot(),

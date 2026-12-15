@@ -53,14 +53,16 @@ public class ThreeTipLess extends OpMode {
     int pathNumber = 1;
 
     // Poses
-    private Pose start = poseFactory.of(60.1144, 133.2212, 90);
-    private Pose goShoot = poseFactory.of(46.3401, 124.3704, 90);
-    private Pose goShootControl1 = poseFactory.of(62.6841, 113.9706, 0);
-    private Pose goIntoTopFlower = poseFactory.of(48, 128, 90);
-    private Pose jiggleTheTopFlower = poseFactory.of(49, 127, 90);
-    private Pose backUpFromTheTopFlower = poseFactory.of(49, 125, 90);
-    private Pose putTheProbiscusUp = poseFactory.of(49, 120, 90);
-    private Pose park = poseFactory.of(10, 120, 90);
+    // ((-33.7 / 2.54) + 72, (156 / 2.54) + 72, 90)
+    //(60.1144, 133.2212, 90)
+    private Pose start = poseFactory.of(58.73, 133.4, 90);
+    private Pose goShoot = poseFactory.of(45.0401, 124.3704, 90);
+    private Pose goShootControl1 = poseFactory.of(61.3841, 113.9706, 0);
+    private Pose goIntoTopFlower = poseFactory.of(49.7, 128, 90);
+    private Pose jiggleTheTopFlower = poseFactory.of(48.7, 127, 90);
+    private Pose backUpFromTheTopFlower = poseFactory.of(48.7, 125, 90);
+    private Pose putTheProbiscusUp = poseFactory.of(48.7, 120, 90);
+    private Pose park = poseFactory.of(11.7, 120, 90);
 
     public Path initallyShoot() {
         return Paths.curve(start, goShootControl1, goShoot).constant(goShoot.heading());
@@ -133,7 +135,9 @@ public class ThreeTipLess extends OpMode {
     private Command autoRoutine() {
         return sequential( // list of *commands* to run in a row when executed
                 startSequence(),
-                waitMs(8000),
+                waitMs(50),
+                startSequence(),
+                waitMs(6000),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
                 waitMs(250),
@@ -143,6 +147,8 @@ public class ThreeTipLess extends OpMode {
                 waitMs(50),
                 follow(follower, goIntoFlower()),
                 waitMs(1000),
+                follow(follower, jiggleOut()),
+                follow(follower, backIn()),
                 follow(follower, jiggleOut()),
                 follow(follower, backIn()),
                 waitMs(500),

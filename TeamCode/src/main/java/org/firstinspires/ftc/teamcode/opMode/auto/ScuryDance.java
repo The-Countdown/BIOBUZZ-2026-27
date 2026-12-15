@@ -118,6 +118,8 @@ public class ScuryDance extends OpMode {
     private Command autoRoutine() {
         return sequential( // list of *commands* to run in a row when executed
                 startSequence(),
+                waitMs(50),
+                startSequence(),
                 waitMs(8000),
                 shoot(),
                 waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
