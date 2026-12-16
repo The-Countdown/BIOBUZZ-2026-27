@@ -1,151 +1,102 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import com.qualcomm.hardware.limelightvision.LLFieldMap;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 
-import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.main.Constants;
 import org.firstinspires.ftc.teamcode.main.RobotContainer;
 import org.firstinspires.ftc.teamcode.main.Status;
-import org.firstinspires.ftc.teamcode.util.HelperFunctions;
-//import org.firstinspires.ftc.teamcode.util.LimeLightInfo;
-
 public class LimeLight {
-    private RobotContainer robotContainer;
     public Limelight3A limelight;
     private LLResult result;
+    private boolean pipelineInUse;
+    public double visionOffset;
 
-    public LimeLight(RobotContainer robot, Limelight3A limelight) {
-        this.robotContainer = robot;
+    public LimeLight(Limelight3A limelight) {
         this.limelight = limelight;
-
-        LLFieldMap field = new LLFieldMap();
+        this.pipelineInUse = false;
     }
 
     public void update() {
         if (limelight.getLatestResult().isValid()) {
             result = limelight.getLatestResult();
-//             if (Status.motif == null) findMotif();
-//             if (Status.alliance == null) findAlliance();
-//             if (Status.motif != null) {
-//                 result.getFiducialResults().removeIf(tag -> tag.getFiducialId() == 21 || tag.getFiducialId() == 22 || tag.getFiducialId() == 23);
-
-            // Limelight position Updater
-//                 RobotContainer.HardwareDevices.pinpoint.setPosition(logicBotPoseCM().pose);
-
-            // Turret tracking fallback
-//                 pointAtGoal();
-//
         }
     }
 
     public boolean hasResult() {
-        if (result == null) {
-            return false;
-        } else {
-            return true;
-        }
+        return result != null;
     }
 
-//    @Deprecated
-//    public Constants.Game.MOTIF checkMotif(LLResultTypes.FiducialResult aprilTag) {
-//        if (aprilTag.getFiducialId() == 21) {
-//            return Constants.Game.MOTIF.GPP;
-//        } else if (aprilTag.getFiducialId() == 22) {
-//            return Constants.Game.MOTIF.PGP;
-//        } else if (aprilTag.getFiducialId() == 23) {
-//            return Constants.Game.MOTIF.PPG;
-//        }
-//        return null;
-//    }null
+    public double hiveTrackingOffset() {
+        if (hiveNotTippedPipeline()) {
+            visionOffset = 0;
 
-    // @Deprecated
-    // public void findMotif() {
-    //     for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
-    //         if (checkMotif(tag) != null) {
-    //             Status.motif = checkMotif(tag);
-    //             switch(Status.motif){
-    //                 case PPG:
-    //                     Status.ballsToShootOrder[0] = 0;
-    //                     Status.ballsToShootOrder[1] = 0;
-    //                     Status.ballsToShootOrder[2] = 1;
-    //                     break;
-    //                 case PGP:
-    //                     Status.ballsToShootOrder[0] = 0;
-    //                     Status.ballsToShootOrder[1] = 1;
-    //                     Status.ballsToShootOrder[2] = 0;
-    //                     break;
-    //                 case GPP:
-    //                     Status.ballsToShootOrder[0] = 1;
-    //                     Status.ballsToShootOrder[1] = 0;
-    //                     Status.ballsToShootOrder[2] = 0;
-    //                     break;
-    //                 default:
-    //                     break;
-    //             }
-    //
-    //             robotContainer.addRetainedTelemetry("Motif Found", checkMotif(tag));
-    //         }
-    //     }
-    // }
+//            if (Status.currentY > 0){
+//                result.getFiducialResults().removeIf(tag -> tag.getFiducialId() == 30 || tag.getFiducialId() == 31 || tag.getFiducialId() == 32 || tag.getFiducialId() == 33 || tag.getFiducialId() == 42 || tag.getFiducialId() == 43 || tag.getFiducialId() == 44 || tag.getFiducialId() == 45);
+//            } else {
+//                result.getFiducialResults().removeIf(tag -> tag.getFiducialId() == 34 || tag.getFiducialId() == 35 || tag.getFiducialId() == 36 || tag.getFiducialId() == 37 || tag.getFiducialId() == 38 || tag.getFiducialId() == 39 || tag.getFiducialId() == 40 || tag.getFiducialId() == 41);
+//            }
 
-    public Constants.Game.ALLIANCE checkAlliance(LLResultTypes.FiducialResult aprilTag) {
-        if (aprilTag.getFiducialId() == 20) {
-            return Constants.Game.ALLIANCE.BLUE;
-        } else if (aprilTag.getFiducialId() == 24) {
-            return Constants.Game.ALLIANCE.RED;
-        } else
-            return null;
-    }
-
-    public void findAlliance() {
-//        for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
-////            if (checkMotif(tag) != null) {
-////                Status.alliance = checkAlliance(tag);
-////                robotContainer.addEventTelemetry("Alliance Found", checkAlliance(tag));
-////            }
-//        }
-    }
-
-    public void limelightLocalization() {
-        if (limelight.getLatestResult() != null) {
-            RobotContainer.HardwareDevices.pinpoint.setPosY(-limelight.getLatestResult().getBotpose_MT2().getPosition().y * 100, DistanceUnit.CM);
-            RobotContainer.HardwareDevices.pinpoint.setPosX(-limelight.getLatestResult().getBotpose_MT2().getPosition().x * 100, DistanceUnit.CM);
+            for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
+                    visionOffset += tag.getTargetXDegrees();
+            }
         }
 
-        // * look at april tag give pose2d (for initialization)
-        // track april tag constantly (with offset) (with turret)
-        // * look at random thing for color combo
-        // drive to function with offset options
-        // * get alliance
+//        if (visionOffset > 50) {
+//            visionOffset = 0;
+//        }
 
-        //ID 21 GPP
-        //ID 22 PGP
-        //ID 23 PPG
-        //ID 20 BLEU
-        //ID 24 RED
-
+        return visionOffset;
     }
 
-    public void pointAtGoal() {
+    public boolean hiveNotTipped(){
+        if (pipelineInUse) {
+            return hiveNotTippedPipeline();
+        }
+        return hiveNotTippedNoPipeline();
+    }
+
+    public boolean hiveNotTippedNoPipeline(){
+        if (hasResult()) {
+            if (Status.alliance == Constants.Game.ALLIANCE.BLUE) {
+                for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
+                    if (tag.getFiducialId() == 38 || tag.getFiducialId() == 39 || tag.getFiducialId() == 40 || tag.getFiducialId() == 41 || tag.getFiducialId() == 42 || tag.getFiducialId() == 43 || tag.getFiducialId() == 44 || tag.getFiducialId() == 45) {
+                        return true;
+                    } else {
+                        return false;
+                    }
+                }
+            } else {
+                for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
+                    if (tag.getFiducialId() == 38 || tag.getFiducialId() == 39 || tag.getFiducialId() == 40 || tag.getFiducialId() == 41 || tag.getFiducialId() == 42 || tag.getFiducialId() == 43 || tag.getFiducialId() == 44 || tag.getFiducialId() == 45) {
+                        return true;
+                    } else {
+                        return false;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean hiveNotTippedPipeline(){
+        if (hasResult()) {
+            return !result.getFiducialResults().isEmpty();
+        }
+        return false;
+    }
+
+    public void updatePipeline() {
+        pipelineInUse = true;
+
         if (Status.alliance == Constants.Game.ALLIANCE.RED) {
             limelight.pipelineSwitch(0);
-        } else {
+        } else if (Status.alliance == Constants.Game.ALLIANCE.BLUE){
             limelight.pipelineSwitch(1);
-        }
-        LLResult results = limelight.getLatestResult();
-
-        if (results != null) {
-            double tx = results.getTx();
-
-//            robotContainer.turret.setTargetAngle((tx * Constants.Turret.LIMELIGHT_TX_MULTIPLIER) + RobotContainer.HardwareDevices.betterIMU.getAngle());
         } else {
-            robotContainer.turret.pointAtGoal();
+            pipelineInUse = false;
         }
+
     }
 }
