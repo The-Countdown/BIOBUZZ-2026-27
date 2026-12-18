@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.opMode.auto;
 
 // Autonomous Imports
 import com.pedropathing.api.Paths;
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
@@ -52,6 +54,8 @@ public class LimeLightAuto extends OpMode {
     boolean holding = false;
     ElapsedTime pathTimer = new ElapsedTime();
     int pathNumber = 1;
+    public Limelight3A limelight;
+    private LLResult result;
 
 
     // Poses
@@ -218,7 +222,7 @@ public class LimeLightAuto extends OpMode {
                 waitMs(250),
                 follow(follower, putProbiscusUp()),
                 follow(follower, shootathive()),
-                waitMs(1000)
+                waitMs(3100)
 
         );
     }
@@ -240,7 +244,7 @@ public class LimeLightAuto extends OpMode {
                 follow(follower, backUpFromTheTopFlower()),
                 follow(follower, dontHitTheProbiscusOnTheFlower()),
                 proboscisUp(),
-                waitMs(1000)
+                waitMs(3100)
         );
     }
 
@@ -255,7 +259,7 @@ public class LimeLightAuto extends OpMode {
                 follow(follower, toGarden()),
                 waitMs(200),
                 follow(follower, shootathive()),
-                waitMs(1000)
+                waitMs(3100)
         );
     }
 
@@ -416,6 +420,7 @@ public class LimeLightAuto extends OpMode {
         follower.setPose(start);
         robotContainer.start(this, false);
         RobotContainer.HardwareDevices.turretMotor.setPower(0);
+        limelight.start();
         schedule(startRoutine()); // This will schedule the auto routine that you had previously created to run in sequence
 //        schedule(shootAtTheOtherSideOfTheHiveRoutine());
 //        schedule(shootThenMoveToGardenToCollectMoreBallsRoutine());
@@ -423,6 +428,7 @@ public class LimeLightAuto extends OpMode {
 //        schedule(lastAutoToGetAOneTipRoutine());
 //        schedule(threeTip());
 //        schedule(parkRoutine());
+
 
     }
 
@@ -433,31 +439,27 @@ public class LimeLightAuto extends OpMode {
         Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
         robotContainer.positionProvider.updateWithPose2D(HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.RADIANS, (follower.pose().heading()))));
         robotContainer.update(Constants.System.OPMODE.AUTO); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
+        limelight.getLatestResult();
         Scheduler.execute(); // Checks which command should be running right now in the list of your commands that you configured in the start function
-//      if (hivenotTipped) {
-//        schedule(shootThenMoveToGardenToCollectMoreBallsRoutine());
-//        Scheduler.execute();
-//    } else {
-//        schedule(shootAtTheOtherSideOfTheHiveRoutine());
-//        Schedular.execute();
-//    }
 
-//      if (hivenotTipped) {
-//        schedule(shootTheGardenBallsRoutine());
-//        Scheduler.execute();
-//    } else {
-//        schedule(lastAutoToGetAOneTipRoutine());
-//        Schedular.execute();
-//    }
-//
-//        if (shootAtTheOtherSideOfTheHiveRoutine = false) {
-//           schedule(threeTip());
-//           Schedular.execute();
-//        } else {
-//          schedule(parkRoutine());
-//          Schedular.execute();
-//        }
-//
+        if (robotContainer.limeLight.hiveNotTipped()) {
+        schedule(shootThenMoveToGardenToCollectMoreBallsRoutine());
+    } else {
+        schedule(shootAtTheOtherSideOfTheHiveRoutine());
+    }
+
+      if (robotContainer.limeLight.hiveNotTipped()) {
+        schedule(shootTheGardenBallsRoutine());
+    } else {
+        schedule(lastAutoToGetAOneTipRoutine());
+    }
+
+        if (shootAtTheOtherSideOfTheHiveRoutine().done()) {
+           schedule(threeTip());
+        } else {
+          schedule(parkRoutine());
+        }
+
         // Log values to Panels and Driver Station
         panelsTelemetry.debug("Turret Target", robotContainer.turret.getTargetPosition());
         panelsTelemetry.debug("Turret Target Degrees", robotContainer.turret.getTargetPositionDegrees());

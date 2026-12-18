@@ -207,10 +207,11 @@ public class RobotContainer {
 
         HardwareDevices.proboscisServo = new BetterServo(getHardwareDevice(ServoImplEx.class, "proboscisServo"), Constants.Robot.SERVO_UPDATE_TIME, Constants.Robot.SERVO_UPDATE_MIN_POS_DIFF);
 
-        HardwareDevices.limeLight = hardwareMap.get(Limelight3A.class, "Limelight");
+        HardwareDevices.limeLight = hardwareMap.get(Limelight3A.class, "limeLight");
 
         LinkedMotors flywheelMotors = new LinkedMotors(HardwareDevices.flywheelMotorLeader, HardwareDevices.flywheelMotorFollower);
         LinkedServos tongueServos = new LinkedServos(HardwareDevices.tongueServoLeader, HardwareDevices.tongueServoFollower);
+        HardwareDevices.flywheelMotorLeader.setDirection(DcMotorImplEx.Direction.REVERSE);
         HardwareDevices.flywheelMotorLeader.setDirection(DcMotorImplEx.Direction.REVERSE);
         flywheelMotors.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         flywheelMotors.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -600,7 +601,7 @@ public class RobotContainer {
 //            addDataLog("Error degrees", turret.absolutePositionDegrees() - turret.motorToAngle(turret.currentPosition), true);
 //        addBlankLine();
 
-        addCaptionLine("Testing : Limelight");
+        addCaptionLine("Testing : limeLight");
             addDataLog("Turret ticks", turret.currentPosition, true);
             addDataLog("Preposed Offset diff", turret.angleToMotor(limeLight.hiveTrackingOffset()), true);
             addDataLog("Total TX Degrees", limeLight.hiveTrackingOffset(), true);
