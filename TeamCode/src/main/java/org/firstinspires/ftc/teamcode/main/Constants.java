@@ -61,7 +61,7 @@ public class Constants {
     public static class System {
         public static final int
             LOOP_AVERAGE_WINDOW_SIZE = 30,
-            TELEMETRY_UPDATE_INTERVAL_MS = 750,
+            TELEMETRY_UPDATE_INTERVAL_MS = 150,
             TELEMETRY_COMP_UPDATE_INTERVAL_MS = 750,
             PINPOINT_UPDATE_DELAY_MS = 50;
         public static final double
@@ -213,7 +213,7 @@ public class Constants {
             KA = 0.0,
             HEIGHT = 0.0,
             DESIRED_MAX_HEIGHT = 0.0,
-            POWER_VELOCITY_MULTIPLIER = 1;
+            POWER_VELOCITY_MULTIPLIER = 0;
         public static int
                 MAX_VELOCITY = 1900,
                 SPINUP_MS = 1500,

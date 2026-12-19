@@ -39,13 +39,16 @@ public class FlywheelPDF {
              */
             public double calculate(double targetVelocity) {
                 target = targetVelocity;
-                if (target < 10) {
+                if (target < 100) {
                     return 0;
                 }
 
                 velocity = RobotContainer.HardwareDevices.flywheelMotorLeader.getVelocity();
+
                 if (velocity > 4000) { velocity =  RobotContainer.HardwareDevices.flywheelMotorFollower.getVelocity();}
                 if (velocity > 4000) { return targetVelocity / Constants.Flywheel.MAX_VELOCITY;}
+
+                if (velocity < 100 && lastTargetPower > 0.1 && lastTime > 500) { velocity =  RobotContainer.HardwareDevices.flywheelMotorFollower.getVelocity();}
 
                 error = target - velocity;
                 dt = System.currentTimeMillis() - lastTime;
@@ -62,9 +65,7 @@ public class FlywheelPDF {
 
                 pid = (s + p + i + d) + ff;
 
-                lastTargetPower = pid;
-
-                lastTargetPower = HelperFunctions.clamp(lastTargetPower, 0, 1);
+                lastTargetPower = HelperFunctions.clamp(pid, 0, 1);
 
                 if (Status.debugMode){
                     panelsTelemetry.addData("Power", lastTargetPower);

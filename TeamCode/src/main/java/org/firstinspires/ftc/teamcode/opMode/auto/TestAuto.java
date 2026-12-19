@@ -257,8 +257,6 @@ public class TestAuto extends OpMode {
         robotContainer.positionProvider.updateGoalPose();
         robotContainer.update(Constants.System.OPMODE.AUTO); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
 
-        Scheduler.execute();
-
          if (follower.holding()){
              follower = PedroPathingConstants.create(hardwareMap);
 

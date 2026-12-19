@@ -54,6 +54,7 @@ public class DriverStationUtil {
             }
 
             Status.turretZeroOffset = RobotContainer.HardwareDevices.turretMotor.getCurrentPosition();
+            RobotContainer.HardwareDevices.absoluteEncoder.resetDeviceConfigurationForOpMode();
 
             waitForStart();
 

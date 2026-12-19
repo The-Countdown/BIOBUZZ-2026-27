@@ -161,10 +161,8 @@ public class RobotContainer {
 //        betterIMUP.calibrationDataFile = "AdafruitIMUCalibration.json";
 //
 //        HardwareDevices.betterIMU.initialize(betterIMUP);
-        panelsTelemetry.debug("Calibrating External IMU...");
-        telemetry.addLine("Calibrating External IMU...");
+        panelsTelemetry.addLine("Calibrating External IMU...");
         panelsTelemetry.update(telemetry);
-        telemetry.update();
         Thread.sleep(800); // Ensure that the IMU has some still time so that it will auto calibrate at zero.
 
         HardwareDevices.pinpoint = getHardwareDevice(GoBildaPinpointDriver.class, "pinpoint");
@@ -257,7 +255,6 @@ public class RobotContainer {
 
         panelsTelemetry.debug("Calibrating Pinpoint...");
         panelsTelemetry.update(telemetry);
-        telemetry.update();
 
         try {
             Thread.sleep(500);
@@ -269,7 +266,6 @@ public class RobotContainer {
 
         panelsTelemetry.debug("Starting Limelight...");
         panelsTelemetry.update(telemetry);
-        telemetry.update();
 
         try {
             Thread.sleep(250);
@@ -282,7 +278,6 @@ public class RobotContainer {
 
         panelsTelemetry.debug("Setting Limelight Pipeline...");
         panelsTelemetry.update(telemetry);
-        telemetry.update();
 
         try {
             Thread.sleep(250);
@@ -295,7 +290,6 @@ public class RobotContainer {
         panelsTelemetry.debug("Status: Initialized");
         panelsTelemetry.debug("Alliance: " + Status.alliance.toString());
         panelsTelemetry.update(telemetry);
-        telemetry.update();
         allIndicatorLights.rainbow();
     }
 
@@ -354,7 +348,6 @@ public class RobotContainer {
             operatorController.update();
             drivetrain.driveJoystickUpdate();
             drivetrain.update();
-            if(!Status.debugMode) updateTelemetry();
             positionProvider.update();
 
             tongue.update();
@@ -385,7 +378,6 @@ public class RobotContainer {
 
     public void displayEventTelemetry() {
         for (int i = 0; i < eventTelemetryCaptions.size(); i++) {
-            telemetry.addData(eventTelemetryCaptions.get(i), eventTelemetryValues.get(i));
             panelsTelemetry.addData(eventTelemetryCaptions.get(i), eventTelemetryValues.get(i));
         }
     }
@@ -396,28 +388,16 @@ public class RobotContainer {
     }
 
     public void addCaptionLine(String caption){
-        if (Status.competitionMode && !Status.debugMode){
-            telemetry.addLine(caption);
-        } else {
-            panelsTelemetry.addLine(caption);
-        }
+        panelsTelemetry.addLine(caption);
     }
 
     public void addBlankLine(){
-        if (Status.competitionMode && !Status.debugMode){
-            telemetry.addLine();
-        } else {
-            panelsTelemetry.addLine("");
-        }
+        panelsTelemetry.addLine("");
     }
 
     public void addDataLog(String caption, Object data, boolean driveStation) {
         if (driveStation) {
-//            if (Status.competitionMode && !Status.debugMode){
-                telemetry.addData(caption, data);
-//            } else {
-                panelsTelemetry.addData(caption, data);
-//            }
+            panelsTelemetry.addData(caption, data);
         }
 
         if (Status.loggingToFile) {
@@ -620,9 +600,9 @@ public class RobotContainer {
 //            addDataLog("Turret ticks", turret.currentPosition, true);
 //            addDataLog("Absolute Degrees", turret.absolutePositionDegrees(), true);
 //            addDataLog("Degrees", turret.motorToAngle(turret.currentPosition), true);
-//            addDataLog("Preposed Offset", Status.turretZeroOffset - turret.errorTicks + turret.angleToMotor(Math.signum(turret.errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE), true);
-//            addDataLog("Abs Offset", turret.errorTicks - turret.angleToMotor(Math.signum(turret.errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE), true);
-//            addDataLog("Error Ticks", turret.angleToMotor(turret.absolutePositionDegrees() - turret.motorToAngle(turret.currentPosition)), true);
+//            addDataLog("Preposed Offset", Status.turretZeroOffset + turret.errorTicks - Math.min(((turret.angleToMotor(Math.signum(turret.errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE * turret.errorTicks)) / 10), Math.signum(turret.errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE), true);
+//            addDataLog("Abs Offset", turret.errorTicks - Math.min(((turret.angleToMotor(Math.signum(turret.errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE * turret.errorTicks)) / 10), Math.signum(turret.errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE), true);
+//            addDataLog("Error Ticks", turret.errorTicks, true);
 //            addDataLog("Turret Offset", Status.turretZeroOffset, true);
 //            addDataLog("Error degrees", turret.absolutePositionDegrees() - turret.motorToAngle(turret.currentPosition), true);
 //        addBlankLine();
