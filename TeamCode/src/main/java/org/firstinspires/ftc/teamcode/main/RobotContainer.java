@@ -239,7 +239,7 @@ public class RobotContainer {
         HardwareDevices.expansionHub = hardwareMap.get(LynxModule.class, "Expansion Hub 2");
         HardwareDevices.pinpoint.recalibrateIMU();
         HardwareDevices.pinpoint.resetPosAndIMU();
-//        HardwareDevices.absoluteEncoder.resetDeviceConfigurationForOpMode();
+        HardwareDevices.limeLight.resetDeviceConfigurationForOpMode();
         for (LynxModule hub : HardwareDevices.allHubs) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
@@ -254,15 +254,37 @@ public class RobotContainer {
             telemetry.setMsTransmissionInterval(Constants.System.TELEMETRY_UPDATE_INTERVAL_MS);
         }
 
-        limeLight.updatePipeline();
-
         panelsTelemetry.debug("Calibrating Pinpoint...");
-        panelsTelemetry.debug("Setting Limelight Pipeline...");
         panelsTelemetry.update(telemetry);
         telemetry.update();
 
         try {
             Thread.sleep(500);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
+        limeLight.limelight.start();
+
+        panelsTelemetry.debug("Starting Limelight...");
+        panelsTelemetry.update(telemetry);
+        telemetry.update();
+
+        try {
+            Thread.sleep(250);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
+        limeLight.updatePipeline();
+
+
+        panelsTelemetry.debug("Setting Limelight Pipeline...");
+        panelsTelemetry.update(telemetry);
+        telemetry.update();
+
+        try {
+            Thread.sleep(250);
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
