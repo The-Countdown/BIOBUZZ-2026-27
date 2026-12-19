@@ -25,6 +25,10 @@ public class Flywheel {
     public double targetVelocity;
     public double error;
     public double powerModifier;
+    public double lastDist;
+    public double dt;
+    public double lastTime;
+    public double distDiff;
 
     public Flywheel(RobotContainer robotContainer, LinkedMotors flyWheelMotors) {
         this.flyWheelMotors = flyWheelMotors;
@@ -33,14 +37,23 @@ public class Flywheel {
         this.targetVelocity = 0;
         this.error = 0;
         this.powerModifier = 0;
+        this.lastDist = 0;
+        this.lastTime = 0;
+        this.dt = 0;
+        this.distDiff = 0;
     }
 
     public void update(boolean teleop, boolean tuner){
+         dt = System.currentTimeMillis() - lastTime;
+         lastTime = System.currentTimeMillis();
+
+         distDiff = (HelperFunctions.disToGoal() - lastDist);
+         lastDist = HelperFunctions.disToGoal();
 
         if (!tuner){
             if (Status.flywheelToggle) {
                 targetVelocity = HelperFunctions.tableInterpolate(Constants.Flywheel.SPEED_TABLE_DISTANCES, Constants.Flywheel.SPEED_TABLE, HelperFunctions.disToGoal()) + powerModifier;
-                targetVelocity += Status.shootOnTheMove ? - (robotContainer.turret.goalOrientedVelocityX * Constants.Flywheel.POWER_VELOCITY_MULTIPLIER) : 0;
+                targetVelocity += Status.shootOnTheMove ? ((distDiff / dt ) * Constants.Flywheel.POWER_VELOCITY_MULTIPLIER) : 0;
             } else {
                 targetVelocity = 0;
             }

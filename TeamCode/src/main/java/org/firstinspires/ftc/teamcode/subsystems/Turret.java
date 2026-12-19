@@ -14,14 +14,13 @@ public class Turret extends RobotContainer.HardwareDevices {
     private final RobotContainer robotContainer;
     private final BetterDcMotor turretMotor;
     public final BetterServo hoodServo;
-    private TurretPDF turretPDF;
+    public TurretPDF turretPDF;
     public double currentPosition;
     private double targetPosition;
     public double targetPositionDegrees;
     private double manualTurretPos;
     public double turretAngleOffset;
     private double goalAngle;
-    public double goalOrientedVelocityX;
     public double errorTicks;
     public double angleToFaceGoal;
     public double lastAngleToFaceGoal;

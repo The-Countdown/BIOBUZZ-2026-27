@@ -31,8 +31,8 @@ public class PositionProvider {
         Status.currentX = Status.currentPose.getX(DistanceUnit.CM);
         Status.currentY = Status.currentPose.getY(DistanceUnit.CM);
         Status.currentHeading = Status.currentPose.getHeading(AngleUnit.DEGREES);
-        Status.currentVelocityX = RobotContainer.HardwareDevices.pinpoint.getVelX(DistanceUnit.CM);
-        Status.currentVelocityY = RobotContainer.HardwareDevices.pinpoint.getVelY(DistanceUnit.CM);
+        Status.currentVelocityX = -RobotContainer.HardwareDevices.pinpoint.getVelY(DistanceUnit.CM);
+        Status.currentVelocityY = RobotContainer.HardwareDevices.pinpoint.getVelX(DistanceUnit.CM);
         Status.currentVelocityHeading = RobotContainer.HardwareDevices.pinpoint.getHeadingVelocity(UnnormalizedAngleUnit.DEGREES);
     }
 
@@ -41,8 +41,8 @@ public class PositionProvider {
         Status.currentX = Status.currentPose.getX(DistanceUnit.CM) * Constants.System.PINPOINT_X_SCALER;
         Status.currentY = Status.currentPose.getY(DistanceUnit.CM) * Constants.System.PINPOINT_Y_SCALER;
         Status.currentHeading = Status.currentPose.getHeading(AngleUnit.DEGREES) - ((RobotContainer.HardwareDevices.pinpoint.getHeading(UnnormalizedAngleUnit.DEGREES) / 360) * Constants.System.PINPOINT_PER_ROTATION_OFFSET);
-        Status.currentVelocityX = RobotContainer.HardwareDevices.pinpoint.getVelX(DistanceUnit.CM);
-        Status.currentVelocityY = RobotContainer.HardwareDevices.pinpoint.getVelY(DistanceUnit.CM);
+        Status.currentVelocityX = -RobotContainer.HardwareDevices.pinpoint.getVelY(DistanceUnit.CM);
+        Status.currentVelocityY = RobotContainer.HardwareDevices.pinpoint.getVelX(DistanceUnit.CM);
         Status.currentVelocityHeading = RobotContainer.HardwareDevices.pinpoint.getHeadingVelocity(UnnormalizedAngleUnit.DEGREES);
 
         if (Status.useBetterIMU) getRotatedRobotPose(Status.currentHeading); //RobotContainer.HardwareDevices.betterIMU.getHeading());
@@ -54,14 +54,14 @@ public class PositionProvider {
             double xMultiplier = Status.alliance == Constants.Game.ALLIANCE.BLUE ? 1 : -1;
             double goalX = xMultiplier * Constants.Game.CELL_POSITION_X;
             double xShift = Math.signum(Status.currentY) * Constants.Turret.GOAL_SHIFT_X;
-            if (Status.shootOnTheMove) xShift -= Status.currentVelocityX;
+            if (Status.shootOnTheMove) xShift -= Status.currentVelocityX * Constants.Turret.X_VELOCITY_MULTIPLIER;
             xShift += -HelperFunctions.clamp((goalX - Status.currentX) / Constants.Turret.X_THRESHOLD, -1, 1) * Constants.Turret.GOAL_SHIFT_AMPLITUDE;
 
             // Y Values
             double goalY = Math.signum(Status.currentY) * Constants.Game.CELL_POSITION_Y ;
             double yMultiplier = Math.abs(Math.signum(goalY - Status.currentY) + Math.signum(Status.currentY)) / 2;
             double yShift = Math.signum(Status.currentX) * Constants.Turret.GOAL_SHIFT_Y;
-            if (Status.shootOnTheMove) yShift -= Status.currentVelocityY;
+            if (Status.shootOnTheMove) yShift -= Status.currentVelocityY * Constants.Turret.Y_VELOCITY_MULTIPLIER;
             yShift += yMultiplier * (Status.currentY - goalY);
 
         Status.goalPose = new Pose2D(DistanceUnit.CM, goalX + xShift, goalY + yShift, AngleUnit.DEGREES, 0);

@@ -10,42 +10,44 @@ import org.firstinspires.ftc.teamcode.main.Status;
 public class LimeLight {
     public Limelight3A limelight;
     private LLResult result;
-    private boolean pipelineInUse;
+    public boolean pipelineInUse;
     public double visionOffset;
+    private RobotContainer robotContainer;
 
-    public LimeLight(Limelight3A limelight) {
+    public LimeLight(RobotContainer robotContainer, Limelight3A limelight) {
+        this.robotContainer = robotContainer;
         this.limelight = limelight;
         this.pipelineInUse = false;
     }
 
     public void update() {
-        if (limelight.getLatestResult().isValid()) {
-            result = limelight.getLatestResult();
-        }
+        result = limelight.getLatestResult();
     }
 
     public boolean hasResult() {
-        return result != null;
+        return result.isValid();
     }
 
     public double hiveTrackingOffset() {
         if (hiveNotTippedPipeline()) {
             visionOffset = 0;
 
-//            if (Status.currentY > 0){
-//                result.getFiducialResults().removeIf(tag -> tag.getFiducialId() == 30 || tag.getFiducialId() == 31 || tag.getFiducialId() == 32 || tag.getFiducialId() == 33 || tag.getFiducialId() == 42 || tag.getFiducialId() == 43 || tag.getFiducialId() == 44 || tag.getFiducialId() == 45);
-//            } else {
-//                result.getFiducialResults().removeIf(tag -> tag.getFiducialId() == 34 || tag.getFiducialId() == 35 || tag.getFiducialId() == 36 || tag.getFiducialId() == 37 || tag.getFiducialId() == 38 || tag.getFiducialId() == 39 || tag.getFiducialId() == 40 || tag.getFiducialId() == 41);
-//            }
+            if (Status.currentY > 0){
+                result.getFiducialResults().removeIf(tag -> tag.getFiducialId() == 30 || tag.getFiducialId() == 31 || tag.getFiducialId() == 32 || tag.getFiducialId() == 33 || tag.getFiducialId() == 42 || tag.getFiducialId() == 43 || tag.getFiducialId() == 44 || tag.getFiducialId() == 45);
+            } else {
+                result.getFiducialResults().removeIf(tag -> tag.getFiducialId() == 34 || tag.getFiducialId() == 35 || tag.getFiducialId() == 36 || tag.getFiducialId() == 37 || tag.getFiducialId() == 38 || tag.getFiducialId() == 39 || tag.getFiducialId() == 40 || tag.getFiducialId() == 41);
+            }
 
             for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
                     visionOffset += tag.getTargetXDegrees();
             }
-        }
 
-//        if (visionOffset > 50) {
-//            visionOffset = 0;
-//        }
+            if(robotContainer.turret.turretPDF.error > 20){
+                return 0;
+            } else {
+                return robotContainer.turret.angleToMotor(visionOffset) - robotContainer.turret.turretPDF.error;
+            }
+        }
 
         return visionOffset;
     }
@@ -77,14 +79,14 @@ public class LimeLight {
                 }
             }
         }
-        return false;
+        return true;
     }
 
     public boolean hiveNotTippedPipeline(){
         if (hasResult()) {
             return !result.getFiducialResults().isEmpty();
         }
-        return false;
+        return true;
     }
 
     public void updatePipeline() {

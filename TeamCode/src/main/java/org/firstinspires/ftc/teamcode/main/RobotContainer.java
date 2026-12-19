@@ -224,7 +224,7 @@ public class RobotContainer {
         tongue = new Tongue(this, tongueServos);
         wings = new Wings(this, wingsServos);
         proboscis = new Proboscis(this, HardwareDevices.proboscisServo);
-        limeLight = new LimeLight(HardwareDevices.limeLight);
+        limeLight = new LimeLight(this, HardwareDevices.limeLight);
         drivetrain = new Drivetrain(this, HardwareDevices.leftFront, HardwareDevices.rightFront, HardwareDevices.leftBack, HardwareDevices.rightBack);
 
         registerLoopTimer("teleOp");
@@ -612,6 +612,10 @@ public class RobotContainer {
 //            addDataLog("Pinpoint Avg Loop Time", (int) localizationUpdater.CURRENT_LOOP_TIME_AVG_MS + " ms", false);
         addBlankLine();
 
+        addCaptionLine("Testing : Flywheel Velocity");
+            addDataLog("distDiff / dt", (flywheel.distDiff / flywheel.dt), true);
+        addBlankLine();
+
 //        addCaptionLine("Testing : Absolute Encoder");
 //            addDataLog("Turret ticks", turret.currentPosition, true);
 //            addDataLog("Absolute Degrees", turret.absolutePositionDegrees(), true);
@@ -623,14 +627,15 @@ public class RobotContainer {
 //            addDataLog("Error degrees", turret.absolutePositionDegrees() - turret.motorToAngle(turret.currentPosition), true);
 //        addBlankLine();
 
-        addCaptionLine("Testing : limeLight");
-            addDataLog("Turret ticks", turret.currentPosition, true);
-            addDataLog("Preposed Offset diff", turret.angleToMotor(limeLight.hiveTrackingOffset()), true);
-            addDataLog("Total TX Degrees", limeLight.hiveTrackingOffset(), true);
-            addDataLog("Degrees", turret.motorToAngle(turret.currentPosition), true);
-            addDataLog("Hive Tipped", !limeLight.hiveNotTipped(), true);
-            addDataLog("Valid result", limeLight.hasResult(), true);
-        addBlankLine();
+//        addCaptionLine("Testing : limeLight");
+//            addDataLog("Turret ticks", turret.currentPosition, true);
+//            addDataLog("Preposed Offset diff", limeLight.hiveTrackingOffset(), true);
+//            addDataLog("Total TX Degrees", limeLight.hiveTrackingOffset(), true);
+//            addDataLog("Degrees", turret.motorToAngle(turret.currentPosition), true);
+//            addDataLog("Hive Tipped", !limeLight.hiveNotTipped(), true);
+//            addDataLog("Valid result", limeLight.hasResult(), true);
+//            addDataLog("Pipeline In Use", limeLight.pipelineInUse, true);
+//        addBlankLine();
 
         if (Status.debugMode) { // Stuff in competition mode.
 
