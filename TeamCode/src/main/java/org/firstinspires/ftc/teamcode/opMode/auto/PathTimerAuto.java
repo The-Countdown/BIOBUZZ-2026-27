@@ -2,27 +2,19 @@
 package org.firstinspires.ftc.teamcode.opMode.auto;
 
 // Autonomous Imports
-import static com.pedropathing.ivy.commands.Commands.instant;
-import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.groups.Groups.sequential;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-
-import com.pedropathing.api.Paths;
-import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 // Pedro Pathing Imports
-
 import com.pedropathing.follower.*;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.*;
 import com.pedropathing.paths.*;
+import com.pedropathing.api.Paths;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
-import org.firstinspires.ftc.teamcode.main.Constants;
 import org.firstinspires.ftc.teamcode.pedroPathing.PedroPathingConstants;
 
 // Panels Imports
@@ -35,7 +27,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.main.RobotContainer;
 import org.firstinspires.ftc.teamcode.main.Status;
 import org.firstinspires.ftc.teamcode.util.HelperFunctions;
-
+import org.firstinspires.ftc.teamcode.main.Constants;
 import java.util.function.BooleanSupplier;
 
 @Autonomous
@@ -56,29 +48,32 @@ public class PathTimerAuto extends OpMode {
     BooleanSupplier cancelPath = () -> false;
     boolean actionRun = false;
     boolean holding = true;
-    int pathState = 0;
-    int START_WAIT_TIME = 500;
-    int SHOOT_WAIT_TIME = 500;
-    int INTAKE_WAIT_TIME = 500;
+    int
+        pathState = 0,
+        START_WAIT_TIME = 500,
+        BEFORE_SHOOT_WAIT_TIME = 500,
+        SHOOT_WAIT_TIME = BEFORE_SHOOT_WAIT_TIME + Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS,
+        INTAKE_WAIT_TIME = 500;
 
 
     // Poses
-    private Pose start = poseFactory.of(63, 7.5, 180);
-    private Pose startPose = poseFactory.of(59, 9, 180);
-    private Pose beforeGarden = poseFactory.of(15, 7, 180);
-    private Pose garden = poseFactory.of(10.5, 7, 180);
-    private Pose noMoreOverShoot = poseFactory.of(55, 9, 180);
-    private Pose shootAfterGarden = poseFactory.of(58, 9, 180);
-    private Pose moveInFrontOfFlower = poseFactory.of(30, 49, -90);
-    private Pose blockNectar = poseFactory.of(20, 14, 135);
-    private Pose moveInFrontOfFlowerControl1 = poseFactory.of(19, 11, 0);
-    private Pose intakeFromFlowerPose = poseFactory.of(16, 50, -180);
-    private Pose backAwayFromFlower = poseFactory.of(17, 50, -180);
-    private Pose theProbiscusWillHitFlower = poseFactory.of(30, 50, -180);
-    private Pose park = poseFactory.of(8, 92, -90);
-    private Pose parkControl1 = poseFactory.of(22.7174, 80.5398, 0);
-    private Pose parkControl2 = poseFactory.of(13.2004, 73.4265, 0);
-    private Pose parkControl3 = poseFactory.of(8.0102, 89.8049, 0);
+    private Pose
+        start = poseFactory.of(63, 7.5, 180),
+        startPose = poseFactory.of(59, 9, 180),
+        beforeGarden = poseFactory.of(15, 7, 180),
+        garden = poseFactory.of(10.5, 7, 180),
+        noMoreOverShoot = poseFactory.of(55, 9, 180),
+        shootAfterGarden = poseFactory.of(58, 9, 180),
+        moveInFrontOfFlower = poseFactory.of(30, 49, -90),
+        blockNectar = poseFactory.of(20, 14, 135),
+        moveInFrontOfFlowerControl1 = poseFactory.of(19, 11, 0),
+        intakeFromFlowerPose = poseFactory.of(16, 50, -180),
+        backAwayFromFlower = poseFactory.of(17, 50, -180),
+        theProbiscusWillHitFlower = poseFactory.of(30, 50, -180),
+        park = poseFactory.of(8, 92, -90),
+        parkControl1 = poseFactory.of(22.7174, 80.5398, 0),
+        parkControl2 = poseFactory.of(13.2004, 73.4265, 0),
+        parkControl3 = poseFactory.of(8.0102, 89.8049, 0);
 
     public Path startPath() {
         return Paths.line(start, startPose).constant(start);
@@ -219,7 +214,6 @@ public class PathTimerAuto extends OpMode {
         panelsTelemetry.addData("pathState", pathState);
         panelsTelemetry.addData("actionRun", actionRun);
         panelsTelemetry.addData("follower State", follower.mode());
-
         panelsTelemetry.addLine("");
         panelsTelemetry.debug("distDiff", distDiff);
         panelsTelemetry.debug("diff threshold", (2.5 / 1000.0));
@@ -255,10 +249,8 @@ public class PathTimerAuto extends OpMode {
 
         if (cancelPath.getAsBoolean()) {
             timeoutTimer.reset();
-
             robotContainer.proboscis.up();
             follower.hold(follower.pose());
-
             pathState++;
         }
 
@@ -277,119 +269,60 @@ public class PathTimerAuto extends OpMode {
                     robotContainer.intake.on();
                     Status.flywheelToggle = true;
                     actionRun = true;
-                }
-
-                if (pathTimer.milliseconds() > START_WAIT_TIME && actionRun) {
-                    follower.follow(startPath());
-                    incrementPathState();
+                    
+                    follow(startPath(), START_WAIT_TIME);
                 }
                 break;
             case 1:
-                if (holding) {
-                    if (!actionRun && pathTimer.milliseconds() > SHOOT_WAIT_TIME) {
-                        robotContainer.tongue.tick();
-                        actionRun = true;
-                    }
-
-                    if (pathTimer.milliseconds() > Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS * 2) {
-                        follower.follow(startToBeforeGarden());
-                        incrementPathState();
-                    }
+                if (holding && !actionRun) {
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(startToBeforeGarden(), SHOOT_WAIT_TIME);
+                    actionRun = true;
                 }
                 break;
             case 2:
-                if (holding) {
-                    if (!actionRun) {
-                        pathTimer.reset();
-                        actionRun = true;
-                    }
-
-                    if (pathTimer.milliseconds() > INTAKE_WAIT_TIME) {
-                        follower.follow(toGarden());
-                        incrementPathState();
-                    }
+                if (holding && !actionRun) {
+                    follow(toGarden(), INTAKE_WAIT_TIME);
+                    actionRun = true;
                 }
                 break;
             case 3:
-                if (holding) {
-                    if (!actionRun) {
-                        pathTimer.reset();
-                        actionRun = true;
-                    }
-                    if (pathTimer.milliseconds() > INTAKE_WAIT_TIME) {
-                        follower.follow(gardenToShoot());
-                        incrementPathState();
-                    }
+                if (holding && !actionRun) {
+                    follow(gardenToShoot(), INTAKE_WAIT_TIME);
+                    actionRun = true;
                 }
                 break;
             case 4:
-                if (holding) {
-                    if (!actionRun) {
-                        pathTimer.reset();
-                        actionRun = true;
-                    }
-
-                    if (pathTimer.milliseconds() > SHOOT_WAIT_TIME) {
-                        robotContainer.tongue.tick();
-                        incrementPathState();
-                    }
-
-                    if (pathTimer.milliseconds() > SHOOT_WAIT_TIME + Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS * 2) {
-                        follower.follow(shootToFlower());
-                        incrementPathState();
-                    }
+                if (holding && !actionRun) {
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(shootToFlower(), SHOOT_WAIT_TIME);
+                    actionRun = true;
                 }
                 break;
             case 5:
-                if (holding) {
-                    if (!actionRun) {
-                        pathTimer.reset();
-                        actionRun = true;
-                    }
-
-                    if (pathTimer.milliseconds() > 300) {
-                        robotContainer.proboscis.down();
-                        follower.follow(intakeFromFlower());
-                        incrementPathState();
-                    }
+                if (holding && !actionRun) {
+                    delayAction(() -> robotContainer.proboscis.down(), Constants.Tongue.POSITION_CHANGE_MS);
+                    follow(intakeFromFlower(), Constants.Tongue.POSITION_CHANGE_MS);
+                    actionRun = true;
                 }
                 break;
             case 6:
                 if (holding) {
-                    follower.follow(backUpFromFlower());
-                    incrementPathState();
+                    follow(backUpFromFlower(), 0);
                 }
                 break;
             case 7:
-                if (holding) {
-                    if (!actionRun) {
-                        robotContainer.proboscis.up();
-                        pathTimer.reset();
-                        actionRun = true;
-                    }
-
-                    if (pathTimer.milliseconds() > 300) {
-                    follower.follow(flowerToShoot());
-                    incrementPathState();
-                    }
+                if (holding && !actionRun) {
+                    robotContainer.proboscis.up();
+                    follow(flowerToShoot(), Constants.Tongue.POSITION_CHANGE_MS);
+                    actionRun = true;
                 }
                 break;
             case 8:
-                if (holding) {
-                    if (!actionRun) {
-                        pathTimer.reset();
-                        actionRun = true;
-                    }
-
-                    if (pathTimer.milliseconds() > SHOOT_WAIT_TIME) {
-                        robotContainer.tongue.tick();
-                        incrementPathState();
-                    }
-
-                    if (pathTimer.milliseconds() > SHOOT_WAIT_TIME + Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS * 2) {
-                        follower.follow(park());
-                        incrementPathState();
-                    }
+                if (holding && !actionRun) {
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(park(), SHOOT_WAIT_TIME);
+                    actionRun = true;
                 }
                 break;
             case 9:
@@ -418,5 +351,21 @@ public class PathTimerAuto extends OpMode {
         holding = false;
         actionRun = false;
         pathState++;
+    }
+    
+    public void follow(Path path, int delayMs) {
+        if (delayMs != 0) {
+            robotContainer.delayedActionManager.schedule(() -> {
+                follower.follow(path);
+                incrementPathState();
+            }, delayMs);
+        } else {
+            follower.follow(path);
+            incrementPathState();
+        }
+    }
+    
+    public void delayAction(Runnable action, int delayMs) {
+        robotContainer.delayedActionManager.schedule(action, delayMs);
     }
 }
