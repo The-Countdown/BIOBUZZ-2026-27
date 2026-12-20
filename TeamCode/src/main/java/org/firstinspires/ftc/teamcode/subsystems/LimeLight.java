@@ -42,7 +42,7 @@ public class LimeLight {
                     visionOffset += tag.getTargetXDegrees();
             }
 
-            if(robotContainer.turret.turretPDF.error > 20){
+            if (robotContainer.turret.turretPDF.error > 20 || robotContainer.turret.turretPDF.lastTargetPower > 0.3){
                 return 0;
             } else {
                 return robotContainer.turret.angleToMotor(visionOffset) - robotContainer.turret.turretPDF.error;

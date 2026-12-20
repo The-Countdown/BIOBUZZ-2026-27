@@ -25,7 +25,6 @@ public class Intake {
     public void setPower(double inputPower) {
         double current = getCurrent();
         power = current < 5 ? inputPower : (inputPower * 5) / current;
-        power = Status.tongueDown ? power : power/2;
         intakeMotor.updateSetPower(power);
     }
 
