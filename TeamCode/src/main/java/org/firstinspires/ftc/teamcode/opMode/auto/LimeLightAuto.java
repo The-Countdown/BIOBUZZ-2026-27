@@ -3,8 +3,6 @@ package org.firstinspires.ftc.teamcode.opMode.auto;
 
 // Autonomous Imports
 import com.pedropathing.api.Paths;
-import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
@@ -16,6 +14,8 @@ import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
 
 import com.pedropathing.follower.*;
 import com.pedropathing.api.PoseFactory;
@@ -37,51 +37,61 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 // Our Imports
 import org.firstinspires.ftc.teamcode.main.RobotContainer;
 import org.firstinspires.ftc.teamcode.main.Status;
-import org.firstinspires.ftc.teamcode.subsystems.LimeLight;
 import org.firstinspires.ftc.teamcode.util.HelperFunctions;
+
+import java.util.function.BooleanSupplier;
 
 @Autonomous
 @Configurable // Allows you to configure in panels
 public class LimeLightAuto extends OpMode {
 
     // Objects that need initialising
+    // Objects that need initializing
     private Follower follower;
     private TelemetryManager panelsTelemetry; // Panels Telemetry instance
     private final PoseFactory poseFactory = PoseFactory.degrees(); // Makes the creation of poses easier
     private RobotContainer robotContainer; // Robot container sets up all necessary hardware and software so that it can be immediately used in any code across the codebase without having to set it up in every file
 
     // File Variables
-    boolean holding = false;
     ElapsedTime pathTimer = new ElapsedTime();
-    int pathNumber = 1;
-    public Limelight3A limelight;
-    private LLResult result;
-
-
+    ElapsedTime timeoutTimer = new ElapsedTime();
+    double lastDistance = 0;
+    Pose scaledPose = new Pose(0, 0, 0);
+    BooleanSupplier cancelPath = () -> false;
+    boolean actionRun = false;
+    boolean holding = true;
+    int
+            pathState = 0,
+            START_WAIT_TIME = 500,
+            BEFORE_SHOOT_WAIT_TIME = 500,
+            SHOOT_WAIT_TIME = BEFORE_SHOOT_WAIT_TIME + Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS,
+            INTAKE_WAIT_TIME = 200;
     // Poses
-    private Pose start = poseFactory.of(38, 7, 180);
-    private Pose startPose = poseFactory.of(39, 9, 180);
-    private Pose beforeGarden = poseFactory.of(20, 7, 180);
-    private Pose garden = poseFactory.of(10.5, 7, 180);
-    private Pose shootAfterGarden = poseFactory.of(54, 9, 180);
-    private Pose noHitHive = poseFactory.of(40, 9, 180);
-    private Pose moveInFrontOfFlower = poseFactory.of(30, 47, -90);
-    private Pose moveInFrontOfFlowerControl1 = poseFactory.of(12.63, 132.67, 0);
-    private Pose intakeFromFlowerPose = poseFactory.of(16.3, 48, -180);
-    private Pose backAwayFromFlower = poseFactory.of(16.7, 48, -180);
-    private Pose theProbiscusWillHitFlower = poseFactory.of(30, 50, -180);
-    private Pose goToTheFlowerAtTheTop = poseFactory.of(49, 126, 90);
-    private Pose goToTheFlowerAtTheTopControl1 = poseFactory.of(3.15, 84.37, 90);
-    private Pose probiscisDoesNotHitFlower2 = poseFactory.of(49, 118, 90);
-    private Pose goIntoTopFlower = poseFactory.of(51, 127.25, 90);
-    private Pose jiggleTheTopFlower = poseFactory.of(51, 126.5, 90);
-    private Pose backUpFromTheTopFlower = poseFactory.of(51, 125, 90);
-    private Pose putTheProbiscusUp = poseFactory.of(51, 116, 90);
-    private Pose threeTip = poseFactory.of(30, 71, 180);
-    private Pose threeTipControl1 = poseFactory.of(28.3854, 122.204, 0);
-    private Pose grabBallsForThreeTip = poseFactory.of(7, 71, 180);
-    private Pose almostPark = poseFactory.of(13, 118, 90);
-    private Pose park = poseFactory.of(12, 120, 90);
+    private Pose
+            start = poseFactory.of(38, 7, 180),
+            startPose = poseFactory.of(39, 9, 180),
+            beforeGarden = poseFactory.of(20, 7, 180),
+            garden = poseFactory.of(10.5, 7, 180),
+            shootAfterGarden = poseFactory.of(54, 9, 180),
+            noHitHive = poseFactory.of(40, 9, 180),
+            moveInFrontOfFlower = poseFactory.of(30, 47, -90),
+            moveInFrontOfFlowerControl1 = poseFactory.of(12.63, 132.67, 0),
+            intakeFromFlowerPose = poseFactory.of(16.3, 48, -180),
+            backAwayFromFlower = poseFactory.of(16.7, 48, -180),
+            theProbiscusWillHitFlower = poseFactory.of(30, 50, -180),
+            goToTheFlowerAtTheTop = poseFactory.of(49, 126, 90),
+            goToTheFlowerAtTheTopControl1 = poseFactory.of(3.15, 84.37, 90),
+            probiscisDoesNotHitFlower2 = poseFactory.of(49, 118, 90),
+            goIntoTopFlower = poseFactory.of(51, 127.25, 90),
+            jiggleTheTopFlower = poseFactory.of(51, 126.5, 90),
+            backUpFromFlower2 = poseFactory.of(51, 125, 90),
+            backUpFromFlower2Control1 = poseFactory.of(18, 125.24, 180),
+            putTheProbiscusUp = poseFactory.of(51, 116, 90),
+            threeTip = poseFactory.of(30, 71, 180),
+            threeTipControl1 = poseFactory.of(28.3854, 122.204, 0),
+            grabBallsForThreeTip = poseFactory.of(7, 71, 180),
+            almostPark = poseFactory.of(13, 118, 90),
+            park = poseFactory.of(12, 120, 90);
 
 
     public Path startPath() {
@@ -128,6 +138,11 @@ public class LimeLightAuto extends OpMode {
         return Paths.line(goIntoTopFlower, jiggleTheTopFlower).constant(jiggleTheTopFlower.heading());
     }
 
+    public Path goToBeforeGardenAfterSecondFlower() {
+        return Paths.curve(goIntoTopFlower, backUpFromFlower2Control1, backUpFromFlower2).constant(backUpFromFlower2.heading());
+    }
+
+
     public Path dontHitTheProbiscusOnTheFlower() {
         return Paths.line(jiggleTheTopFlower, probiscisDoesNotHitFlower2).constant(probiscisDoesNotHitFlower2.heading());
     }
@@ -144,205 +159,6 @@ public class LimeLightAuto extends OpMode {
         return Paths.line(putTheProbiscusUp, park).constant(park.heading());
     }
 
-    // Action Creation
-    Command shoot() {
-        return instant(() -> {
-            robotContainer.tongue.tick();
-        });
-    }
-
-    Command shootTwo() {
-        return instant(() -> {
-            robotContainer.tongue.halfWay();
-            waitMs(Constants.Tongue.POSITION_CHANGE_MS * 2);
-            robotContainer.tongue.down();
-        });
-    }
-
-    Command proboscisDown() {
-        return instant(() -> {
-            robotContainer.proboscis.down();
-        });
-    }
-
-    Command proboscisUp() {
-        return instant(() -> {
-            robotContainer.proboscis.up();
-        });
-    }
-
-    Command probiscusHitsFlower() {
-        return instant(() -> {
-            robotContainer.proboscis.hitFlower();
-        });
-    }
-
-    Command startSequence() {
-        return instant(() -> {
-            robotContainer.proboscis.up();
-            robotContainer.wings.up();
-            robotContainer.tongue.down();
-            robotContainer.intake.on();
-            Status.flywheelToggle = true;
-        });
-    }
-
-    Command stopSequence() {
-        return instant(() -> {
-            robotContainer.proboscis.up();
-            robotContainer.wings.up();
-            robotContainer.tongue.down();
-            robotContainer.intake.off();
-            Status.flywheelToggle = false;
-        });
-    }
-
-    // Path methods
-    private Command startRoutine() {
-        return sequential( // list of *commands* to run in a row when executed
-                startSequence(),
-                waitMs(50),
-                startSequence(),
-                waitMs(50),
-                follow(follower, startPath()),
-                waitMs(600),
-                shoot(),
-                waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
-                follow(follower, flowerAfterShoot()),
-                proboscisDown(),
-                waitMs(250),
-                follow(follower, intakeFromFlower()),
-                follow(follower, backAwayFromTheFlower()),
-                follow(follower, intakeFromFlower()),
-                follow(follower, backAwayFromTheFlower()),
-                follow(follower, intakeFromFlower()),
-                waitMs(500),
-                follow(follower, backAwayFromTheFlower()),
-                proboscisUp(),
-                waitMs(250),
-                follow(follower, putProbiscusUp()),
-                follow(follower, shootathive()),
-                waitMs(3100)
-
-        );
-    }
-    private Command shootAtTheOtherSideOfTheHiveRoutine() {
-        return sequential( // list of *commands* to run in a row when executed
-                startSequence(),
-                follow(follower, goToSecondFlowerToShoot()),
-                waitMs(600),
-                shoot(),
-                waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
-                follow(follower, intakeFromFlowerAtTheTop()),
-                follow(follower, backUpFromTheTopFlower()),
-                follow(follower, intakeFromFlowerAtTheTop()),
-                follow(follower, backUpFromTheTopFlower()),
-                follow(follower, intakeFromFlowerAtTheTop()),
-                waitMs(600),
-                shoot(),
-                waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
-                follow(follower, backUpFromTheTopFlower()),
-                follow(follower, dontHitTheProbiscusOnTheFlower()),
-                proboscisUp(),
-                waitMs(3100)
-        );
-    }
-
-    private Command shootThenMoveToGardenToCollectMoreBallsRoutine() {
-        return sequential( // list of *commands* to run in a row when executed
-                startSequence(),
-                waitMs(600),
-                shoot(),
-                waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
-                follow(follower, dontPinchTheBalls()),
-                waitMs(50),
-                follow(follower, toGarden()),
-                waitMs(200),
-                follow(follower, shootathive()),
-                waitMs(3100)
-        );
-    }
-
-    private Command shootTheGardenBallsRoutine() {
-        return sequential( // list of *commands* to run in a row when executed
-                startSequence(),
-                waitMs(600),
-                shoot(),
-                waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
-                proboscisDown(),
-                waitMs(250),
-                follow(follower, goToSecondFlowerToShoot()),
-                follow(follower, intakeFromFlowerAtTheTop()),
-                follow(follower, backUpFromTheTopFlower()),
-                follow(follower, intakeFromFlowerAtTheTop()),
-                follow(follower, backUpFromTheTopFlower()),
-                follow(follower, intakeFromFlowerAtTheTop()),
-                waitMs(600),
-                shoot(),
-                waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
-                follow(follower, backUpFromTheTopFlower()),
-                follow(follower, dontHitTheProbiscusOnTheFlower()),
-                proboscisUp(),
-                waitMs(250),
-                follow(follower, park()),
-                stopSequence()
-        );
-    }
-
-    private Command lastAutoToGetAOneTipRoutine() {
-        return sequential( // list of *commands* to run in a row when executed
-                startSequence(),
-                waitMs(600),
-                shoot(),
-                waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
-                proboscisDown(),
-                waitMs(250),
-                follow(follower, goToSecondFlowerToShoot()),
-                follow(follower, goToSecondFlowerToShoot()),
-                follow(follower, intakeFromFlowerAtTheTop()),
-                follow(follower, backUpFromTheTopFlower()),
-                follow(follower, intakeFromFlowerAtTheTop()),
-                follow(follower, backUpFromTheTopFlower()),
-                follow(follower, intakeFromFlowerAtTheTop()),
-                waitMs(500),
-                follow(follower, backUpFromTheTopFlower()),
-                follow(follower, dontHitTheProbiscusOnTheFlower()),
-                proboscisDown(),
-                waitMs(250),
-                follow(follower, shootathive()),
-                waitMs(600),
-                shoot(),
-                waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
-                follow(follower, park()),
-                stopSequence()
-        );
-    }
-
-    private Command threeTip() {
-        return sequential( // list of *commands* to run in a row when executed
-                startSequence(),
-                follow(follower, getReadyToGetTheBallsForAThreeTip()),
-                waitMs(50),
-                follow(follower, grabAllianceBalls()),
-                waitMs(200),
-                follow(follower, goToSecondFlowerToShoot()),
-                waitMs(600),
-                shoot(),
-                waitMs(Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS),
-                follow(follower, park()),
-                stopSequence()
-
-        );
-    }
-
-    private Command parkRoutine() {
-        return sequential( // list of *commands* to run in a row when executed
-                follow(follower, park()),
-                stopSequence()
-
-        );
-    }
-
     @Override
     public void init() { // runs when the init is pressed on the driver station
         try { // this prevents it from crashing because of an issue with robot container
@@ -352,10 +168,10 @@ public class LimeLightAuto extends OpMode {
         }
 
         start = HelperFunctions.scalePose(start, start);
-        startPose = HelperFunctions.scalePose(startPose,start);
+        startPose = HelperFunctions.scalePose(startPose, start);
         beforeGarden = HelperFunctions.scalePose(beforeGarden, start);
         garden = HelperFunctions.scalePose(garden, start);
-        noHitHive =HelperFunctions.scalePose(noHitHive, start);
+        noHitHive = HelperFunctions.scalePose(noHitHive, start);
         shootAfterGarden = HelperFunctions.scalePose(shootAfterGarden, start);
         moveInFrontOfFlower = HelperFunctions.scalePose(moveInFrontOfFlower, start);
         moveInFrontOfFlowerControl1 = HelperFunctions.scalePose(moveInFrontOfFlowerControl1, start);
@@ -364,13 +180,14 @@ public class LimeLightAuto extends OpMode {
         threeTipControl1 = HelperFunctions.scalePose(threeTipControl1, start);
         grabBallsForThreeTip = HelperFunctions.scalePose(grabBallsForThreeTip, start);
         backAwayFromFlower = HelperFunctions.scalePose(backAwayFromFlower, start);
+        backUpFromFlower2Control1 = HelperFunctions.scalePose(backUpFromFlower2Control1, start);
         goToTheFlowerAtTheTop = HelperFunctions.scalePose(goToTheFlowerAtTheTop, start);
         goToTheFlowerAtTheTopControl1 = HelperFunctions.scalePose(goToTheFlowerAtTheTopControl1, start);
         theProbiscusWillHitFlower = HelperFunctions.scalePose(theProbiscusWillHitFlower, start);
         probiscisDoesNotHitFlower2 = HelperFunctions.scalePose(probiscisDoesNotHitFlower2, start);
         goIntoTopFlower = HelperFunctions.scalePose(goIntoTopFlower, start);
         jiggleTheTopFlower = HelperFunctions.scalePose(jiggleTheTopFlower, start);
-        backUpFromTheTopFlower = HelperFunctions.scalePose(backUpFromTheTopFlower, start);
+        backUpFromFlower2 = HelperFunctions.scalePose(backUpFromFlower2, start);
         putTheProbiscusUp = HelperFunctions.scalePose(putTheProbiscusUp, start);
         almostPark = HelperFunctions.scalePose(almostPark, start);
         park = HelperFunctions.scalePose(park, start);
@@ -381,7 +198,7 @@ public class LimeLightAuto extends OpMode {
             beforeGarden = HelperFunctions.mirrorPoseAboutOrigin(beforeGarden);
             garden = HelperFunctions.mirrorPoseAboutOrigin(garden);
             shootAfterGarden = HelperFunctions.mirrorPoseAboutOrigin(shootAfterGarden);
-            noHitHive =HelperFunctions.mirrorPoseAboutOrigin(noHitHive);
+            noHitHive = HelperFunctions.mirrorPoseAboutOrigin(noHitHive);
             moveInFrontOfFlower = HelperFunctions.mirrorPoseAboutOrigin(moveInFrontOfFlower);
             moveInFrontOfFlowerControl1 = HelperFunctions.mirrorPoseAboutOrigin(moveInFrontOfFlowerControl1);
             intakeFromFlowerPose = HelperFunctions.mirrorPoseAboutOrigin(intakeFromFlowerPose);
@@ -389,13 +206,14 @@ public class LimeLightAuto extends OpMode {
             threeTipControl1 = HelperFunctions.mirrorPoseAboutOrigin(threeTipControl1);
             grabBallsForThreeTip = HelperFunctions.mirrorPoseAboutOrigin(grabBallsForThreeTip);
             backAwayFromFlower = HelperFunctions.mirrorPoseAboutOrigin(backAwayFromFlower);
+            backUpFromFlower2Control1 = HelperFunctions.mirrorPoseAboutOrigin(backUpFromFlower2Control1);
             theProbiscusWillHitFlower = HelperFunctions.mirrorPoseAboutOrigin(theProbiscusWillHitFlower);
             goToTheFlowerAtTheTop = HelperFunctions.mirrorPoseAboutOrigin(goToTheFlowerAtTheTop);
             goToTheFlowerAtTheTopControl1 = HelperFunctions.mirrorPoseAboutOrigin(goToTheFlowerAtTheTopControl1);
             probiscisDoesNotHitFlower2 = HelperFunctions.mirrorPoseAboutOrigin(probiscisDoesNotHitFlower2);
             goIntoTopFlower = HelperFunctions.mirrorPoseAboutOrigin(goIntoTopFlower);
             jiggleTheTopFlower = HelperFunctions.mirrorPoseAboutOrigin(jiggleTheTopFlower);
-            backUpFromTheTopFlower = HelperFunctions.mirrorPoseAboutOrigin(backUpFromTheTopFlower);
+            backUpFromFlower2 = HelperFunctions.mirrorPoseAboutOrigin(backUpFromFlower2);
             putTheProbiscusUp = HelperFunctions.mirrorPoseAboutOrigin(putTheProbiscusUp);
             almostPark = HelperFunctions.mirrorPoseAboutOrigin(almostPark);
             park = HelperFunctions.mirrorPoseAboutOrigin(park);
@@ -420,59 +238,53 @@ public class LimeLightAuto extends OpMode {
         follower.setPose(start);
         robotContainer.start(this, false);
         RobotContainer.HardwareDevices.turretMotor.setPower(0);
-        limelight.start();
-        schedule(startRoutine()); // This will schedule the auto routine that you had previously created to run in sequence
-//        schedule(shootAtTheOtherSideOfTheHiveRoutine());
-//        schedule(shootThenMoveToGardenToCollectMoreBallsRoutine());
-//        schedule(shootTheGardenBallsRoutine());
-//        schedule(lastAutoToGetAOneTipRoutine());
-//        schedule(threeTip());
-//        schedule(parkRoutine());
-
-
+        pathTimer.reset();
+        timeoutTimer.reset();
     }
 
     @Override
     public void loop() { // Runs constantly while the opmode is active
         follower.update(); // Updates that pathing follower to make the robot move in auto
-        robotContainer.positionProvider.updateGoalPose();
-        Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
+
+        scaledPose = HelperFunctions.scalePose(follower.pose(), start);
         robotContainer.positionProvider.updateWithPose2D(HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.RADIANS, (follower.pose().heading()))));
+        robotContainer.positionProvider.updateGoalPose();
         robotContainer.update(Constants.System.OPMODE.AUTO); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
-        limelight.getLatestResult();
-        Scheduler.execute(); // Checks which command should be running right now in the list of your commands that you configured in the start function
 
-        if (robotContainer.limeLight.hiveNotTipped()) {
-        schedule(shootThenMoveToGardenToCollectMoreBallsRoutine());
-    } else {
-        schedule(shootAtTheOtherSideOfTheHiveRoutine());
-    }
+        autonomousPathUpdate(); // Updates all paths and actions that are scheduled in the switch statement
 
-      if (robotContainer.limeLight.hiveNotTipped()) {
-        schedule(shootTheGardenBallsRoutine());
-    } else {
-        schedule(lastAutoToGetAOneTipRoutine());
-    }
-
-        if (shootAtTheOtherSideOfTheHiveRoutine().done()) {
-           schedule(threeTip());
-        } else {
-          schedule(parkRoutine());
+        double distDiff = Math.abs(lastDistance - follower.remainingDistance());
+        boolean noProgression = (distDiff / robotContainer.CURRENT_LOOP_TIME_MS) < (2.5 / 1000.0);
+        if (!noProgression) {
+            timeoutTimer.reset();
         }
+        cancelPath = () -> (noProgression && follower.following() && timeoutTimer.milliseconds() > 4000 && pathTimer.milliseconds() > 1000);
+
+        lastDistance = follower.remainingDistance();
 
         // Log values to Panels and Driver Station
         panelsTelemetry.debug("Turret Target", robotContainer.turret.getTargetPosition());
         panelsTelemetry.debug("Turret Target Degrees", robotContainer.turret.getTargetPositionDegrees());
+        panelsTelemetry.debug("Current Path", follower.pathIndex());
+        panelsTelemetry.addLine("");
+        panelsTelemetry.addData("holding", holding);
+        panelsTelemetry.addData("pathTimer", pathTimer);
+        panelsTelemetry.addData("timeoutTimer", timeoutTimer);
+        panelsTelemetry.addData("pathState", pathState);
+        panelsTelemetry.addData("actionRun", actionRun);
+        panelsTelemetry.addData("follower State", follower.mode());
+        panelsTelemetry.addLine("");
+        panelsTelemetry.debug("distDiff", distDiff);
+        panelsTelemetry.debug("diff threshold", (2.5 / 1000.0));
+        panelsTelemetry.debug("Distance to Endpoint", lastDistance);
         panelsTelemetry.debug("Path Timer", pathTimer.milliseconds());
-        panelsTelemetry.debug("Holding", holding);
-
-        panelsTelemetry.debug("Path Number", pathNumber);
+        panelsTelemetry.debug("No Progress", noProgression);
+        panelsTelemetry.debug("Should Cancel", cancelPath.getAsBoolean());
+        panelsTelemetry.addLine("");
         panelsTelemetry.debug("X", follower.pose().x());
         panelsTelemetry.debug("Y", follower.pose().y());
         panelsTelemetry.debug("Heading", follower.pose().heading());
         panelsTelemetry.debug("Current Pose", Status.currentPose);
-        panelsTelemetry.debug("Starting Point Heading", startPose.heading());
-        panelsTelemetry.debug("Starting Pose Heading", start.heading());
         panelsTelemetry.debug("Goal Pose", Status.goalPose);
         panelsTelemetry.debug("Goal Pose get X", Status.goalPose.getX(DistanceUnit.CM));
         panelsTelemetry.debug("Goal Pose get Y", Status.goalPose.getY(DistanceUnit.CM));
@@ -487,9 +299,181 @@ public class LimeLightAuto extends OpMode {
 
     }
 
+    private void autonomousPathUpdate() {
+        if (cancelPath.getAsBoolean()) {
+            timeoutTimer.reset();
+            robotContainer.proboscis.up();
+            follower.hold(follower.pose());
+            pathState++;
+        }
+
+        if (!follower.isBusy() && !holding) {
+            pathTimer.reset();
+            holding = true;
+            actionRun = false;
+        }
+
+        switch (pathState) {
+            case 0:
+                if (!actionRun) {
+                    robotContainer.proboscis.up();
+                    robotContainer.wings.up();
+                    robotContainer.tongue.down();
+                    robotContainer.intake.on();
+                    Status.flywheelToggle = true;
+                    actionRun = true;
+
+                    follow(startPath(), START_WAIT_TIME);
+                }
+                break;
+            case 1:
+                if (holding && !actionRun) {
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(flowerAfterShoot(), SHOOT_WAIT_TIME);
+                    actionRun = true;
+                }
+                break;
+            case 2:
+                if (holding && !actionRun) {
+                    delayAction(() -> robotContainer.proboscis.down(), Constants.Tongue.POSITION_CHANGE_MS);
+                    follow(intakeFromFlower(), 0);
+                    follow(backAwayFromTheFlower(), 0);
+                    follow(intakeFromFlower(), 0);
+                    follow(backAwayFromTheFlower(), 0);
+                    follow(intakeFromFlower(), 0);
+                    follow(backAwayFromTheFlower(), 500);
+                    follow(putProbiscusUp(), 50);
+                    follow(shootathive(), INTAKE_WAIT_TIME);
+                    actionRun = true;
+                }
+                break;
+            case 3:
+                if (holding && !actionRun && robotContainer.limeLight.hiveNotTipped()) {
+                    follow(dontPinchTheBalls(), INTAKE_WAIT_TIME);
+                    follow(toGarden(), SHOOT_WAIT_TIME);
+                    actionRun = true;
+                } else {
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(goToSecondFlowerToShoot(), SHOOT_WAIT_TIME);
+                }
+                break;
+            case 4:
+                if (holding && !actionRun && robotContainer.limeLight.hiveNotTipped()) {
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    delayAction(() -> robotContainer.proboscis.down(), Constants.Tongue.POSITION_CHANGE_MS);
+                    follow(intakeFromFlowerAtTheTop(), 0);
+                    follow(backUpFromTheTopFlower(), 0);
+                    follow(intakeFromFlowerAtTheTop(), 0);
+                    follow(intakeFromFlowerAtTheTop(), 0);
+                    follow(backUpFromTheTopFlower(), SHOOT_WAIT_TIME);
+                    actionRun = true;
+                }
+                break;
+            case 5:
+                if (holding && !actionRun && robotContainer.limeLight.hiveNotTipped()) {
+                    follow(goToBeforeGardenAfterSecondFlower(), 0);
+                }
+                break;
+            case 6:
+                if (holding && !actionRun) {
+                    robotContainer.proboscis.up();
+                    follow(toGarden(), Constants.Tongue.POSITION_CHANGE_MS);
+                    actionRun = true;
+                }
+                break;
+            case 7:
+                if (holding && !actionRun) {
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(goToSecondFlowerToShoot(), SHOOT_WAIT_TIME);
+                    actionRun = true;
+                }
+                break;
+            case 8:
+                if (holding && !actionRun) {
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(intakeFromFlowerAtTheTop(), SHOOT_WAIT_TIME);
+                    follow(backUpFromTheTopFlower(), SHOOT_WAIT_TIME);
+                    actionRun = true;
+                }
+                break;
+            case 10:
+                robotContainer.proboscis.up();
+                robotContainer.wings.up();
+                robotContainer.tongue.down();
+                robotContainer.intake.off();
+                Status.flywheelToggle = false;
+                break;
+            case 11:
+                if (holding && !actionRun) {
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(backUpFromTheTopFlower(), SHOOT_WAIT_TIME);
+                    actionRun = true;
+                }
+            case 12:
+                if (holding && !actionRun) {
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(dontHitTheProbiscusOnTheFlower(), SHOOT_WAIT_TIME);
+                    actionRun = true;
+                }
+            case 13:
+                if (holding && !actionRun) {
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(getReadyToGetTheBallsForAThreeTip(), SHOOT_WAIT_TIME);
+                    actionRun = true;
+                }
+            case 14:
+                if (holding && !actionRun) {
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(grabAllianceBalls(), SHOOT_WAIT_TIME);
+                    actionRun = true;
+                }
+            case 15:
+                if (holding && !actionRun) {
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(park(), SHOOT_WAIT_TIME);
+                    actionRun = true;
+                }
+            default:
+                telemetry.addLine("Defaulted!");
+                robotContainer.proboscis.up();
+                robotContainer.wings.up();
+                robotContainer.tongue.down();
+                robotContainer.intake.off();
+                Status.flywheelToggle = false;
+                follower.stop();
+                break;
+
+        }
+    }
+
+    public void incrementPathState() {
+        pathTimer.reset();
+        timeoutTimer.reset();
+        holding = false;
+        actionRun = false;
+        pathState++;
+    }
+
+    public void follow(Path path, int delayMs) {
+        if (delayMs != 0) {
+            robotContainer.delayedActionManager.schedule(() -> {
+                follower.follow(path);
+                incrementPathState();
+            }, delayMs);
+        } else {
+            follower.follow(path);
+            incrementPathState();
+        }
+    }
+
+    public void delayAction(Runnable action, int delayMs) {
+        robotContainer.delayedActionManager.schedule(action, delayMs);
+    }
+
+
     @Override
     public void stop() {
         Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
-        blackboard.put("Robot Pose", HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.RADIANS, scaledPose.heading())));
+        blackboard.put("Robot Pose", HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.RADIANS, (scaledPose.heading()))));
     }
 }
