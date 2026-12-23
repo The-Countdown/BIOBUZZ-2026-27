@@ -142,6 +142,9 @@ public class LimeLightAuto extends OpMode {
         return Paths.curve(goIntoTopFlower, backUpFromFlower2Control1, backUpFromFlower2).constant(backUpFromFlower2.heading());
     }
 
+    public Path goToSecondFlowerAfterGarden() {
+        return Paths.curve(backUpFromFlower2, backUpFromFlower2Control1, goIntoTopFlower).constant(backUpFromFlower2.heading());
+    }
 
     public Path dontHitTheProbiscusOnTheFlower() {
         return Paths.line(jiggleTheTopFlower, probiscisDoesNotHitFlower2).constant(probiscisDoesNotHitFlower2.heading());
@@ -153,6 +156,10 @@ public class LimeLightAuto extends OpMode {
 
     public Path grabAllianceBalls() {
         return Paths.line(threeTip, grabBallsForThreeTip).constant(grabBallsForThreeTip.heading());
+    }
+
+    public Path backUpFromGrabbingTheAllianceBalls() {
+        return Paths.line(grabBallsForThreeTip, threeTip).constant(grabBallsForThreeTip.heading());
     }
 
     public Path park() {
@@ -349,7 +356,7 @@ public class LimeLightAuto extends OpMode {
                 break;
             case 3:
                 if (holding && !actionRun && robotContainer.limeLight.hiveNotTipped()) {
-                    follow(dontPinchTheBalls(), INTAKE_WAIT_TIME);
+                    follow(dontPinchTheBalls(), 100);
                     follow(toGarden(), SHOOT_WAIT_TIME);
                     actionRun = true;
                 } else {
@@ -364,75 +371,52 @@ public class LimeLightAuto extends OpMode {
                     follow(intakeFromFlowerAtTheTop(), 0);
                     follow(backUpFromTheTopFlower(), 0);
                     follow(intakeFromFlowerAtTheTop(), 0);
-                    follow(intakeFromFlowerAtTheTop(), 0);
-                    follow(backUpFromTheTopFlower(), SHOOT_WAIT_TIME);
+                    follow(intakeFromFlowerAtTheTop(), SHOOT_WAIT_TIME);
                     actionRun = true;
                 }
                 break;
             case 5:
                 if (holding && !actionRun && robotContainer.limeLight.hiveNotTipped()) {
+                    follow(backUpFromTheTopFlower(), 0);
                     follow(goToBeforeGardenAfterSecondFlower(), 0);
+                    actionRun = true;
+                } else {
+                    follow(getReadyToGetTheBallsForAThreeTip(), 0);
+                    follow(grabAllianceBalls(), 500);
+                    follow(backUpFromGrabbingTheAllianceBalls(), 0);
+                    follow(shootathive(), SHOOT_WAIT_TIME);
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(dontPinchTheBalls(), 100);
+                    follow(toGarden(), SHOOT_WAIT_TIME);
+                    follow(shootathive(), SHOOT_WAIT_TIME);
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(park(), 0);
+                    actionRun = false;
                 }
                 break;
             case 6:
-                if (holding && !actionRun) {
+                if (holding && !actionRun && robotContainer.limeLight.hiveNotTipped()) {
                     robotContainer.proboscis.up();
                     follow(toGarden(), Constants.Tongue.POSITION_CHANGE_MS);
+                    follow(goToSecondFlowerAfterGarden(), 100);
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(getReadyToGetTheBallsForAThreeTip(), 0);
+                    follow(grabAllianceBalls(), 500);
+                    follow(backUpFromGrabbingTheAllianceBalls(), 0);
+                    follow(goToSecondFlowerToShoot(), SHOOT_WAIT_TIME);
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(park(), 0);
                     actionRun = true;
                 }
                 break;
             case 7:
-                if (holding && !actionRun) {
-                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                    follow(goToSecondFlowerToShoot(), SHOOT_WAIT_TIME);
-                    actionRun = true;
-                }
-                break;
-            case 8:
-                if (holding && !actionRun) {
-                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                    follow(intakeFromFlowerAtTheTop(), SHOOT_WAIT_TIME);
-                    follow(backUpFromTheTopFlower(), SHOOT_WAIT_TIME);
-                    actionRun = true;
-                }
-                break;
-            case 10:
                 robotContainer.proboscis.up();
                 robotContainer.wings.up();
                 robotContainer.tongue.down();
                 robotContainer.intake.off();
                 Status.flywheelToggle = false;
+                follower.stop();
                 break;
-            case 11:
-                if (holding && !actionRun) {
-                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                    follow(backUpFromTheTopFlower(), SHOOT_WAIT_TIME);
-                    actionRun = true;
-                }
-            case 12:
-                if (holding && !actionRun) {
-                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                    follow(dontHitTheProbiscusOnTheFlower(), SHOOT_WAIT_TIME);
-                    actionRun = true;
-                }
-            case 13:
-                if (holding && !actionRun) {
-                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                    follow(getReadyToGetTheBallsForAThreeTip(), SHOOT_WAIT_TIME);
-                    actionRun = true;
-                }
-            case 14:
-                if (holding && !actionRun) {
-                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                    follow(grabAllianceBalls(), SHOOT_WAIT_TIME);
-                    actionRun = true;
-                }
-            case 15:
-                if (holding && !actionRun) {
-                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                    follow(park(), SHOOT_WAIT_TIME);
-                    actionRun = true;
-                }
             default:
                 telemetry.addLine("Defaulted!");
                 robotContainer.proboscis.up();
