@@ -11,6 +11,7 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.match;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
@@ -349,18 +350,19 @@ public class LimeLightAuto extends OpMode {
                     follow(backAwayFromTheFlower(), 0);
                     follow(intakeFromFlower(), 0);
                     follow(backAwayFromTheFlower(), 500);
-                    follow(putProbiscusUp(), 50);
+                    follow(putProbiscusUp(), 0);
+                    delayAction(() -> robotContainer.proboscis.up(), Constants.Tongue.POSITION_CHANGE_MS);
                     follow(shootathive(), INTAKE_WAIT_TIME);
                     actionRun = true;
                 }
                 break;
             case 3:
                 if (holding && !actionRun && robotContainer.limeLight.hiveNotTipped()) {
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
                     follow(dontPinchTheBalls(), 100);
                     follow(toGarden(), SHOOT_WAIT_TIME);
                     actionRun = true;
                 } else {
-                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
                     follow(goToSecondFlowerToShoot(), SHOOT_WAIT_TIME);
                 }
                 break;
@@ -371,16 +373,19 @@ public class LimeLightAuto extends OpMode {
                     follow(intakeFromFlowerAtTheTop(), 0);
                     follow(backUpFromTheTopFlower(), 0);
                     follow(intakeFromFlowerAtTheTop(), 0);
-                    follow(intakeFromFlowerAtTheTop(), SHOOT_WAIT_TIME);
+                    follow(backUpFromTheTopFlower(), 0);
+                    follow(intakeFromFlowerAtTheTop(), 1000);
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
                     actionRun = true;
                 }
+
                 break;
             case 5:
                 if (holding && !actionRun && robotContainer.limeLight.hiveNotTipped()) {
                     follow(backUpFromTheTopFlower(), 0);
                     follow(goToBeforeGardenAfterSecondFlower(), 0);
                     actionRun = true;
-                } else {
+                } else if(time >= 10){
                     follow(getReadyToGetTheBallsForAThreeTip(), 0);
                     follow(grabAllianceBalls(), 500);
                     follow(backUpFromGrabbingTheAllianceBalls(), 0);
@@ -391,25 +396,47 @@ public class LimeLightAuto extends OpMode {
                     follow(shootathive(), SHOOT_WAIT_TIME);
                     delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
                     follow(park(), 0);
+                    robotContainer.proboscis.up();
+                    robotContainer.wings.up();
+                    robotContainer.tongue.down();
+                    robotContainer.intake.off();
+                    Status.flywheelToggle = false;
+                    follower.stop();
+                    actionRun = false;
+                } else {
+                    follow(park(), 0);
+                    robotContainer.proboscis.up();
+                    robotContainer.wings.up();
+                    robotContainer.tongue.down();
+                    robotContainer.intake.off();
+                    Status.flywheelToggle = false;
+                    follower.stop();
                     actionRun = false;
                 }
                 break;
             case 6:
                 if (holding && !actionRun && robotContainer.limeLight.hiveNotTipped()) {
                     robotContainer.proboscis.up();
+                    follow(dontPinchTheBalls(), 100);
                     follow(toGarden(), Constants.Tongue.POSITION_CHANGE_MS);
                     follow(goToSecondFlowerAfterGarden(), 100);
                     delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    actionRun = true;
+                }
+                break;
+            case 7:
+                if (holding && !actionRun && !robotContainer.limeLight.hiveNotTipped() && time >= 10) {
                     follow(getReadyToGetTheBallsForAThreeTip(), 0);
                     follow(grabAllianceBalls(), 500);
                     follow(backUpFromGrabbingTheAllianceBalls(), 0);
                     follow(goToSecondFlowerToShoot(), SHOOT_WAIT_TIME);
                     delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
                     follow(park(), 0);
-                    actionRun = true;
+                } else {
+                    follow(park(), 0);
                 }
-                break;
-            case 7:
+                    break;
+            case 8:
                 robotContainer.proboscis.up();
                 robotContainer.wings.up();
                 robotContainer.tongue.down();
