@@ -139,7 +139,7 @@ public class Turret extends RobotContainer.HardwareDevices {
         return motorToAngle(currentPosition);
     }
     public double absolutePositionDegrees() {
-        return -HelperFunctions.normalizeAngle((RobotContainer.HardwareDevices.absoluteEncoder.getVoltage() * 360) + 180 + Constants.Turret.ABSOLUTE_ENCODER_OFFSET);
+        return -HelperFunctions.normalizeAngle(((RobotContainer.HardwareDevices.absoluteEncoder.getVoltage() / 1.024) * 360) + 180 + Constants.Turret.ABSOLUTE_ENCODER_OFFSET);
     }
 
     public void pointAtGoal() {

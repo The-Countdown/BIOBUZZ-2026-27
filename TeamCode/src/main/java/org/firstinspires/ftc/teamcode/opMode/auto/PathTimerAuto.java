@@ -171,8 +171,8 @@ public class PathTimerAuto extends OpMode {
         follower.setPose(start); // Sets the starting pose for the robot
         follower.update();
 
-        panelsTelemetry.debug("Status", "Initialized");
-        panelsTelemetry.debug("Alliance", Status.alliance);
+        panelsTelemetry.addData("Status", "Initialized");
+        panelsTelemetry.addData("Alliance", Status.alliance);
         panelsTelemetry.update(telemetry);
     }
 
@@ -199,14 +199,14 @@ public class PathTimerAuto extends OpMode {
         double distDiff = Math.abs(lastDistance - follower.remainingDistance());
         boolean noProgression = (distDiff / robotContainer.CURRENT_LOOP_TIME_MS) < (2.5 / 1000.0);
         if (!noProgression) { timeoutTimer.reset(); }
-        cancelPath = () -> (noProgression && follower.following() && timeoutTimer.milliseconds() > 4000 && pathTimer.milliseconds() > 1000);
+        cancelPath = () -> (noProgression && follower.following() && timeoutTimer.milliseconds() > 1000 && pathTimer.milliseconds() > 500);
 
         lastDistance = follower.remainingDistance();
 
         // Log values to Panels and Driver Station
-        panelsTelemetry.debug("Turret Target", robotContainer.turret.getTargetPosition());
-        panelsTelemetry.debug("Turret Target Degrees", robotContainer.turret.getTargetPositionDegrees());
-        panelsTelemetry.debug("Current Path", follower.pathIndex());
+        panelsTelemetry.addData("Turret Target", robotContainer.turret.getTargetPosition());
+        panelsTelemetry.addData("Turret Target Degrees", robotContainer.turret.getTargetPositionDegrees());
+        panelsTelemetry.addData("Current Path", follower.pathIndex());
         panelsTelemetry.addLine("");
         panelsTelemetry.addData("holding", holding);
         panelsTelemetry.addData("pathTimer", pathTimer);
@@ -215,24 +215,24 @@ public class PathTimerAuto extends OpMode {
         panelsTelemetry.addData("actionRun", actionRun);
         panelsTelemetry.addData("follower State", follower.mode());
         panelsTelemetry.addLine("");
-        panelsTelemetry.debug("distDiff", distDiff);
-        panelsTelemetry.debug("diff threshold", (2.5 / 1000.0));
-        panelsTelemetry.debug("Distance to Endpoint", lastDistance);
-        panelsTelemetry.debug("Path Timer", pathTimer.milliseconds());
-        panelsTelemetry.debug("No Progress", noProgression);
-        panelsTelemetry.debug("Should Cancel", cancelPath.getAsBoolean());
+        panelsTelemetry.addData("distDiff", distDiff);
+        panelsTelemetry.addData("diff threshold", (2.5 / 1000.0));
+        panelsTelemetry.addData("Distance to Endpoint", lastDistance);
+        panelsTelemetry.addData("Path Timer", pathTimer.milliseconds());
+        panelsTelemetry.addData("No Progress", noProgression);
+        panelsTelemetry.addData("Should Cancel", cancelPath.getAsBoolean());
         panelsTelemetry.addLine("");
-        panelsTelemetry.debug("X", follower.pose().x());
-        panelsTelemetry.debug("Y", follower.pose().y());
-        panelsTelemetry.debug("Heading", follower.pose().heading());
-        panelsTelemetry.debug("Current Pose", Status.currentPose);
-        panelsTelemetry.debug("Goal Pose", Status.goalPose);
-        panelsTelemetry.debug("Goal Pose get X", Status.goalPose.getX(DistanceUnit.CM));
-        panelsTelemetry.debug("Goal Pose get Y", Status.goalPose.getY(DistanceUnit.CM));
-        panelsTelemetry.debug("Current Pose X", Status.currentX);
-        panelsTelemetry.debug("Current Pose Y", Status.currentY);
-        panelsTelemetry.debug("Current Heading", Status.currentHeading);
-        panelsTelemetry.debug("angle to face the goal", robotContainer.turret.angleToFaceGoal);
+        panelsTelemetry.addData("X", follower.pose().x());
+        panelsTelemetry.addData("Y", follower.pose().y());
+        panelsTelemetry.addData("Heading", follower.pose().heading());
+        panelsTelemetry.addData("Current Pose", Status.currentPose);
+        panelsTelemetry.addData("Goal Pose", Status.goalPose);
+        panelsTelemetry.addData("Goal Pose get X", Status.goalPose.getX(DistanceUnit.CM));
+        panelsTelemetry.addData("Goal Pose get Y", Status.goalPose.getY(DistanceUnit.CM));
+        panelsTelemetry.addData("Current Pose X", Status.currentX);
+        panelsTelemetry.addData("Current Pose Y", Status.currentY);
+        panelsTelemetry.addData("Current Heading", Status.currentHeading);
+        panelsTelemetry.addData("angle to face the goal", robotContainer.turret.angleToFaceGoal);
 
         panelsTelemetry.addData("Follower Mode", follower.mode());
         panelsTelemetry.update(telemetry);
