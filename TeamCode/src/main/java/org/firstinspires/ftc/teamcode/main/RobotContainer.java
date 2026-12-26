@@ -596,16 +596,16 @@ public class RobotContainer {
             addDataLog("distDiff / dt", (flywheel.distDiff / flywheel.dt), true);
         addBlankLine();
 
-        addCaptionLine("Testing : Absolute Encoder");
-            addDataLog("Turret ticks", turret.currentPosition, true);
-            addDataLog("Absolute Degrees", turret.absolutePositionDegrees(), true);
-            addDataLog("Degrees", turret.motorToAngle(turret.currentPosition), true);
-            addDataLog("Preposed Offset", Status.turretZeroOffset + turret.errorTicks - Math.min(((turret.angleToMotor(Math.signum(turret.errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE * turret.errorTicks)) / 10), Math.signum(turret.errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE), true);
-            addDataLog("Abs Offset", turret.errorTicks - Math.min(((turret.angleToMotor(Math.signum(turret.errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE * turret.errorTicks)) / 10), Math.signum(turret.errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE), true);
-            addDataLog("Error Ticks", turret.errorTicks, true);
-            addDataLog("Turret Offset", Status.turretZeroOffset, true);
-            addDataLog("Error degrees", turret.absolutePositionDegrees() - turret.motorToAngle(turret.currentPosition), true);
-        addBlankLine();
+//        addCaptionLine("Testing : Absolute Encoder");
+//            addDataLog("Turret ticks", turret.currentPosition, true);
+//            addDataLog("Absolute Degrees", turret.absolutePositionDegrees(), true);
+//            addDataLog("Degrees", turret.motorToAngle(turret.currentPosition), true);
+//            addDataLog("Preposed Offset", Status.turretZeroOffset + turret.errorTicks - Math.min(((turret.angleToMotor(Math.signum(turret.errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE * turret.errorTicks)) / 10), Math.signum(turret.errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE), true);
+//            addDataLog("Abs Offset", turret.errorTicks - Math.min(((turret.angleToMotor(Math.signum(turret.errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE * turret.errorTicks)) / 10), Math.signum(turret.errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE), true);
+//            addDataLog("Error Ticks", turret.errorTicks, true);
+//            addDataLog("Turret Offset", Status.turretZeroOffset, true);
+//            addDataLog("Error degrees", turret.absolutePositionDegrees() - turret.motorToAngle(turret.currentPosition), true);
+//        addBlankLine();
 
         addCaptionLine("Testing : limeLight");
             addDataLog("Turret ticks", turret.currentPosition, true);
@@ -613,6 +613,13 @@ public class RobotContainer {
             addDataLog("Total TX Degrees", limeLight.hiveTrackingOffset(), true);
             addDataLog("Degrees", turret.motorToAngle(turret.currentPosition), true);
             addDataLog("Hive Tipped", limeLight.hiveTipped(), true);
+            if (limeLight.hasResult()){
+                addDataLog("results list", limeLight.result.getFiducialResults().size(), true);
+                addDataLog("results empty", limeLight.result.getFiducialResults().isEmpty(), true);
+            } else {
+                addDataLog("results list", "No Result", true);
+                addDataLog("results empty", "No Result", true);
+            }
             addDataLog("Valid result", limeLight.hasResult(), true);
             addDataLog("Pipeline In Use", limeLight.pipelineInUse, true);
         addBlankLine();
