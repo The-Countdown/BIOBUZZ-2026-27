@@ -64,10 +64,10 @@ public class ThreeTip extends OpMode {
     private Pose
             start = poseFactory.of(38, 7, 180),
             startPose = poseFactory.of(40, 9, 180),
-            startPoseControl1 = poseFactory.of(40, 127.25, 90),
             beforeGarden = poseFactory.of(20, 7, 180),
             garden = poseFactory.of(10.5, 7, 180),
-            shootAfterGarden = poseFactory.of(54, 9, 180),
+            shootAfterGarden = poseFactory.of(30, 9, 180),
+            shootAfterGardenControl1 = poseFactory.of(30, 127.25, 90),
             noHitHive = poseFactory.of(40, 9, 180),
             noHitHiveControl1 = poseFactory.of(23, 23, 0),
             moveInFrontOfFlower = poseFactory.of(30, 47, -90),
@@ -76,13 +76,14 @@ public class ThreeTip extends OpMode {
             backAwayFromFlower = poseFactory.of(16.5, 48, -180),
             theProbiscusWillHitFlower = poseFactory.of(30, 50, -180),
             goToTheFlowerAtTheTop = poseFactory.of(49, 126, 90),
-            goToTheFlowerAtTheTopControl1 = poseFactory.of(3.15, 84.37, 90),
+            goToTheFlowerAtTheTopControl1 = poseFactory.of(30, 127.25, 90),
+            goToTheFlowerAtTheTopControl2 = poseFactory.of(20, 127.25, 90),
             probiscisDoesNotHitFlower2 = poseFactory.of(49, 118, 90),
-            goIntoTopFlower = poseFactory.of(51, 127.25, 90),
-            jiggleTheTopFlower = poseFactory.of(51, 126.5, 90),
-            backUpFromFlower2 = poseFactory.of(51, 125, 90),
+            goIntoTopFlower = poseFactory.of(50, 127.25, 90),
+            jiggleTheTopFlower = poseFactory.of(50, 126.5, 90),
+            backUpFromFlower2 = poseFactory.of(50, 125, 90),
             backUpFromFlower2Control1 = poseFactory.of(18, 125.24, 180),
-            putTheProbiscusUp = poseFactory.of(51, 116, 90),
+            putTheProbiscusUp = poseFactory.of(50, 116, 90),
             threeTip = poseFactory.of(30, 71, 180),
             threeTipControl1 = poseFactory.of(30, 71, 0),
             grabBallsForThreeTip = poseFactory.of(10, 71, 180),
@@ -110,7 +111,7 @@ public class ThreeTip extends OpMode {
         return Paths.line(backAwayFromFlower, putTheProbiscusUp).constant(putTheProbiscusUp.heading());
     }
 
-    public Path shootathive() {
+    public Path shootAtHive() {
         return Paths.curve(theProbiscusWillHitFlower, noHitHiveControl1, noHitHive).constant(noHitHive.heading());
     }
     public Path dontHitTheHiveWithThreeTip() {
@@ -146,8 +147,12 @@ public class ThreeTip extends OpMode {
         return Paths.curve(goIntoTopFlower, backUpFromFlower2Control1, backUpFromFlower2).constant(backUpFromFlower2.heading());
     }
 
-    public Path goToSecondFlowerAfterGarden() {
-        return Paths.curve(startPose, startPoseControl1, goIntoTopFlower).constant(goIntoTopFlower.heading());
+    public Path goToFlowerAfterSecondFlower() {
+        return Paths.curve(goIntoTopFlower, goToTheFlowerAtTheTopControl2, putTheProbiscusUp).constant(goIntoTopFlower.heading());
+    }
+
+    public Path goToSecondFlowerAfterBackingUpFromTheGarden() {
+        return Paths.curve(shootAfterGarden, shootAfterGardenControl1, goIntoTopFlower).constant(goIntoTopFlower.heading());
     }
 
     public Path dontHitTheProbiscusOnTheFlower() {
@@ -180,6 +185,7 @@ public class ThreeTip extends OpMode {
 
         start = HelperFunctions.scalePose(start, start);
         startPose = HelperFunctions.scalePose(startPose, start);
+        shootAfterGardenControl1 = HelperFunctions.scalePose(shootAfterGardenControl1, start);
         beforeGarden = HelperFunctions.scalePose(beforeGarden, start);
         garden = HelperFunctions.scalePose(garden, start);
         noHitHive = HelperFunctions.scalePose(noHitHive, start);
@@ -195,6 +201,7 @@ public class ThreeTip extends OpMode {
         backUpFromFlower2Control1 = HelperFunctions.scalePose(backUpFromFlower2Control1, start);
         goToTheFlowerAtTheTop = HelperFunctions.scalePose(goToTheFlowerAtTheTop, start);
         goToTheFlowerAtTheTopControl1 = HelperFunctions.scalePose(goToTheFlowerAtTheTopControl1, start);
+        goToTheFlowerAtTheTopControl2 = HelperFunctions.scalePose(goToTheFlowerAtTheTopControl2, start);
         theProbiscusWillHitFlower = HelperFunctions.scalePose(theProbiscusWillHitFlower, start);
         probiscisDoesNotHitFlower2 = HelperFunctions.scalePose(probiscisDoesNotHitFlower2, start);
         goIntoTopFlower = HelperFunctions.scalePose(goIntoTopFlower, start);
@@ -207,6 +214,7 @@ public class ThreeTip extends OpMode {
         if (Status.alliance == Constants.Game.ALLIANCE.BLUE) {
             start = HelperFunctions.mirrorPoseAboutOrigin(start);
             startPose = HelperFunctions.mirrorPoseAboutOrigin(startPose);
+            shootAfterGardenControl1 = HelperFunctions.mirrorPoseAboutOrigin(shootAfterGardenControl1);
             beforeGarden = HelperFunctions.mirrorPoseAboutOrigin(beforeGarden);
             garden = HelperFunctions.mirrorPoseAboutOrigin(garden);
             shootAfterGarden = HelperFunctions.mirrorPoseAboutOrigin(shootAfterGarden);
@@ -217,6 +225,7 @@ public class ThreeTip extends OpMode {
             intakeFromFlowerPose = HelperFunctions.mirrorPoseAboutOrigin(intakeFromFlowerPose);
             threeTip = HelperFunctions.mirrorPoseAboutOrigin(threeTip);
             threeTipControl1 = HelperFunctions.mirrorPoseAboutOrigin(threeTipControl1);
+            goToTheFlowerAtTheTopControl2 = HelperFunctions.mirrorPoseAboutOrigin(goToTheFlowerAtTheTopControl2);
             grabBallsForThreeTip = HelperFunctions.mirrorPoseAboutOrigin(grabBallsForThreeTip);
             backAwayFromFlower = HelperFunctions.mirrorPoseAboutOrigin(backAwayFromFlower);
             backUpFromFlower2Control1 = HelperFunctions.mirrorPoseAboutOrigin(backUpFromFlower2Control1);
@@ -357,13 +366,13 @@ public class ThreeTip extends OpMode {
                 break;
             case 4:
                 if (hasActionRun()) {
-                        follow(goToSecondFlowerAfterGarden(), WAIT);
+                    follow(goToSecondFlowerAfterBackingUpFromTheGarden(), WAIT);
                 }
                 break;
             case 5:
                 if (hasActionRun()) {
                     delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                    follow(dontHitTheProbiscusOnTheFlower(), WAIT);
+                    follow(dontHitTheProbiscusOnTheFlower(), SHOOT_WAIT_TIME);
                 }
                 break;
             case 6:
@@ -379,7 +388,6 @@ public class ThreeTip extends OpMode {
                 break;
             case 8:
                 if (hasActionRun()) {
-                    robotContainer.proboscis.down();
                     follow(intakeFromFlowerAtTheTop(), WAIT);
                 }
                 break;
@@ -406,33 +414,33 @@ public class ThreeTip extends OpMode {
                 if (hasActionRun()) {
                     robotContainer.proboscis.up();
                     delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                    follow(flowerAfterShoot(), SHOOT_WAIT_TIME);
+                    follow(goToFlowerAfterSecondFlower(), SHOOT_WAIT_TIME);
                 }
                 break;
             case 14:
                 if (hasActionRun()) {
-                    robotContainer.proboscis.down();
                     follow(intakeFromFlower(), WAIT);
                 }
                 break;
             case 15:
                 if (hasActionRun()) {
+                    robotContainer.proboscis.down();
                     follow(backAwayFromTheFlower(), WAIT);
                 }
                 break;
             case 16:
                 if (hasActionRun()) {
-                    follow(intakeFromFlowerAtTheTop(), WAIT);
+                    follow(intakeFromFlower(), INTAKE_WAIT_TIME);
                 }
                 break;
             case 17:
                 if (hasActionRun()) {
-                    follow(backUpFromTheTopFlower(), WAIT);
+                    follow(backAwayFromTheFlower(), WAIT);
                 }
                 break;
             case 18:
                 if (hasActionRun()) {
-                    follow(intakeFromFlower(), 500);
+                    follow(intakeFromFlower(), INTAKE_WAIT_TIME);
                 }
                 break;
             case 19:
@@ -447,8 +455,7 @@ public class ThreeTip extends OpMode {
             case 21:
                 if (hasActionRun()) {
                     robotContainer.proboscis.up();
-                        delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                        follow(getReadyToGetTheBallsForAThreeTip(), WAIT);
+                    follow(getReadyToGetTheBallsForAThreeTip(), WAIT);
                 }
                 break;
             case 22:
@@ -459,7 +466,7 @@ public class ThreeTip extends OpMode {
             case 23:
                 if (hasActionRun()){
                     delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                    follow(shootathive(), WAIT);
+                    follow(shootAtHive(), WAIT);
                 }
                 break;
             case 24:
