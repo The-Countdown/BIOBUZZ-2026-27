@@ -612,7 +612,14 @@ public class RobotContainer {
 //            addDataLog("Preposed Offset diff", limeLight.hiveTrackingOffset(), true);
 //            addDataLog("Total TX Degrees", limeLight.hiveTrackingOffset(), true);
 //            addDataLog("Degrees", turret.motorToAngle(turret.currentPosition), true);
-//            addDataLog("Hive Tipped", !limeLight.hiveNotTipped(), true);
+//            addDataLog("Hive Tipped", limeLight.hiveTipped(), true);
+//            if (limeLight.hasResult()){
+//                addDataLog("results list", limeLight.result.getFiducialResults().size(), true);
+//                addDataLog("results empty", limeLight.result.getFiducialResults().isEmpty(), true);
+//            } else {
+//                addDataLog("results list", "No Result", true);
+//                addDataLog("results empty", "No Result", true);
+//            }
 //            addDataLog("Valid result", limeLight.hasResult(), true);
 //            addDataLog("Pipeline In Use", limeLight.pipelineInUse, true);
 //        addBlankLine();

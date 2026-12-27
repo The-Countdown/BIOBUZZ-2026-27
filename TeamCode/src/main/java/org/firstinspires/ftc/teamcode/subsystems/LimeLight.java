@@ -9,7 +9,7 @@ import org.firstinspires.ftc.teamcode.main.RobotContainer;
 import org.firstinspires.ftc.teamcode.main.Status;
 public class LimeLight {
     public Limelight3A limelight;
-    private LLResult result;
+    public LLResult result;
     public boolean pipelineInUse;
     public double visionOffset;
     private RobotContainer robotContainer;
@@ -29,18 +29,19 @@ public class LimeLight {
     }
 
     public double hiveTrackingOffset() {
-        if (hiveNotTippedPipeline()) {
-            visionOffset = 0;
+        if (hasResult()){
+//            if (result.getFiducialResults().size() >= 3) {
+                visionOffset = 0;
 
-            if (Status.currentY > 0){
-                result.getFiducialResults().removeIf(tag -> tag.getFiducialId() == 30 || tag.getFiducialId() == 31 || tag.getFiducialId() == 32 || tag.getFiducialId() == 33 || tag.getFiducialId() == 42 || tag.getFiducialId() == 43 || tag.getFiducialId() == 44 || tag.getFiducialId() == 45);
-            } else {
-                result.getFiducialResults().removeIf(tag -> tag.getFiducialId() == 34 || tag.getFiducialId() == 35 || tag.getFiducialId() == 36 || tag.getFiducialId() == 37 || tag.getFiducialId() == 38 || tag.getFiducialId() == 39 || tag.getFiducialId() == 40 || tag.getFiducialId() == 41);
-            }
+                if (Status.currentY > 0){
+                    result.getFiducialResults().removeIf(tag -> tag.getFiducialId() == 30 || tag.getFiducialId() == 31 || tag.getFiducialId() == 32 || tag.getFiducialId() == 33 || tag.getFiducialId() == 42 || tag.getFiducialId() == 43 || tag.getFiducialId() == 44 || tag.getFiducialId() == 45);
+                } else {
+                    result.getFiducialResults().removeIf(tag -> tag.getFiducialId() == 34 || tag.getFiducialId() == 35 || tag.getFiducialId() == 36 || tag.getFiducialId() == 37 || tag.getFiducialId() == 38 || tag.getFiducialId() == 39 || tag.getFiducialId() == 40 || tag.getFiducialId() == 41);
+                }
 
-            for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
-                    visionOffset += tag.getTargetXDegrees();
-            }
+                for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
+                        visionOffset += tag.getTargetXDegrees();
+                }
 
             if (robotContainer.turret.turretPDF.error > 20 || robotContainer.turret.turretPDF.lastTargetPower > 0.3){
                 return 0;
@@ -52,29 +53,30 @@ public class LimeLight {
         return visionOffset;
     }
 
-    public boolean hiveNotTipped(){
+    public boolean hiveTipped(){
         if (pipelineInUse) {
-            return hiveNotTippedPipeline();
+            return hiveTippedPipeline();
         }
-        return hiveNotTippedNoPipeline();
+//        return hiveTippedNoPipeline();
+        return true;
     }
 
-    public boolean hiveNotTippedNoPipeline(){
+    public boolean hiveTippedNoPipeline(){
         if (hasResult()) {
             if (Status.alliance == Constants.Game.ALLIANCE.BLUE) {
                 for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
                     if (tag.getFiducialId() == 38 || tag.getFiducialId() == 39 || tag.getFiducialId() == 40 || tag.getFiducialId() == 41 || tag.getFiducialId() == 42 || tag.getFiducialId() == 43 || tag.getFiducialId() == 44 || tag.getFiducialId() == 45) {
-                        return true;
-                    } else {
                         return false;
+                    } else {
+                        return true;
                     }
                 }
             } else {
                 for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
                     if (tag.getFiducialId() == 38 || tag.getFiducialId() == 39 || tag.getFiducialId() == 40 || tag.getFiducialId() == 41 || tag.getFiducialId() == 42 || tag.getFiducialId() == 43 || tag.getFiducialId() == 44 || tag.getFiducialId() == 45) {
-                        return true;
-                    } else {
                         return false;
+                    } else {
+                        return true;
                     }
                 }
             }
@@ -82,9 +84,9 @@ public class LimeLight {
         return true;
     }
 
-    public boolean hiveNotTippedPipeline(){
+    public boolean hiveTippedPipeline(){
         if (hasResult()) {
-            return !result.getFiducialResults().isEmpty();
+            return result.getFiducialResults().isEmpty();
         }
         return true;
     }
