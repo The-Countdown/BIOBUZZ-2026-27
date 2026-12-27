@@ -173,11 +173,11 @@ public class Constants {
             MAX_ANGLE = 180,
             MIN_ANGLE = -180,
             SPEED_FACTOR = 0.9,
-            KP = 0.02,
+            KP = 0.01,
             KI = 0.0,
-            KD = 1.0,
-            KF = 0.1,
-            KVF = 65.0,
+            KD = 0.25,
+            KF = 0.05,
+            KVF = 17.5,
             TOLERANCE_DEGREES = 1.5,
             GEAR_SLOP = 0.5,
             TOLERANCE_TICKS = (TOLERANCE_DEGREES - GEAR_SLOP) / DEGREES_PER_TICK,
@@ -204,7 +204,7 @@ public class Constants {
     public static class Flywheel {
         public static double
             GEAR_RATIO = 3.0/4.0,
-            KP = 0.005,
+            KP = 0.08,
             KI = 0.0,
             KD = 0.0,
             KF = 1.08,
@@ -217,10 +217,10 @@ public class Constants {
         public static int
                 MAX_VELOCITY = 2680,
                 SPINUP_MS = 1500,
-                SHOOT_MS = 250;
+                SHOOT_MS = 350;
         public static double[]
-            SPEED_TABLE = {0.535, 0.55, 0.56, 0.58, 0.595, 0.675, 0.695},
-            SPEED_TABLE_DISTANCES = {90, 120, 135, 150, 185, 230, 250},
+            SPEED_TABLE = {0.90, 0.90, 0.91, 0.855, 0.865, 0.92, 0.95},
+            SPEED_TABLE_DISTANCES = {90, 110, 120, 135, 150, 167, 220},
             KF_TABLE = {1.09, 1.088, 1.088, 1.06, 1.045, 1.04, 1.035, 1.036, 1.04, 1.04},
             KF_POWER_TABLE = {0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75};
     }

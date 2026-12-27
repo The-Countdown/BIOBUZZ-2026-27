@@ -63,7 +63,8 @@ public class ThreeTip extends OpMode {
     // Poses
     private Pose
             start = poseFactory.of(38, 7, 180),
-            startPose = poseFactory.of(39, 9, 180),
+            startPose = poseFactory.of(40, 9, 180),
+            startPoseControl1 = poseFactory.of(40, 127.25, 90),
             beforeGarden = poseFactory.of(20, 7, 180),
             garden = poseFactory.of(10.5, 7, 180),
             shootAfterGarden = poseFactory.of(54, 9, 180),
@@ -146,7 +147,7 @@ public class ThreeTip extends OpMode {
     }
 
     public Path goToSecondFlowerAfterGarden() {
-        return Paths.curve(backUpFromFlower2, backUpFromFlower2Control1, goIntoTopFlower).constant(backUpFromFlower2.heading());
+        return Paths.curve(startPose, startPoseControl1, goIntoTopFlower).constant(goIntoTopFlower.heading());
     }
 
     public Path dontHitTheProbiscusOnTheFlower() {
@@ -346,7 +347,6 @@ public class ThreeTip extends OpMode {
                 break;
             case 2:
                 if (hasActionRun()) {
-                    robotContainer.proboscis.down();
                     follow(toGarden(), WAIT);
                 }
                 break;
@@ -395,7 +395,7 @@ public class ThreeTip extends OpMode {
                 break;
             case 11:
                 if (hasActionRun()) {
-                    follow(backUpFromTheTopFlower(), SHOOT_WAIT_TIME);
+                    follow(backUpFromTheTopFlower(), WAIT);
                 }
                 break;
             case 12:
@@ -445,40 +445,35 @@ public class ThreeTip extends OpMode {
                 }
                 break;
             case 21:
-                if (hasActionRun()){
-                    robotContainer.proboscis.up();
-                    incrementPathState();
-                }
-                break;
-            case 22:
                 if (hasActionRun()) {
+                    robotContainer.proboscis.up();
                         delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
                         follow(getReadyToGetTheBallsForAThreeTip(), WAIT);
                 }
                 break;
-            case 23:
+            case 22:
                 if (hasActionRun()){
                     follow(grabAllianceBalls(), 100);
                 }
                 break;
-            case 24:
+            case 23:
                 if (hasActionRun()){
                     delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
                     follow(shootathive(), WAIT);
                 }
                 break;
-            case 25:
+            case 24:
                 if (hasActionRun()){
                     delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
                     follow(flowerAfterShoot(), WAIT);
                 }
                 break;
-            case 26:
+            case 25:
                 if (hasActionRun()){
                     follow(park(), WAIT);
                 }
                 break;
-            case 27:
+            case 26:
                 robotContainer.proboscis.up();
                 robotContainer.wings.up();
                 robotContainer.tongue.down();

@@ -30,7 +30,7 @@ public class LimeLight {
 
     public double hiveTrackingOffset() {
         if (hasResult()){
-            if (result.getFiducialResults().size() >= 3) {
+//            if (result.getFiducialResults().size() >= 3) {
                 visionOffset = 0;
 
                 if (Status.currentY > 0){
@@ -48,7 +48,7 @@ public class LimeLight {
                 } else {
                     return robotContainer.turret.angleToMotor(visionOffset) - robotContainer.turret.turretPDF.error;
                 }
-            }
+//            }
         }
 
         return visionOffset;

@@ -346,7 +346,6 @@ public class LimeLightAuto extends OpMode {
                 break;
             case 2:
                 if (hasActionRun()) {
-                    robotContainer.proboscis.down();
                     follow(toGarden(), WAIT);
                 }
                 break;
@@ -400,7 +399,7 @@ public class LimeLightAuto extends OpMode {
                 break;
             case 11:
                 if (hasActionRun()) {
-                    follow(backUpFromTheTopFlower(), SHOOT_WAIT_TIME);
+                    follow(backUpFromTheTopFlower(), WAIT);
                 }
                 break;
             case 12:

@@ -25,7 +25,7 @@ public class Tongue extends RobotContainer.HardwareDevices{
 
     public void update(){
         if (robotContainer.driverController.rightBumper.isHeld()){
-            up();
+            tick();
         } else if (!Status.tongueDown) {
             down();
         }
