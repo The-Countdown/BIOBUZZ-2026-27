@@ -1,160 +1,193 @@
-//// Autonomous Package
-//package org.firstinspires.ftc.teamcode.opMode.auto;
-//
-//// Autonomous Imports
-//
-//import static com.pedropathing.api.Paths.curve;
-//import static com.pedropathing.api.Paths.line;
-//import static com.pedropathing.api.Paths.through;
-//import static com.pedropathing.ivy.Scheduler.schedule;
-//import static com.pedropathing.ivy.commands.Commands.instant;
-//import static com.pedropathing.ivy.commands.Commands.waitMs;
-//import static com.pedropathing.ivy.groups.Groups.sequential;
-//import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-//
-//import com.bylazar.configurables.annotations.Configurable;
-//import com.bylazar.telemetry.PanelsTelemetry;
-//import com.bylazar.telemetry.TelemetryManager;
-//import com.pedropathing.api.PoseFactory;
-//import com.pedropathing.follower.Follower;
-//import com.pedropathing.ivy.Command;
-//import com.pedropathing.ivy.Scheduler;
-//import com.pedropathing.math.Pose;
-//import com.pedropathing.paths.Path;
-//import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-//import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-//import com.qualcomm.robotcore.util.ElapsedTime;
-//
-//import org.firstinspires.ftc.teamcode.main.Constants;
-//import org.firstinspires.ftc.teamcode.main.RobotContainer;
-//import org.firstinspires.ftc.teamcode.main.Status;
-//import org.firstinspires.ftc.teamcode.pedroPathing.PedroPathingConstants;
-//
-//// Pedro Pathing Imports
-//// Panels Imports
-//// Our Imports
-//
-//@Autonomous
-//@Configurable // Allows you to configure in panels
-//public class Paths extends OpMode {
-//
-//    // Objects that need initialising
-//        private Follower follower;
-//        private TelemetryManager panelsTelemetry; // Panels Telemetry instance
-//        private final PoseFactory poseFactory = PoseFactory.degrees(); // Makes the creation of poses easier
-//        private RobotContainer robotContainer; // Robot container sets up all necessary hardware and software so that it can be immediately used in any code across the codebase without having to set it up in every file
-//
-//    // File Variables
-//        boolean holding = false;
-//        ElapsedTime pathTimer = new ElapsedTime();
-//        int pathNumber = 1;
-//
-//    // Poses
-//private Pose
-//    start = poseFactory.of(38, 7, 180),
-//    startPose = poseFactory.of(40, 9, 180),
-//    beforeGarden = poseFactory.of(20, 7, 180),
-//    garden = poseFactory.of(10.5, 7, 180),
-//    shootAfterGarden = poseFactory.of(30, 9, 180),
-//    shootAfterGardenControl1 = poseFactory.of(30, 127.25, 90),
-//    noHitHiveOnWayFromSideFlowerToShootingWithTheSideWithTheGarden = poseFactory.of(40, 9, 180),
-//    noHitHiveOnWayFromSideFlowerToShootingWithTheSideWithTheGardenControl1 = poseFactory.of(23, 23, 0),
-//    moveInFrontOfSideFlower = poseFactory.of(30, 47, -90),
-//    moveInFrontOfSideFlowerControl1 = poseFactory.of(20, 126, 0),
-//    intakeFromSideFlower = poseFactory.of(16, 48, -180),
-//    backAwayFromSideFlower = poseFactory.of(16.5, 48, -180),
-//    probiscusWillNotHitTheSideFlower = poseFactory.of(30, 50, -180),
-//    goToTheTopFlower = poseFactory.of(49, 126, 90),
-//    goToTheTopFlowerControl1 = poseFactory.of(30, 127.25, 90),
-//    goToTheTopFlowerControl2 = poseFactory.of(20, 127.25, 90),
-//    probiscisDoesNotHitFlower2 = poseFactory.of(49, 118, 90),
-//    goToTheTopFlower = poseFactory.of(50, 127.25, 90),
-//    intakeFromTheTopFlower = poseFactory.of(50, 126.5, 90),
-//    backUpFromTheTopFlowerFlower = poseFactory.of(50, 125, 90),
-//    backUpFromTheTopFlowerFlowerControl1 = poseFactory.of(18, 125.24, 180),
-//    putTheProbiscusUpInFrontOftheTOpFlower = poseFactory.of(50, 116, 90),
-//    grabTheBallsForAThreeTip = poseFactory.of(30, 71, 180),
-//    threeTipControl1 = poseFactory.of(30, 71, 0),
-//    lineUpToGrabBallsForThreeTip = poseFactory.of(10, 71, 180),
-//    almostPark = poseFactory.of(13, 118, 90),
-//    parkCenter = poseFactory.of(12, 120, 90),
-//    parkWall = poseFactory.of(12, 90, 90),
-//    startParkSide = poseFactory.of(35.3, 133, -90),
-//    startHiveSide = poseFactory.of(63, 7.5, 180),
-//    startForPushZaRobot = poseFactory.of(10.5, 52, -90);
-//
-//    // Action Creation
-//
-//    // Path methods
-//        private Path lineExample() {
-//            // Starts at one point and goes to the next in a straight line
-//            return line(startPose, startToScore).constant(startPose); // .constant means the heading will stay constant the whole time
-//        }
-//        private Path throughExample() {
-//            // Starts at one point and will pass through all the points on the path
-//            return through(startToScore, park, startPose).linear(startToScore, startPose); // .linear will make a linear interpolation of the two headings given to smoothly change throughout the path
-//        }
-//        private Path curveExample(){
-//            // Starts at one point and will travel to the final point curving towards all points in between
-//            return curve(startPose, startToScore, park).tangent(); // .tangent will make the robot follow the heading of the path that it is taking and ignore the headings of the points
-//        }
-//
-//
-//
-//    @Override
-//    public void init() { // runs when the init is pressed on the driver station
-//        try { // this prevents it from crashing because of an issue with robot container
-//            robotContainer = new RobotContainer(this);
-//        } catch (InterruptedException e) {
-//            throw new RuntimeException(e);
-//        }
-//
-//        robotContainer.init();
-//
-//        panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry(); // creates a new instance of panels
-//        Scheduler.reset(); // resets the command scheduler for the ivy follower
-//
-//        follower = PedroPathingConstants.create(hardwareMap);
-//        follower.setPose(startPose); // Sets the starting pose for the robot
-//        follower.update();
-//
-//        panelsTelemetry.debug("Status", "Initialized");
-//        panelsTelemetry.debug("Alliance", Status.alliance);
-//        panelsTelemetry.update(telemetry);
-//    }
-//
-//    @Override
-//    public void start() { // Runs when the start button is pressed on the driver station
-//        robotContainer.start(this, false);
-//    }
-//
-//    @Override
-//    public void loop() { // Runs constantly while the opmode is active
-//        follower.update(); // Updates that pathing follower to make the robot move in auto
-//        Scheduler.execute(); // Checks which command should be running right now in the list of your commands that you configured in the start function
-//
-//        robotContainer.update(Constants.System.OPMODE.AUTO); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
-//
-//        if (Math.abs(follower.tangentialVelocity()) < PedroPathingConstants.foresightConfig.velocityConstraint.get() && follower.distanceToEndpoint() < 4) {
-//
-//        }
-//
-//        // Log values to Panels and Driver Station
-//        panelsTelemetry.debug("Turret Target", robotContainer.turret.getTargetPosition());
-//        panelsTelemetry.debug("Turret Target Degrees", robotContainer.turret.getTargetPositionDegrees());
-//        panelsTelemetry.debug("Path Timer", pathTimer.milliseconds());
-//        panelsTelemetry.debug("Holding", holding);
-//        panelsTelemetry.debug("Path Number", pathNumber);
-//        panelsTelemetry.debug("X", follower.pose().x());
-//        panelsTelemetry.debug("Y", follower.pose().y());
-//        panelsTelemetry.debug("Heading", follower.pose().heading());
-//        panelsTelemetry.debug("Current Pose", Status.currentPose);
-//
-//        panelsTelemetry.addData("Follower Mode", follower.mode());
-//        panelsTelemetry.update(telemetry);
-//    }
-//    @Override
-//    public void stop() {
-//        blackboard.put("Robot Pose", Status.currentPose);
-//    }
-//}
+// Autonomous Package
+package org.firstinspires.ftc.teamcode.opMode.auto;
+
+import static com.pedropathing.api.Paths.curve;
+import static com.pedropathing.api.Paths.line;
+
+import com.pedropathing.follower.*;
+import com.pedropathing.api.*;
+import com.pedropathing.math.*;
+import com.pedropathing.paths.*;
+
+import org.firstinspires.ftc.teamcode.main.Constants;
+import com.bylazar.telemetry.TelemetryManager;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
+// Our Imports
+import org.firstinspires.ftc.teamcode.main.RobotContainer;
+import org.firstinspires.ftc.teamcode.main.Status;
+import org.firstinspires.ftc.teamcode.util.HelperFunctions;
+
+public class Paths {
+
+    // Objects that need initialising
+        private Follower follower;
+        private TelemetryManager panelsTelemetry; // Panels Telemetry instance
+        private final PoseFactory poseFactory = PoseFactory.degrees(); // Makes the creation of poses easier
+        private RobotContainer robotContainer; // Robot container sets up all necessary hardware and software so that it can be immediately used in any code across the codebase without having to set it up in every file
+
+    // File Variables
+        boolean holding = false;
+        ElapsedTime pathTimer = new ElapsedTime();
+        int pathNumber = 1;
+
+    // Poses
+private Pose
+    upHiveStart = poseFactory.of(38, 7, 180),
+    startParkSide = poseFactory.of(35.3, 133, 90),
+    startHiveSide = poseFactory.of(58.73, 133.4, 90),
+    startForPushZaRobot = poseFactory.of(10.5, 52, -90),
+    moveForPushZaRobot = poseFactory.of(13, 52, -90),
+    shootingUpHive = poseFactory.of(40, 9, 180),
+    beforeGarden = poseFactory.of(20, 7, 180),
+    garden = poseFactory.of(10.5, 7, 180),
+    hiveAllignmentLower = poseFactory.of(21.38, 119, 0),
+    frontSideFlower = poseFactory.of(36, 47, -90),
+    inSideFlower = poseFactory.of(16, 48, -180),
+    outSideFlower = poseFactory.of(16.5, 48, -180),
+    shootDownHive = poseFactory.of(49, 119, 90),
+    inTopFlower = poseFactory.of(50, 126.5, 90),
+    outTopFlower = poseFactory.of(50, 125, 90),
+    lineUpForAllianceBalls = poseFactory.of(30, 71, 180),
+    lineUpForAllianceBallsControl1 = poseFactory.of(21.38, 71, 0),
+    grabAllianceBalls = poseFactory.of(10, 71, 180),
+    parkCenter = poseFactory.of(12, 120, -90),
+    parkWall = poseFactory.of(12, 90, 90);
+
+    // Path methods
+    public Path UHS_SUH() {
+        return line(upHiveStart, shootingUpHive).constant(upHiveStart.heading());
+    }
+    public Path SUH_BG() {
+        return line(shootingUpHive, beforeGarden).constant(beforeGarden.heading());
+    }
+    public Path BG_G() {
+        return line(beforeGarden, garden).constant(garden.heading());
+    }
+    public Path G_SUH() {
+        return line(garden, shootingUpHive).constant(shootingUpHive.heading());
+    }
+    public Path G_FSF() {
+        return line(garden, frontSideFlower).constant(frontSideFlower.heading());
+    }
+    public Path SUH_FSF() {
+        return line(shootingUpHive, frontSideFlower).constant(frontSideFlower.heading());
+    }
+    public Path FSF_ISF() {
+        return line(frontSideFlower, inSideFlower).constant(inSideFlower.heading());
+    }
+    public Path ISF_OSF() {
+        return line(inSideFlower, outSideFlower).constant(outSideFlower.heading());
+    }
+    public Path OSF_ISF() {
+        return line(outSideFlower, inSideFlower).constant(inSideFlower.heading());
+    }
+    public Path FSF_SUH() {
+        return line(frontSideFlower, shootingUpHive).constant(shootingUpHive.heading());
+    }
+
+    public Path FSF_BG() {
+        return line(frontSideFlower, beforeGarden).constant(beforeGarden.heading());
+    }
+
+    public Path OSF_FSF() {
+        return line(outSideFlower, frontSideFlower).constant(frontSideFlower.heading());
+    }
+
+    public Path FSF_HAL() {
+        return line(frontSideFlower, hiveAllignmentLower).constant(hiveAllignmentLower.heading());
+    }
+
+    public Path HAL_SDH() {
+        return line(hiveAllignmentLower, shootDownHive).constant(shootDownHive.heading());
+    }
+
+    public Path SDH_ITF() {
+        return line(shootDownHive, inTopFlower).constant(inTopFlower.heading());
+    }
+
+    public Path ITF_OTF() {
+        return line(inTopFlower, outTopFlower).constant(outTopFlower.heading());
+    }
+
+    public Path OTF_ITF() {
+        return line(outTopFlower, inTopFlower).constant(inTopFlower.heading());
+    }
+
+    public Path OTF_SDH() {
+        return line(outTopFlower, shootDownHive).constant(shootDownHive.heading());
+    }
+
+    public Path SDH_PW() {
+        return line(shootDownHive, parkWall).constant(parkWall.heading());
+    }
+
+    public Path SDH_HAL() {
+        return line(shootDownHive, hiveAllignmentLower).constant(hiveAllignmentLower.heading());
+    }
+
+    public Path HAL_LUFAB() {
+        return curve(hiveAllignmentLower, lineUpForAllianceBallsControl1, lineUpForAllianceBalls).linear(hiveAllignmentLower, lineUpForAllianceBalls);
+    }
+
+    public Path LUFAB_GAB() {
+        return line(lineUpForAllianceBalls, grabAllianceBalls).constant(grabAllianceBalls.heading());
+    }
+
+    public Path GAB_LUFAB() {
+        return line(grabAllianceBalls, lineUpForAllianceBalls).constant(lineUpForAllianceBalls.heading());
+    }
+
+    public Path HAL_FSF() {
+        return line(hiveAllignmentLower, frontSideFlower).constant(frontSideFlower.heading());
+    }
+
+    public Path LUFAB_FSF() {
+        return line(lineUpForAllianceBalls, frontSideFlower).constant(frontSideFlower.heading());
+    }
+
+    public Path FSF_PC() {
+        return line(frontSideFlower, parkCenter).constant(parkCenter.heading());
+    }
+
+    public Path SFPZR_MFPZR() {
+        return line(startForPushZaRobot, moveForPushZaRobot).constant(moveForPushZaRobot.heading());
+    }
+
+    public Path MFPZR_PC() {
+        return line(moveForPushZaRobot, parkCenter).constant(parkCenter.heading());
+    }
+
+    public Path SHS_SDH() {
+        return line(startHiveSide, shootDownHive).constant(shootDownHive.heading());
+    }
+
+    public Path SPS_PW() {
+        return line(startParkSide, parkWall).constant(parkWall.heading());
+    }
+
+    public void init() { // runs when the init is pressed on the driver station
+        if (Status.alliance == Constants.Game.ALLIANCE.BLUE) {
+            upHiveStart = HelperFunctions.mirrorPoseAboutOrigin(upHiveStart);
+            startParkSide = HelperFunctions.mirrorPoseAboutOrigin(startParkSide);
+            beforeGarden = HelperFunctions.mirrorPoseAboutOrigin(beforeGarden);
+            garden = HelperFunctions.mirrorPoseAboutOrigin(garden);
+            startHiveSide = HelperFunctions.mirrorPoseAboutOrigin(startHiveSide);
+            startForPushZaRobot = HelperFunctions.mirrorPoseAboutOrigin(startForPushZaRobot);
+            moveForPushZaRobot = HelperFunctions.mirrorPoseAboutOrigin(moveForPushZaRobot);
+            shootingUpHive = HelperFunctions.mirrorPoseAboutOrigin(shootingUpHive);
+            hiveAllignmentLower = HelperFunctions.mirrorPoseAboutOrigin(hiveAllignmentLower);
+            frontSideFlower = HelperFunctions.mirrorPoseAboutOrigin(frontSideFlower);
+            inSideFlower = HelperFunctions.mirrorPoseAboutOrigin(inSideFlower);
+            outSideFlower = HelperFunctions.mirrorPoseAboutOrigin(outSideFlower);
+            shootDownHive = HelperFunctions.mirrorPoseAboutOrigin(shootDownHive);
+            inTopFlower = HelperFunctions.mirrorPoseAboutOrigin(inTopFlower);
+            outTopFlower = HelperFunctions.mirrorPoseAboutOrigin(outTopFlower);
+            lineUpForAllianceBalls = HelperFunctions.mirrorPoseAboutOrigin(lineUpForAllianceBalls);
+            lineUpForAllianceBallsControl1 = HelperFunctions.mirrorPoseAboutOrigin(lineUpForAllianceBallsControl1);
+            grabAllianceBalls = HelperFunctions.mirrorPoseAboutOrigin(grabAllianceBalls);
+            parkCenter = HelperFunctions.mirrorPoseAboutOrigin(parkCenter);
+            parkWall = HelperFunctions.mirrorPoseAboutOrigin(parkWall);
+        }
+    }
+}

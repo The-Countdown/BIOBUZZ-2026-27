@@ -40,6 +40,7 @@ import org.firstinspires.ftc.teamcode.hardware.LinkedMotors;
 import org.firstinspires.ftc.teamcode.hardware.LinkedServos;
 import org.firstinspires.ftc.teamcode.util.HelperFunctions;
 import org.firstinspires.ftc.teamcode.threadedPrograms.TelemetryLogger;
+import org.firstinspires.ftc.teamcode.opMode.auto.Paths;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -88,6 +89,7 @@ public class RobotContainer {
     public Wings wings;
     public LimeLight limeLight;
     public Proboscis proboscis;
+    public Paths paths;
     public double controlHubVoltage;
     public double expansionHubVoltage;
     public double controlHubCurrent;
@@ -239,6 +241,7 @@ public class RobotContainer {
         HardwareDevices.pinpoint.recalibrateIMU();
         HardwareDevices.pinpoint.resetPosAndIMU();
         HardwareDevices.limeLight.resetDeviceConfigurationForOpMode();
+        paths.init();
         for (LynxModule hub : HardwareDevices.allHubs) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }

@@ -81,7 +81,7 @@
 //          probiscisDoesNotHitFlower2 = poseFactory.of(49, 118, 90),
 //          goIntoTopFlower = poseFactory.of(51, 127.25, 90),
 //          jiggleTheTopFlower = poseFactory.of(51, 126.5, 90),
-//          backUpFromTheTopFlower = poseFactory.of(51, 125, 90),
+//          FSF_HAL = poseFactory.of(51, 125, 90),
 //          putTheProbiscusUp = poseFactory.of(51, 116, 90),
 //          almostPark = poseFactory.of(13, 118, 90),
 //          park = poseFactory.of(12, 120, 90);
@@ -184,7 +184,7 @@
 //        probiscisDoesNotHitFlower2 = HelperFunctions.scalePose(probiscisDoesNotHitFlower2, start);
 //        goIntoTopFlower = HelperFunctions.scalePose(goIntoTopFlower, start);
 //        jiggleTheTopFlower = HelperFunctions.scalePose(jiggleTheTopFlower, start);
-//        backUpFromTheTopFlower = HelperFunctions.scalePose(backUpFromTheTopFlower, start);
+//        FSF_HAL = HelperFunctions.scalePose(FSF_HAL, start);
 //        putTheProbiscusUp = HelperFunctions.scalePose(putTheProbiscusUp, start);
 //        almostPark = HelperFunctions.scalePose(almostPark, start);
 //        park = HelperFunctions.scalePose(park, start);
@@ -208,7 +208,7 @@
 //            probiscisDoesNotHitFlower2 = HelperFunctions.mirrorPoseAboutOrigin(probiscisDoesNotHitFlower2);
 //            goIntoTopFlower = HelperFunctions.mirrorPoseAboutOrigin(goIntoTopFlower);
 //            jiggleTheTopFlower = HelperFunctions.mirrorPoseAboutOrigin(jiggleTheTopFlower);
-//            backUpFromTheTopFlower = HelperFunctions.mirrorPoseAboutOrigin(backUpFromTheTopFlower);
+//            FSF_HAL = HelperFunctions.mirrorPoseAboutOrigin(FSF_HAL);
 //            putTheProbiscusUp = HelperFunctions.mirrorPoseAboutOrigin(putTheProbiscusUp);
 //            almostPark = HelperFunctions.mirrorPoseAboutOrigin(almostPark);
 //            park = HelperFunctions.mirrorPoseAboutOrigin(park);
