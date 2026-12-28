@@ -226,6 +226,7 @@ public class RobotContainer {
         proboscis = new Proboscis(this, HardwareDevices.proboscisServo);
         limeLight = new LimeLight(this, HardwareDevices.limeLight);
         drivetrain = new Drivetrain(this, HardwareDevices.leftFront, HardwareDevices.rightFront, HardwareDevices.leftBack, HardwareDevices.rightBack);
+        paths = new Paths();
 
         registerLoopTimer("teleOp");
         registerLoopTimer("pinpointUpdater");

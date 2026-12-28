@@ -32,7 +32,7 @@ public class Paths {
         int pathNumber = 1;
 
     // Poses
-private Pose
+public Pose
     upHiveStart = poseFactory.of(38, 7, 180),
     startParkSide = poseFactory.of(35.3, 133, 90),
     startHiveSide = poseFactory.of(58.73, 133.4, 90),
@@ -82,6 +82,9 @@ private Pose
     public Path OSF_ISF() {
         return line(outSideFlower, inSideFlower).constant(inSideFlower.heading());
     }
+    public Path ISF_FSF() {
+        return line(inSideFlower, frontSideFlower).constant(frontSideFlower.heading());
+    }
     public Path FSF_SUH() {
         return line(frontSideFlower, shootingUpHive).constant(shootingUpHive.heading());
     }
@@ -113,7 +116,9 @@ private Pose
     public Path OTF_ITF() {
         return line(outTopFlower, inTopFlower).constant(inTopFlower.heading());
     }
-
+    public Path ITF_SDH() {
+        return line(inTopFlower, shootDownHive).constant(shootDownHive.heading());
+    }
     public Path OTF_SDH() {
         return line(outTopFlower, shootDownHive).constant(shootDownHive.heading());
     }
@@ -140,6 +145,14 @@ private Pose
 
     public Path HAL_FSF() {
         return line(hiveAllignmentLower, frontSideFlower).constant(frontSideFlower.heading());
+    }
+
+    public Path LUFAB_HAL() {
+        return line(lineUpForAllianceBalls, hiveAllignmentLower).constant(hiveAllignmentLower.heading());
+    }
+
+    public Path HAL_PW() {
+        return line(hiveAllignmentLower, parkWall).constant(parkWall.heading());
     }
 
     public Path LUFAB_FSF() {

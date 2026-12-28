@@ -60,114 +60,6 @@ public class LimeLightAuto extends OpMode {
             SHOOT_WAIT_TIME = BEFORE_SHOOT_WAIT_TIME + Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS,
             INTAKE_WAIT_TIME = 200,
             WAIT = 50;
-    // Poses
-    private Pose
-            start = poseFactory.of(38, 7, 180),
-            startPose = poseFactory.of(39, 9, 180),
-            beforeGarden = poseFactory.of(20, 7, 180),
-            garden = poseFactory.of(10.5, 7, 180),
-            shootAfterGarden = poseFactory.of(54, 9, 180),
-            noHitHive = poseFactory.of(40, 9, 180),
-            noHitHiveControl1 = poseFactory.of(23, 23, 0),
-            moveInFrontOfFlower = poseFactory.of(30, 47, -90),
-            moveInFrontOfFlowerControl1 = poseFactory.of(20, 126, 0),
-            intakeFromFlowerPose = poseFactory.of(16, 48, -180),
-            backAwayFromFlower = poseFactory.of(16.5, 48, -180),
-            theProbiscusWillHitFlower = poseFactory.of(30, 50, -180),
-            goToTheFlowerAtTheTop = poseFactory.of(49, 126, 90),
-            goToTheFlowerAtTheTopControl1 = poseFactory.of(3.15, 84.37, 90),
-            probiscisDoesNotHitFlower2 = poseFactory.of(49, 118, 90),
-            goIntoTopFlower = poseFactory.of(51, 127.25, 90),
-            jiggleTheTopFlower = poseFactory.of(51, 126.5, 90),
-            backUpFromFlower2 = poseFactory.of(51, 125, 90),
-            backUpFromFlower2Control1 = poseFactory.of(18, 125.24, 180),
-            putTheProbiscusUp = poseFactory.of(51, 116, 90),
-            threeTip = poseFactory.of(30, 71, 180),
-            threeTipControl1 = poseFactory.of(30, 71, 0),
-            grabBallsForThreeTip = poseFactory.of(10, 71, 180),
-            almostPark = poseFactory.of(13, 118, 90),
-            park = poseFactory.of(12, 120, 90);
-
-
-    public Path startPath() {
-        return Paths.line(start, startPose).constant(start.heading());
-    }
-
-    public Path flowerAfterShoot() {
-        return Paths.line(probiscisDoesNotHitFlower2, moveInFrontOfFlower).constant(moveInFrontOfFlower.heading());
-    }
-
-    public Path intakeFromFlower() {
-        return Paths.line(moveInFrontOfFlower, intakeFromFlowerPose).constant(intakeFromFlowerPose.heading());
-    }
-
-    public Path backAwayFromTheFlower() {
-        return Paths.line(intakeFromFlowerPose, backAwayFromFlower).constant(backAwayFromFlower.heading());
-    }
-
-    public Path putProbiscusUp() {
-        return Paths.line(backAwayFromFlower, putTheProbiscusUp).constant(putTheProbiscusUp.heading());
-    }
-
-    public Path shootathive() {
-        return Paths.curve(theProbiscusWillHitFlower, noHitHiveControl1, noHitHive).constant(noHitHive.heading());
-    }
-    public Path dontHitTheHiveWithThreeTip() {
-        return Paths.curve(threeTip, noHitHiveControl1, noHitHive).constant(noHitHive.heading());
-    }
-
-
-    public Path dontPinchTheBalls() {
-        return Paths.line(noHitHive, beforeGarden).constant(beforeGarden.heading());
-    }
-
-    public Path toGarden() {
-        return Paths.line(beforeGarden, garden).constant(garden.heading());
-    }
-
-    public Path hiveCheck() {
-        return Paths.line(garden, startPose).constant(startPose.heading());
-    }
-
-    public Path goToSecondFlowerToShoot() {
-        return Paths.curve(noHitHive, goToTheFlowerAtTheTopControl1, goToTheFlowerAtTheTop).linear(noHitHive, goToTheFlowerAtTheTop);
-    }
-
-    public Path intakeFromFlowerAtTheTop() {
-        return Paths.line(goToTheFlowerAtTheTop, goIntoTopFlower).constant(goIntoTopFlower.heading());
-    }
-
-    public Path backUpFromTheTopFlower() {
-        return Paths.line(goIntoTopFlower, jiggleTheTopFlower).constant(jiggleTheTopFlower.heading());
-    }
-
-    public Path goToBeforeGardenAfterSecondFlower() {
-        return Paths.curve(goIntoTopFlower, backUpFromFlower2Control1, backUpFromFlower2).constant(backUpFromFlower2.heading());
-    }
-
-    public Path goToSecondFlowerAfterGarden() {
-        return Paths.curve(backUpFromFlower2, backUpFromFlower2Control1, goIntoTopFlower).constant(backUpFromFlower2.heading());
-    }
-
-    public Path dontHitTheProbiscusOnTheFlower() {
-        return Paths.line(jiggleTheTopFlower, probiscisDoesNotHitFlower2).constant(probiscisDoesNotHitFlower2.heading());
-    }
-
-    public Path getReadyToGetTheBallsForAThreeTip() {
-        return Paths.line(noHitHive, threeTip).constant(threeTip.heading());
-    }
-
-    public Path grabAllianceBalls() {
-        return Paths.line(threeTip, grabBallsForThreeTip).constant(grabBallsForThreeTip.heading());
-    }
-
-    public Path backUpFromGrabbingTheAllianceBalls() {
-        return Paths.line(grabBallsForThreeTip, threeTip).constant(grabBallsForThreeTip.heading());
-    }
-
-    public Path park() {
-        return Paths.line(putTheProbiscusUp, park).constant(park.heading());
-    }
 
     @Override
     public void init() { // runs when the init is pressed on the driver station
@@ -177,67 +69,13 @@ public class LimeLightAuto extends OpMode {
             throw new RuntimeException(e);
         }
 
-        start = HelperFunctions.scalePose(start, start);
-        startPose = HelperFunctions.scalePose(startPose, start);
-        beforeGarden = HelperFunctions.scalePose(beforeGarden, start);
-        garden = HelperFunctions.scalePose(garden, start);
-        noHitHive = HelperFunctions.scalePose(noHitHive, start);
-        noHitHiveControl1 = HelperFunctions.scalePose(noHitHiveControl1, start);
-        shootAfterGarden = HelperFunctions.scalePose(shootAfterGarden, start);
-        moveInFrontOfFlower = HelperFunctions.scalePose(moveInFrontOfFlower, start);
-        moveInFrontOfFlowerControl1 = HelperFunctions.scalePose(moveInFrontOfFlowerControl1, start);
-        intakeFromFlowerPose = HelperFunctions.scalePose(intakeFromFlowerPose, start);
-        threeTip = HelperFunctions.scalePose(threeTip, start);
-        threeTipControl1 = HelperFunctions.scalePose(threeTipControl1, start);
-        grabBallsForThreeTip = HelperFunctions.scalePose(grabBallsForThreeTip, start);
-        backAwayFromFlower = HelperFunctions.scalePose(backAwayFromFlower, start);
-        backUpFromFlower2Control1 = HelperFunctions.scalePose(backUpFromFlower2Control1, start);
-        goToTheFlowerAtTheTop = HelperFunctions.scalePose(goToTheFlowerAtTheTop, start);
-        goToTheFlowerAtTheTopControl1 = HelperFunctions.scalePose(goToTheFlowerAtTheTopControl1, start);
-        theProbiscusWillHitFlower = HelperFunctions.scalePose(theProbiscusWillHitFlower, start);
-        probiscisDoesNotHitFlower2 = HelperFunctions.scalePose(probiscisDoesNotHitFlower2, start);
-        goIntoTopFlower = HelperFunctions.scalePose(goIntoTopFlower, start);
-        jiggleTheTopFlower = HelperFunctions.scalePose(jiggleTheTopFlower, start);
-        backUpFromFlower2 = HelperFunctions.scalePose(backUpFromFlower2, start);
-        putTheProbiscusUp = HelperFunctions.scalePose(putTheProbiscusUp, start);
-        almostPark = HelperFunctions.scalePose(almostPark, start);
-        park = HelperFunctions.scalePose(park, start);
-
-        if (Status.alliance == Constants.Game.ALLIANCE.BLUE) {
-            start = HelperFunctions.mirrorPoseAboutOrigin(start);
-            startPose = HelperFunctions.mirrorPoseAboutOrigin(startPose);
-            beforeGarden = HelperFunctions.mirrorPoseAboutOrigin(beforeGarden);
-            garden = HelperFunctions.mirrorPoseAboutOrigin(garden);
-            shootAfterGarden = HelperFunctions.mirrorPoseAboutOrigin(shootAfterGarden);
-            noHitHive = HelperFunctions.mirrorPoseAboutOrigin(noHitHive);
-            noHitHiveControl1 = HelperFunctions.mirrorPoseAboutOrigin(noHitHiveControl1);
-            moveInFrontOfFlower = HelperFunctions.mirrorPoseAboutOrigin(moveInFrontOfFlower);
-            moveInFrontOfFlowerControl1 = HelperFunctions.mirrorPoseAboutOrigin(moveInFrontOfFlowerControl1);
-            intakeFromFlowerPose = HelperFunctions.mirrorPoseAboutOrigin(intakeFromFlowerPose);
-            threeTip = HelperFunctions.mirrorPoseAboutOrigin(threeTip);
-            threeTipControl1 = HelperFunctions.mirrorPoseAboutOrigin(threeTipControl1);
-            grabBallsForThreeTip = HelperFunctions.mirrorPoseAboutOrigin(grabBallsForThreeTip);
-            backAwayFromFlower = HelperFunctions.mirrorPoseAboutOrigin(backAwayFromFlower);
-            backUpFromFlower2Control1 = HelperFunctions.mirrorPoseAboutOrigin(backUpFromFlower2Control1);
-            theProbiscusWillHitFlower = HelperFunctions.mirrorPoseAboutOrigin(theProbiscusWillHitFlower);
-            goToTheFlowerAtTheTop = HelperFunctions.mirrorPoseAboutOrigin(goToTheFlowerAtTheTop);
-            goToTheFlowerAtTheTopControl1 = HelperFunctions.mirrorPoseAboutOrigin(goToTheFlowerAtTheTopControl1);
-            probiscisDoesNotHitFlower2 = HelperFunctions.mirrorPoseAboutOrigin(probiscisDoesNotHitFlower2);
-            goIntoTopFlower = HelperFunctions.mirrorPoseAboutOrigin(goIntoTopFlower);
-            jiggleTheTopFlower = HelperFunctions.mirrorPoseAboutOrigin(jiggleTheTopFlower);
-            backUpFromFlower2 = HelperFunctions.mirrorPoseAboutOrigin(backUpFromFlower2);
-            putTheProbiscusUp = HelperFunctions.mirrorPoseAboutOrigin(putTheProbiscusUp);
-            almostPark = HelperFunctions.mirrorPoseAboutOrigin(almostPark);
-            park = HelperFunctions.mirrorPoseAboutOrigin(park);
-        }
-
         robotContainer.init();
 
         panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry(); // creates a new instance of panels
         Scheduler.reset(); // resets the command scheduler for the ivy follower
 
         follower = PedroPathingConstants.create(hardwareMap);
-        follower.setPose(start); // Sets the starting pose for the robot
+        follower.setPose(robotContainer.paths.upHiveStart); // Sets the starting pose for the robot
         follower.update();
 
         panelsTelemetry.addData("Status", "Initialized");
@@ -247,7 +85,7 @@ public class LimeLightAuto extends OpMode {
 
     @Override
     public void start() { // Runs when the start button is pressed on the driver station
-        follower.setPose(start);
+        follower.setPose(robotContainer.paths.upHiveStart);
         robotContainer.start(this, false);
         RobotContainer.HardwareDevices.turretMotor.setPower(0);
         pathTimer.reset();
@@ -258,7 +96,7 @@ public class LimeLightAuto extends OpMode {
     public void loop() { // Runs constantly while the opmode is active
         follower.update(); // Updates that pathing follower to make the robot move in auto
 
-        scaledPose = HelperFunctions.scalePose(follower.pose(), start);
+        scaledPose = HelperFunctions.scalePose(follower.pose(), robotContainer.paths.upHiveStart);
         robotContainer.positionProvider.updateWithPose2D(HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.RADIANS, (follower.pose().heading()))));
         robotContainer.positionProvider.updateGoalPose();
         robotContainer.update(Constants.System.OPMODE.AUTO); // This will update all subsystems of the robot that need functions running in loop such as tracking the goal
@@ -335,216 +173,304 @@ public class LimeLightAuto extends OpMode {
                     Status.flywheelToggle = true;
                     actionRun = true;
 
-                    follow(startPath(), START_WAIT_TIME);
+                    follow(robotContainer.paths.UHS_SUH(), START_WAIT_TIME);
                 }
                 break;
             case 1:
                 if (hasActionRun()) {
                     delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                    follow(dontPinchTheBalls(), SHOOT_WAIT_TIME);
+                    follow(robotContainer.paths.SUH_BG(), SHOOT_WAIT_TIME);
                 }
                 break;
             case 2:
                 if (hasActionRun()) {
-                    follow(toGarden(), WAIT);
+                    follow(robotContainer.paths.BG_G(), 100);
                 }
                 break;
             case 3:
                 if (hasActionRun()) {
-                    follow(hiveCheck(), WAIT);
+                    follow(robotContainer.paths.G_SUH(), 2500);
                 }
                 break;
             case 4:
-                if (hasActionRun() && pathTimer.milliseconds() > 3000) {
-                    if (!robotContainer.limeLight.hiveTipped()) {
-                        follow(flowerAfterShoot(), WAIT);
-                        pathState = 28;
+                if (hasActionRun()) {
+                    if (robotContainer.limeLight.hiveTipped()) {
+                        follow(robotContainer.paths.SUH_FSF(), WAIT);
                     } else {
-                        follow(goToSecondFlowerAfterGarden(), WAIT);
+                        delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                        follow(robotContainer.paths.SUH_FSF(), SHOOT_WAIT_TIME, 32);
                     }
                 }
                 break;
             case 5:
                 if (hasActionRun()) {
-                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                    follow(dontHitTheProbiscusOnTheFlower(), WAIT);
+                    follow(robotContainer.paths.FSF_HAL(), 0);
                 }
                 break;
             case 6:
                 if (hasActionRun()) {
-                    robotContainer.proboscis.down();
-                    follow(intakeFromFlowerAtTheTop(), WAIT);
+                    follow(robotContainer.paths.HAL_SDH(), WAIT);
                 }
                 break;
             case 7:
                 if (hasActionRun()) {
-                    follow(backUpFromTheTopFlower(), WAIT);
+                    robotContainer.proboscis.down();
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(robotContainer.paths.SDH_ITF(), SHOOT_WAIT_TIME);
                 }
                 break;
             case 8:
                 if (hasActionRun()) {
-                    robotContainer.proboscis.down();
-                    follow(intakeFromFlowerAtTheTop(), WAIT);
+                    follow(robotContainer.paths.OTF_ITF(), WAIT);
                 }
                 break;
             case 9:
                 if (hasActionRun()) {
-                    follow(backUpFromTheTopFlower(), WAIT);
+                    follow(robotContainer.paths.ITF_OTF(), WAIT);
                 }
                 break;
             case 10:
                 if (hasActionRun()) {
-                    follow(intakeFromFlowerAtTheTop(), 600);
+                    follow(robotContainer.paths.OTF_ITF(), WAIT);
                 }
                 break;
             case 11:
                 if (hasActionRun()) {
-                    follow(backUpFromTheTopFlower(), WAIT);
+                    follow(robotContainer.paths.ITF_OTF(), WAIT);
                 }
                 break;
             case 12:
                 if (hasActionRun()) {
-                    follow(dontHitTheProbiscusOnTheFlower(), WAIT);
+                    follow(robotContainer.paths.OTF_ITF(), 600);
                 }
+                break;
             case 13:
+                if (hasActionRun()) {
+                    follow(robotContainer.paths.ITF_SDH(), WAIT);
+                }
+            case 14:
                 if (hasActionRun()) {
                     robotContainer.proboscis.up();
                     delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                    follow(flowerAfterShoot(), SHOOT_WAIT_TIME);
-                }
-                break;
-            case 14:
-                if (hasActionRun()) {
-                    robotContainer.proboscis.down();
-                    follow(intakeFromFlower(), WAIT);
+                    follow(robotContainer.paths.SDH_HAL(), 3000);
                 }
                 break;
             case 15:
                 if (hasActionRun()) {
-                    follow(backAwayFromTheFlower(), WAIT);
+                    if (robotContainer.limeLight.hiveTipped()) {
+                        follow(robotContainer.paths.HAL_LUFAB(), WAIT);
+                    } else {
+                        follow(robotContainer.paths.HAL_LUFAB(), WAIT, 51);
+                    }
                 }
                 break;
             case 16:
                 if (hasActionRun()) {
-                    follow(intakeFromFlowerAtTheTop(), WAIT);
+                    follow(robotContainer.paths.LUFAB_GAB(), WAIT);
                 }
                 break;
             case 17:
                 if (hasActionRun()) {
-                    follow(backUpFromTheTopFlower(), WAIT);
+                    follow(robotContainer.paths.GAB_LUFAB(), INTAKE_WAIT_TIME);
                 }
                 break;
             case 18:
                 if (hasActionRun()) {
-                    follow(intakeFromFlower(), 500);
+                    follow(robotContainer.paths.LUFAB_FSF(), WAIT);
                 }
                 break;
             case 19:
                 if (hasActionRun()) {
-                    follow(backAwayFromTheFlower(), WAIT);
-                }
-            case 20:
-                if (hasActionRun()) {
-                    follow(putProbiscusUp(), WAIT);
+                    follow(robotContainer.paths.FSF_SUH(), 0);
                 }
                 break;
+            case 20:
+                if (hasActionRun()) {
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(robotContainer.paths.SUH_FSF(), SHOOT_WAIT_TIME);
+                }
             case 21:
-                if (hasActionRun()){
-                    robotContainer.proboscis.up();
-                    follow(shootathive(), WAIT);
+                if (hasActionRun()) {
+                    robotContainer.proboscis.down();
+                    follow(robotContainer.paths.FSF_ISF(), INTAKE_WAIT_TIME);
                 }
                 break;
             case 22:
                 if (hasActionRun()) {
-                    if (!robotContainer.limeLight.hiveTipped() ){
-                        delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                        follow(getReadyToGetTheBallsForAThreeTip(), WAIT);
-                    } else {
-                        follow(goToSecondFlowerAfterGarden(), WAIT, 26);
-                    }
+                    follow(robotContainer.paths.ISF_OSF(), WAIT);
                 }
                 break;
             case 23:
                 if (hasActionRun()){
-                    follow(grabAllianceBalls(), 100);
+                    follow(robotContainer.paths.OSF_ISF(), WAIT);
                 }
                 break;
             case 24:
                 if (hasActionRun()){
-                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                    follow(shootathive(), WAIT);
+                    follow(robotContainer.paths.ISF_OSF(), WAIT);
                 }
                 break;
             case 25:
                 if (hasActionRun()){
-                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                    follow(flowerAfterShoot(), WAIT);
+                    follow(robotContainer.paths.OSF_ISF(), WAIT);
                 }
                 break;
             case 26:
                 if (hasActionRun()){
-                    follow(park(), WAIT);
+                    follow(robotContainer.paths.ISF_OSF(), WAIT);
                 }
                 break;
             case 27:
                 if (hasActionRun()){
-                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                    follow(park(), WAIT, 38);
+                    follow(robotContainer.paths.OSF_ISF(), 600);
                 }
                 break;
             case 28:
-                if (hasActionRun()) {
-                    robotContainer.proboscis.down();
-                    follow(intakeFromFlower(), WAIT);
+                if (hasActionRun()){
+                    follow(robotContainer.paths.ISF_FSF(), WAIT);
                 }
                 break;
             case 29:
-                if (hasActionRun()) {
-                    follow(backAwayFromTheFlower(), WAIT);
+                if (hasActionRun()){
+                    robotContainer.proboscis.up();
+                    follow(robotContainer.paths.FSF_SUH(), INTAKE_WAIT_TIME);
                 }
                 break;
             case 30:
-                if (hasActionRun()) {
-                    follow(intakeFromFlowerAtTheTop(), WAIT);
+                if (hasActionRun()){
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(robotContainer.paths.SUH_FSF(), SHOOT_WAIT_TIME);
                 }
                 break;
             case 31:
-                if (hasActionRun()) {
-                    follow(backUpFromTheTopFlower(), WAIT);
+                if (hasActionRun()){
+                    follow(robotContainer.paths.FSF_PC(), WAIT, 55);
                 }
                 break;
             case 32:
                 if (hasActionRun()) {
-                    follow(intakeFromFlower(), 500);
+                    robotContainer.proboscis.down();
+                    follow(robotContainer.paths.FSF_ISF(), INTAKE_WAIT_TIME);
                 }
                 break;
             case 33:
                 if (hasActionRun()) {
-                    follow(backAwayFromTheFlower(), WAIT);
+                    follow(robotContainer.paths.ISF_OSF(), WAIT);
                 }
+                break;
             case 34:
-                if (hasActionRun()) {
-                    follow(putProbiscusUp(), WAIT);
+                if (hasActionRun()){
+                    follow(robotContainer.paths.OSF_ISF(), WAIT);
                 }
+                break;
             case 35:
-                if (hasActionRun()) {
-                    robotContainer.proboscis.up();
-                    follow(shootathive(), WAIT);
+                if (hasActionRun()){
+                    follow(robotContainer.paths.ISF_OSF(), WAIT);
                 }
                 break;
             case 36:
-                if (hasActionRun()) {
-                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                    follow(flowerAfterShoot(), WAIT);
+                if (hasActionRun()){
+                    follow(robotContainer.paths.OSF_ISF(), WAIT);
                 }
                 break;
             case 37:
-                if (holding && !actionRun){
-                    follow(park(), 0);
-                    incrementPathState();
+                if (hasActionRun()){
+                    follow(robotContainer.paths.ISF_OSF(), WAIT);
                 }
                 break;
             case 38:
+                if (hasActionRun()){
+                    follow(robotContainer.paths.OSF_ISF(), 600);
+                }
+                break;
+            case 39:
+                if (hasActionRun()){
+                    follow(robotContainer.paths.ISF_FSF(), WAIT);
+                }
+                break;
+            case 40:
+                if (hasActionRun()){
+                    robotContainer.proboscis.up();
+                    follow(robotContainer.paths.FSF_HAL(), INTAKE_WAIT_TIME);
+                }
+                break;
+            case 41:
+                if (hasActionRun()){
+                    follow(robotContainer.paths.HAL_SDH(), 0);
+                }
+                break;
+            case 42:
+                if (hasActionRun()){
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(robotContainer.paths.SDH_ITF(), SHOOT_WAIT_TIME);
+                }
+                break;
+            case 43:
+                if (hasActionRun()) {
+                    follow(robotContainer.paths.OTF_ITF(), WAIT);
+                }
+                break;
+            case 44:
+                if (hasActionRun()) {
+                    follow(robotContainer.paths.ITF_OTF(), WAIT);
+                }
+                break;
+            case 45:
+                if (hasActionRun()) {
+                    follow(robotContainer.paths.OTF_ITF(), WAIT);
+                }
+                break;
+            case 46:
+                if (hasActionRun()) {
+                    follow(robotContainer.paths.ITF_OTF(), WAIT);
+                }
+                break;
+            case 47:
+                if (hasActionRun()) {
+                    follow(robotContainer.paths.OTF_ITF(), 600);
+                }
+                break;
+            case 48:
+                if (hasActionRun()) {
+                    follow(robotContainer.paths.ITF_SDH(), WAIT);
+                }
+            case 49:
+                if (hasActionRun()) {
+                    robotContainer.proboscis.up();
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(robotContainer.paths.SDH_HAL(), SHOOT_WAIT_TIME);
+                }
+                break;
+            case 50:
+                if (hasActionRun()){
+                    if (robotContainer.limeLight.hiveTipped())
+                        follow(robotContainer.paths.HAL_PW(), WAIT, 55);
+                } else {
+                    follow(robotContainer.paths.HAL_LUFAB(), WAIT);
+                }
+                break;
+            case 51:
+                if (hasActionRun()){
+                    follow(robotContainer.paths.LUFAB_GAB(), WAIT);
+                }
+                break;
+            case 52:
+                if (hasActionRun()){
+                    follow(robotContainer.paths.GAB_LUFAB(), WAIT);
+                }
+                break;
+            case 53:
+                if (hasActionRun()){
+                    follow(robotContainer.paths.LUFAB_HAL(), WAIT);
+                }
+                break;
+            case 54:
+                if (hasActionRun()){
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(robotContainer.paths.HAL_PW(), SHOOT_WAIT_TIME);
+                }
+                break;
+            case 55:
                 robotContainer.proboscis.up();
                 robotContainer.wings.up();
                 robotContainer.tongue.down();
@@ -624,7 +550,7 @@ public class LimeLightAuto extends OpMode {
 
     @Override
     public void stop() {
-        Pose scaledPose = HelperFunctions.scalePose(follower.pose(), start);
+        Pose scaledPose = HelperFunctions.scalePose(follower.pose(), robotContainer.paths.upHiveStart);
         blackboard.put("Robot Pose", HelperFunctions.pedroPathingToAudienceOrigin(new Pose2D(DistanceUnit.INCH, scaledPose.x(), scaledPose.y(), AngleUnit.RADIANS, (scaledPose.heading()))));
     }
 }
