@@ -18,6 +18,8 @@ public class LimeLight {
         this.robotContainer = robotContainer;
         this.limelight = limelight;
         this.pipelineInUse = false;
+        this.result = null;
+        this.visionOffset = 0;
     }
 
     public void update() {
@@ -25,30 +27,35 @@ public class LimeLight {
     }
 
     public boolean hasResult() {
-        return result.isValid();
+        if(result != null){
+            return result.isValid();
+        } else {
+            return false;
+        }
     }
 
     public double hiveTrackingOffset() {
         if (hasResult()){
-//            if (result.getFiducialResults().size() >= 3) {
+            if (result.getFiducialResults().size() >= 3) {
                 visionOffset = 0;
 
-//                if (Status.currentY > 0){
-//                    result.getFiducialResults().removeIf(tag -> tag.getFiducialId() == 30 || tag.getFiducialId() == 31 || tag.getFiducialId() == 32 || tag.getFiducialId() == 33 || tag.getFiducialId() == 42 || tag.getFiducialId() == 43 || tag.getFiducialId() == 44 || tag.getFiducialId() == 45);
-//                } else {
-//                    result.getFiducialResults().removeIf(tag -> tag.getFiducialId() == 34 || tag.getFiducialId() == 35 || tag.getFiducialId() == 36 || tag.getFiducialId() == 37 || tag.getFiducialId() == 38 || tag.getFiducialId() == 39 || tag.getFiducialId() == 40 || tag.getFiducialId() == 41);
+                if (Status.currentY > 0) {
+                    result.getFiducialResults().removeIf(tag -> tag.getFiducialId() == 30 || tag.getFiducialId() == 31 || tag.getFiducialId() == 32 || tag.getFiducialId() == 33 || tag.getFiducialId() == 42 || tag.getFiducialId() == 43 || tag.getFiducialId() == 44 || tag.getFiducialId() == 45);
+                } else {
+                    result.getFiducialResults().removeIf(tag -> tag.getFiducialId() == 34 || tag.getFiducialId() == 35 || tag.getFiducialId() == 36 || tag.getFiducialId() == 37 || tag.getFiducialId() == 38 || tag.getFiducialId() == 39 || tag.getFiducialId() == 40 || tag.getFiducialId() == 41);
+                }
+//                for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
+//                        visionOffset += tag.getTargetXDegrees();
 //                }
 
-                for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
-                        visionOffset += tag.getTargetXDegrees();
-                }
+                visionOffset = result.getTx();
 
-                if(robotContainer.turret.turretPDF.error > 20){
+                if (robotContainer.turret.turretPDF.error > 20) {
                     return 0;
                 } else {
                     return robotContainer.turret.angleToMotor(visionOffset) - robotContainer.turret.turretPDF.error;
                 }
-//            }
+            }
         }
 
         return visionOffset;
