@@ -51,7 +51,7 @@ public class Turret extends RobotContainer.HardwareDevices {
             Status.turretZeroOffset += errorTicks - Math.min(((angleToMotor(Math.signum(errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE * errorTicks)) / 10), Math.signum(errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE);
         }
 
-        turretAngleOffset += robotContainer.limeLight.hiveTrackingOffset();
+//        turretAngleOffset += robotContainer.limeLight.hiveTrackingOffset();
 
         if (Status.currentY < 0) {
             goalAngle = 180;

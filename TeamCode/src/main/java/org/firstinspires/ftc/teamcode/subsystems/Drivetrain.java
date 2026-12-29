@@ -77,7 +77,7 @@ public class Drivetrain {
 
         double current = getCurrent();
         double currentMultiplier = current > 15 ? 14/current : 1;
-        double voltageMultiplier = robotContainer.controlHubVoltage < 11.5 ? 12 / robotContainer.controlHubVoltage: 1;
+        double voltageMultiplier = 1; //robotContainer.controlHubVoltage < 11.5 ? 12 / robotContainer.controlHubVoltage: 1;
         y = -joystickScaler(robotContainer.driverController.leftStickY()) * currentMultiplier * voltageMultiplier;
         x = -joystickScaler(robotContainer.driverController.leftStickX()) * currentMultiplier * voltageMultiplier;
         rx = -(joystickRotationScaler(robotContainer.driverController.rightStickX()) * currentMultiplier * voltageMultiplier) * Constants.Control.ROTATION_SCALER;

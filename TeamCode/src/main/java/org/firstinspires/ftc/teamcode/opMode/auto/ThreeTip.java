@@ -173,12 +173,12 @@ public class ThreeTip extends OpMode {
                     Status.flywheelToggle = true;
                     actionRun = true;
 
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
                     follow(robotContainer.paths.UHS_SUH(), START_WAIT_TIME);
                 }
                 break;
             case 1:
                 if (hasActionRun()) {
-                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
                     follow(robotContainer.paths.SUH_BG(), SHOOT_WAIT_TIME);
                 }
                 break;
