@@ -31,6 +31,11 @@ public class TelemetryLogger extends Thread {
         if (!enabled) {
             return;
         }
+        try{
+            Thread.sleep(1000);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
         while (Status.opModeIsActive) {
             CURRENT_LOOP_TIME_MS = robotContainer.updateLoopTime("telemetryLogger");
             CURRENT_LOOP_TIME_AVG_MS = robotContainer.getRollingAverageLoopTime("telemetryLogger");

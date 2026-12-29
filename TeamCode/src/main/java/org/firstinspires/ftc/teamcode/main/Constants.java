@@ -61,7 +61,7 @@ public class Constants {
     public static class System {
         public static final int
             LOOP_AVERAGE_WINDOW_SIZE = 30,
-            TELEMETRY_UPDATE_INTERVAL_MS = 150,
+            TELEMETRY_UPDATE_INTERVAL_MS = 0,
             TELEMETRY_COMP_UPDATE_INTERVAL_MS = 750,
             PINPOINT_UPDATE_DELAY_MS = 50;
         public static final double
@@ -173,20 +173,21 @@ public class Constants {
             MAX_ANGLE = 180,
             MIN_ANGLE = -180,
             SPEED_FACTOR = 0.9,
-            KP = 0.02,
+            KP = 0.01,
             KI = 0.0,
-            KD = 1.0,
-            KF = 0.1,
-            KVF = 65.0,
-            TOLERANCE_DEGREES = 3,
+            KD = 0.25,
+            KF = 0.05,
+            KVF = 17.5,
+            TOLERANCE_DEGREES = 1.5,
             GEAR_SLOP = 0.5,
             TOLERANCE_TICKS = (TOLERANCE_DEGREES - GEAR_SLOP) / DEGREES_PER_TICK,
             GOAL_SHIFT_X = 0,
             GOAL_SHIFT_Y = 0,
             X_VELOCITY_MULTIPLIER = 0.75,
             Y_VELOCITY_MULTIPLIER = 0.75,
-            GOAL_SHIFT_AMPLITUDE = 10,
-            Y_THRESHOLD = 36 * 2.54,
+            GOAL_SHIFT_X_AMPLITUDE = 10,
+            GOAL_SHIFT_Y_AMPLITUDE = 10,
+            Y_THRESHOLD = 180,
             X_THRESHOLD = 180,
             ABSOLUTE_ENCODER_DEGREE_VARIANCE = 3.6 / 2.0,
             ABSOLUTE_ENCODER_OFFSET = -(ABSOLUTE_ENCODER_DEGREE_VARIANCE - 7.56);
@@ -201,10 +202,18 @@ public class Constants {
     }
 
     @Configurable
+    public static class Hood {
+        public static double[] POSITION_TABLE = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+        public static double
+            MIN_SERVO = 0,
+            MAX_SERVO = 1;
+    }
+
+    @Configurable
     public static class Flywheel {
         public static double
             GEAR_RATIO = 3.0/4.0,
-            KP = 0.03,
+            KP = 0.08,
             KI = 0.0,
             KD = 0.0,
             KF = 1.08,
@@ -215,13 +224,13 @@ public class Constants {
             DESIRED_MAX_HEIGHT = 0.0,
             POWER_VELOCITY_MULTIPLIER = 0;
         public static int
-                MAX_VELOCITY = 1900,
+                MAX_VELOCITY = 2680,
                 SPINUP_MS = 1500,
-                SHOOT_MS = 250;
+                SHOOT_MS = 350;
         public static double[]
-            SPEED_TABLE = {0.535, 0.55, 0.56, 0.58, 0.595, 0.675, 0.695},
-            SPEED_TABLE_DISTANCES = {90, 120, 135, 150, 185, 230, 250},
-            KF_TABLE = {1.385, 1.315, 1.25, 1.21, 1.175, 1.16, 1.145, 1.1225, 1.1, 1.08},
+            SPEED_TABLE = {0.90, 0.90, 0.91, 0.855, 0.865, 0.92, 0.95},
+            SPEED_TABLE_DISTANCES = {90, 110, 120, 135, 150, 167, 220},
+            KF_TABLE = {1.09, 1.088, 1.088, 1.06, 1.045, 1.04, 1.035, 1.036, 1.04, 1.04},
             KF_POWER_TABLE = {0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75};
     }
 

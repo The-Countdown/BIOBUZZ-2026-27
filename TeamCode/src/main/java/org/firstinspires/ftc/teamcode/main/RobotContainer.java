@@ -188,7 +188,7 @@ public class RobotContainer {
         HardwareDevices.leftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         HardwareDevices.rightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-//        HardwareDevices.hoodServo = new BetterServo(getHardwareDevice(ServoImplEx.class, "hoodServo"), Constants.Robot.SERVO_UPDATE_TIME, Constants.Robot.SERVO_UPDATE_MIN_POWER_DIFF);
+        HardwareDevices.hoodServo = new BetterServo(getHardwareDevice(ServoImplEx.class, "hoodServo"), Constants.Robot.SERVO_UPDATE_TIME, Constants.Robot.SERVO_UPDATE_MIN_POS_DIFF);
         HardwareDevices.turretMotor = new BetterDcMotor(getHardwareDevice(DcMotorImplEx.class, "turretMotor"), 0, 0, 0);
 
         HardwareDevices.intakeMotor = new BetterDcMotor(hardwareMap.get(DcMotorImplEx.class, "intakeMotor"), Constants.Robot.MOTOR_UPDATE_TIME, Constants.Robot.MOTOR_UPDATE_MIN_POWER_DIFF, Constants.Robot.MOTOR_UPDATE_MIN_VELOCITY_DIFF);
@@ -262,7 +262,7 @@ public class RobotContainer {
             throw new RuntimeException(e);
         }
 
-        limeLight.limelight.start();
+        HardwareDevices.limeLight.start();
 
         panelsTelemetry.debug("Starting Limelight...");
         panelsTelemetry.update(telemetry);
@@ -337,7 +337,11 @@ public class RobotContainer {
     public void update(Constants.System.OPMODE opmode) {
         CURRENT_LOOP_TIME_MS = updateLoopTime("teleOp");
         refreshData();
+
+        // Voltage & Current for subsystems
 //        switchCurrent = (HardwareDevices.switchCurrentSensor.getVoltage() / 3.3) * 80;
+        controlHubVoltage = HardwareDevices.controlHub.getInputVoltage(VoltageUnit.VOLTS);
+
 
         delayedActionManager.update();
         allIndicatorLights.lightsUpdate();
@@ -581,6 +585,7 @@ public class RobotContainer {
         } else if (telemetryLoopTimer.milliseconds() < Constants.System.TELEMETRY_COMP_UPDATE_INTERVAL_MS && Status.competitionMode) {
             return;
         }
+        telemetryLoopTimer.reset();
         // This line is required for the logViewer to work correctly
         // It also need to be at column zero and spelled exactly "Time Stamp"
             addDataLog("Time Stamp", System.currentTimeMillis() - startTimeMs, true);
@@ -607,15 +612,22 @@ public class RobotContainer {
 //            addDataLog("Error degrees", turret.absolutePositionDegrees() - turret.motorToAngle(turret.currentPosition), true);
 //        addBlankLine();
 
-//        addCaptionLine("Testing : limeLight");
-//            addDataLog("Turret ticks", turret.currentPosition, true);
-//            addDataLog("Preposed Offset diff", limeLight.hiveTrackingOffset(), true);
-//            addDataLog("Total TX Degrees", limeLight.hiveTrackingOffset(), true);
-//            addDataLog("Degrees", turret.motorToAngle(turret.currentPosition), true);
-//            addDataLog("Hive Tipped", !limeLight.hiveNotTipped(), true);
-//            addDataLog("Valid result", limeLight.hasResult(), true);
-//            addDataLog("Pipeline In Use", limeLight.pipelineInUse, true);
-//        addBlankLine();
+        addCaptionLine("Testing : limeLight");
+            addDataLog("Turret ticks", turret.currentPosition, true);
+            addDataLog("Preposed Offset diff", limeLight.hiveTrackingOffset(), true);
+            addDataLog("Total TX Degrees", turret.angleToMotor(limeLight.hiveTrackingOffset()), true);
+            addDataLog("Degrees", turret.motorToAngle(turret.currentPosition), true);
+            addDataLog("Hive Tipped", limeLight.hiveTipped(), true);
+            if (limeLight.hasResult()){
+                addDataLog("results list", limeLight.result.getFiducialResults().size(), true);
+                addDataLog("results empty", limeLight.result.getFiducialResults().isEmpty(), true);
+            } else {
+                addDataLog("results list", "No Result", true);
+                addDataLog("results empty", "No Result", true);
+            }
+            addDataLog("Valid result", limeLight.hasResult(), true);
+            addDataLog("Pipeline In Use", limeLight.pipelineInUse, true);
+        addBlankLine();
 
         if (Status.debugMode) { // Stuff in competition mode.
 
@@ -638,7 +650,6 @@ public class RobotContainer {
         } else if (!Status.competitionMode){ // Stuff not in competition mode.
 
             // Get current and voltage for telemetry
-                controlHubVoltage = HardwareDevices.controlHub.getInputVoltage(VoltageUnit.VOLTS);
                 expansionHubVoltage = HardwareDevices.expansionHub.getInputVoltage(VoltageUnit.VOLTS);
                 controlHubCurrent = HardwareDevices.controlHub.getCurrent(CurrentUnit.AMPS);
                 expansionHubCurrent = HardwareDevices.expansionHub.getCurrent(CurrentUnit.AMPS);
@@ -697,7 +708,7 @@ public class RobotContainer {
                 addDataLog("Turret Current Angle", turret.getPositionDegrees(), false);
                 addDataLog("Turret Motor Position", turret.getPosition(), true);
                 addDataLog("Turret PID Output", turret.turretPDFOutput, false);
-//                addDataLog("Hood Position", HardwareDevices.hoodServo.getPosition(), false);
+                addDataLog("Hood Position", HardwareDevices.hoodServo.getPosition(), false);
             addBlankLine();
 
             addCaptionLine("Wings");

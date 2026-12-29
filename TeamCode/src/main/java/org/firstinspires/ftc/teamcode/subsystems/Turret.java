@@ -53,6 +53,8 @@ public class Turret extends RobotContainer.HardwareDevices {
             Status.turretZeroOffset += errorTicks - Math.min(((angleToMotor(Math.signum(errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE * errorTicks)) / 10), Math.signum(errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE);
         }
 
+        turretAngleOffset += robotContainer.limeLight.hiveTrackingOffset();
+
         if (Status.currentY < 0) {
             goalAngle = 180;
         } else {
@@ -141,7 +143,7 @@ public class Turret extends RobotContainer.HardwareDevices {
         return motorToAngle(currentPosition);
     }
     public double absolutePositionDegrees() {
-        return -HelperFunctions.normalizeAngle((RobotContainer.HardwareDevices.absoluteEncoder.getVoltage() * 360) + 180 + Constants.Turret.ABSOLUTE_ENCODER_OFFSET);
+        return -HelperFunctions.normalizeAngle(((RobotContainer.HardwareDevices.absoluteEncoder.getVoltage() / 1.024) * 360) + 180 + Constants.Turret.ABSOLUTE_ENCODER_OFFSET);
     }
 
     public void pointAtGoal() {
@@ -156,10 +158,22 @@ public class Turret extends RobotContainer.HardwareDevices {
     }
 
     public boolean atTarget() {
-        return Math.abs(getPosition() - targetPosition) < 10;
+        return Math.abs(getPosition() - targetPosition) < Constants.Turret.TOLERANCE_TICKS;
     }
 
     public double getCurrent(){
         return turretMotor.getCurrent(CurrentUnit.AMPS);
     }
+    public class Hood {
+        public void setPos(double pos) {
+            hoodServo.updateSetPosition(HelperFunctions.clamp(pos, Constants.Hood.MIN_SERVO, Constants.Hood.MAX_SERVO));
+        }
+
+        public void update() {
+            robotContainer.turret.hood.setPos(HelperFunctions.tableInterpolate(Constants.Flywheel.SPEED_TABLE_DISTANCES, Constants.Hood.POSITION_TABLE, HelperFunctions.disToGoal()));
+        }
+    }
+    public final Hood hood = new Hood();
 }
+
+

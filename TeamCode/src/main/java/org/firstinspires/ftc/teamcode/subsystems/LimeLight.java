@@ -12,7 +12,7 @@ public class LimeLight {
     public LLResult result;
     public boolean pipelineInUse;
     public double visionOffset;
-    private RobotContainer robotContainer;
+    private final RobotContainer robotContainer;
 
     public LimeLight(RobotContainer robotContainer, Limelight3A limelight) {
         this.robotContainer = robotContainer;
