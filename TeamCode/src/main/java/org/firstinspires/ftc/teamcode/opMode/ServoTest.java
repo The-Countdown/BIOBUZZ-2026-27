@@ -80,6 +80,10 @@ public class ServoTest extends OpMode {
                     RobotContainer.HardwareDevices.proboscisServo.updateSetPosition(servoPose + RobotContainer.HardwareDevices.proboscisServo.getPosition());
                     telemetry.addData("proboscisServo", RobotContainer.HardwareDevices.proboscisServo.getPosition());
                     break;
+                case 5:
+                    RobotContainer.HardwareDevices.hoodServo.updateSetPosition(servoPose + RobotContainer.HardwareDevices.hoodServo.getPosition());
+                    telemetry.addData("hoodServo", RobotContainer.HardwareDevices.hoodServo.getPosition());
+                    break;
                 default:
                     telemetry.addData("index", servoIndex);
                     break;
