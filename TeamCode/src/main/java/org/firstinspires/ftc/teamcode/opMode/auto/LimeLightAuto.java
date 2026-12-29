@@ -442,13 +442,13 @@ public class LimeLightAuto extends OpMode {
         limelight.getLatestResult();
         Scheduler.execute(); // Checks which command should be running right now in the list of your commands that you configured in the start function
 
-        if (robotContainer.limeLight.hiveNotTipped()) {
+        if (robotContainer.limeLight.hiveTipped()) {
         schedule(shootThenMoveToGardenToCollectMoreBallsRoutine());
     } else {
         schedule(shootAtTheOtherSideOfTheHiveRoutine());
     }
 
-      if (robotContainer.limeLight.hiveNotTipped()) {
+      if (robotContainer.limeLight.hiveTipped()) {
         schedule(shootTheGardenBallsRoutine());
     } else {
         schedule(lastAutoToGetAOneTipRoutine());

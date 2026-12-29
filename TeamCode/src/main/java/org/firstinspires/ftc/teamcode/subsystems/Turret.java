@@ -25,6 +25,7 @@ public class Turret extends RobotContainer.HardwareDevices {
     public double angleToFaceGoal;
     public double lastAngleToFaceGoal;
     public double turretPDFOutput;
+    public double angleDiff;
 
     public Turret(RobotContainer robotContainer, BetterServo hoodServo, BetterDcMotor turretMotor) {
         this.robotContainer = robotContainer;
@@ -36,6 +37,7 @@ public class Turret extends RobotContainer.HardwareDevices {
         this.manualTurretPos = 0;
         this.turretAngleOffset = 0;
         this.errorTicks = 0;
+        this.angleDiff = 0;
         this.currentPosition = turretMotor.getCurrentPosition();
 
         flywheelMotorLeader.start();
@@ -147,7 +149,8 @@ public class Turret extends RobotContainer.HardwareDevices {
         double xDiff = (Status.goalPose.getX(DistanceUnit.CM) - Status.currentX);
         double yDiff = (Status.goalPose.getY(DistanceUnit.CM) - Status.currentY);
 
-        angleToFaceGoal = 90 * Math.signum(xDiff) -(Math.atan(yDiff/xDiff) * (180 / Math.PI)) + Status.currentHeading;
+        angleToFaceGoal = 90 * Math.signum(xDiff) -(Math.atan2(yDiff, xDiff) * (180 / Math.PI)) + Status.currentHeading;
+        angleDiff = 90 * Math.signum(xDiff) - (Math.atan2(robotContainer.positionProvider.goalX - Status.currentX, robotContainer.positionProvider.goalY - Status.currentY) * (180 / Math.PI)) + Status.currentHeading;
 
         setTargetAngle(HelperFunctions.normalizeAngle(angleToFaceGoal));
     }
