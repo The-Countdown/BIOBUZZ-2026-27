@@ -61,7 +61,7 @@ public class Constants {
     public static class System {
         public static final int
             LOOP_AVERAGE_WINDOW_SIZE = 30,
-            TELEMETRY_UPDATE_INTERVAL_MS = 150,
+            TELEMETRY_UPDATE_INTERVAL_MS = 0,
             TELEMETRY_COMP_UPDATE_INTERVAL_MS = 750,
             PINPOINT_UPDATE_DELAY_MS = 50;
         public static final double
@@ -185,8 +185,9 @@ public class Constants {
             GOAL_SHIFT_Y = 0,
             X_VELOCITY_MULTIPLIER = 0.75,
             Y_VELOCITY_MULTIPLIER = 0.75,
-            GOAL_SHIFT_AMPLITUDE = 10,
-            Y_THRESHOLD = 36 * 2.54,
+            GOAL_SHIFT_X_AMPLITUDE = 10,
+            GOAL_SHIFT_Y_AMPLITUDE = 10,
+            Y_THRESHOLD = 180,
             X_THRESHOLD = 180,
             ABSOLUTE_ENCODER_DEGREE_VARIANCE = 3.6 / 2.0,
             ABSOLUTE_ENCODER_OFFSET = -(ABSOLUTE_ENCODER_DEGREE_VARIANCE - 7.56);
@@ -198,6 +199,14 @@ public class Constants {
             HOOD_PRESETS = {0.58, 0.7, 0.95},
             HOOD_TABLE_DISTANCES = {50, 90, 130};
 
+    }
+
+    @Configurable
+    public static class Hood {
+        public static double[] POSITION_TABLE = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+        public static double
+            MIN_SERVO = 0,
+            MAX_SERVO = 1;
     }
 
     @Configurable

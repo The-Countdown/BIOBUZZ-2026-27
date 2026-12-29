@@ -155,10 +155,22 @@ public class Turret extends RobotContainer.HardwareDevices {
     }
 
     public boolean atTarget() {
-        return Math.abs(getPosition() - targetPosition) < 10;
+        return Math.abs(getPosition() - targetPosition) < Constants.Turret.TOLERANCE_TICKS;
     }
 
     public double getCurrent(){
         return turretMotor.getCurrent(CurrentUnit.AMPS);
     }
+    public class Hood {
+        public void setPos(double pos) {
+            hoodServo.updateSetPosition(HelperFunctions.clamp(pos, Constants.Hood.MIN_SERVO, Constants.Hood.MAX_SERVO));
+        }
+
+        public void update() {
+            robotContainer.turret.hood.setPos(HelperFunctions.tableInterpolate(Constants.Flywheel.SPEED_TABLE_DISTANCES, Constants.Hood.POSITION_TABLE, HelperFunctions.disToGoal()));
+        }
+    }
+    public final Hood hood = new Hood();
 }
+
+
