@@ -13,7 +13,6 @@ import org.firstinspires.ftc.teamcode.util.TurretPDF;
 public class Turret extends RobotContainer.HardwareDevices {
     private final RobotContainer robotContainer;
     private final BetterDcMotor turretMotor;
-    public final BetterServo hoodServo;
     public TurretPDF turretPDF;
     public double currentPosition;
     private double targetPosition;
@@ -26,9 +25,8 @@ public class Turret extends RobotContainer.HardwareDevices {
     public double lastAngleToFaceGoal;
     public double turretPDFOutput;
 
-    public Turret(RobotContainer robotContainer, BetterServo hoodServo, BetterDcMotor turretMotor) {
+    public Turret(RobotContainer robotContainer, BetterDcMotor turretMotor) {
         this.robotContainer = robotContainer;
-        this.hoodServo = hoodServo;
         this.turretMotor = turretMotor;
         this.turretPDF = new TurretPDF();
         this.turretPDFOutput = 0;
@@ -161,16 +159,6 @@ public class Turret extends RobotContainer.HardwareDevices {
     public double getCurrent(){
         return turretMotor.getCurrent(CurrentUnit.AMPS);
     }
-    public class Hood {
-        public void setPos(double pos) {
-            hoodServo.updateSetPosition(HelperFunctions.clamp(pos, Constants.Hood.MIN_SERVO, Constants.Hood.MAX_SERVO));
-        }
-
-        public void update() {
-            robotContainer.turret.hood.setPos(HelperFunctions.tableInterpolate(Constants.Flywheel.SPEED_TABLE_DISTANCES, Constants.Hood.POSITION_TABLE, HelperFunctions.disToGoal()));
-        }
-    }
-    public final Hood hood = new Hood();
 }
 
 

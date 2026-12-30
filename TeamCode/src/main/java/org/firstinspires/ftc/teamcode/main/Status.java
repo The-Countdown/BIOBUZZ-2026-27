@@ -36,12 +36,14 @@ public class Status {
         public static Pose2D goalPose;
 
     // Data Checks
-        public static boolean isDrivingActive = false;
-        public static boolean parked = false;
-        public static boolean flywheelAtTargetSpeed = true;
-        public static boolean wingsDown = false;
-        public static boolean tongueDown = false;
-        public static boolean proboscisDown = false;
+        public static boolean
+            isDrivingActive = false,
+            parked = false,
+            flywheelAtTargetSpeed = true,
+            wingsDown = false,
+            tongueDown = false,
+            proboscisDown = false,
+            wallDown = true;
         public static double turretZeroOffset = 0;
     // Robot Toggles
         public static boolean useBetterIMU = false;

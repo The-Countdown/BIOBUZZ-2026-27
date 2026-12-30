@@ -23,6 +23,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.VoltageUnit;
 import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
 import org.firstinspires.ftc.teamcode.hardware.BetterDcMotor;
 import org.firstinspires.ftc.teamcode.hardware.BetterServo;
+import org.firstinspires.ftc.teamcode.subsystems.Hood;
 import org.firstinspires.ftc.teamcode.subsystems.LimeLight;
 import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
 import org.firstinspires.ftc.teamcode.util.PositionProvider;
@@ -82,6 +83,7 @@ public class RobotContainer {
     public GamepadWrapper operatorController;
     public Drivetrain drivetrain;
     public Turret turret;
+    public Hood hood;
     public Flywheel flywheel;
     public Intake intake;
     public Tongue tongue;
@@ -216,7 +218,8 @@ public class RobotContainer {
         HardwareDevices.turretMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         positionProvider = new PositionProvider();
 
-        turret = new Turret(this, HardwareDevices.hoodServo, HardwareDevices.turretMotor);
+        turret = new Turret(this, HardwareDevices.turretMotor);
+        hood = new Hood(this, HardwareDevices.hoodServo);
         flywheel = new Flywheel(this, flywheelMotors);
         intake = new Intake(this, HardwareDevices.intakeMotor);
         tongue = new Tongue(this, tongueServos);
@@ -366,6 +369,7 @@ public class RobotContainer {
 
         // Subsystems with PIDs will need both of these booleans
             turret.update(opmode == Constants.System.OPMODE.TELEOP, opmode == Constants.System.OPMODE.TUNER);
+            hood.update();
             flywheel.update(opmode == Constants.System.OPMODE.TELEOP, opmode == Constants.System.OPMODE.TUNER);
 
         PREV_LOOP_TIME_MS = CURRENT_LOOP_TIME_MS;

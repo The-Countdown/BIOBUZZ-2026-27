@@ -46,25 +46,29 @@ public class Drivetrain {
 
     public void update(){
         if (robotContainer.driverController.circle.wasJustPressed() || robotContainer.operatorController.circle.wasJustPressed()) {
-            RobotContainer.HardwareDevices.pinpoint.setPosition(Constants.Game.ORIGIN);
-//            RobotContainer.HardwareDevices.betterIMU.resetAngle();
-            robotContainer.driverController.rumble(350);
-            robotContainer.operatorController.rumble(350);
+            setRobotPose(Constants.Game.ORIGIN);
         } else if (robotContainer.driverController.triangle.wasJustPressed() || robotContainer.operatorController.triangle.wasJustPressed()) {
             Pose2D resetPose = Status.alliance == Constants.Game.ALLIANCE.BLUE ? Constants.Game.FLOWER_RESET_POSE : HelperFunctions.mirrorPose2DAboutOrigin(Constants.Game.FLOWER_RESET_POSE);
-            RobotContainer.HardwareDevices.pinpoint.setPosition(resetPose);
-//            RobotContainer.HardwareDevices.betterIMU.setAngle(resetPose.getHeading(AngleUnit.DEGREES));
-            robotContainer.driverController.rumble(350);
-            robotContainer.operatorController.rumble(350);
+            setRobotPose(resetPose);
         } else if (robotContainer.driverController.square.wasJustPressed() || robotContainer.operatorController.ps.wasJustPressed()){
             Pose2D resetPose = Status.proboscisDown ? Constants.Game.PROBOSCIS_RESET_POSE : Constants.Game.CORNER_RESET_POSE;
             resetPose = Status.alliance == Constants.Game.ALLIANCE.BLUE ? resetPose : HelperFunctions.mirrorPose2DAboutOrigin(resetPose);
-            RobotContainer.HardwareDevices.pinpoint.setPosition(resetPose);
-//            RobotContainer.HardwareDevices.betterIMU.setAngle(resetPose.getHeading(AngleUnit.DEGREES));
-            robotContainer.driverController.rumble(350);
-            robotContainer.operatorController.rumble(350);
 
+            setRobotPose(resetPose);
+        } else if (robotContainer.driverController.share.wasJustPressed()){
+            Pose2D resetPose = new Pose2D(DistanceUnit.CM, Status.currentX, 167, AngleUnit.DEGREES, Status.currentHeading);
+            setRobotPose(HelperFunctions.audienceOriginToPinpoint(resetPose));
+        } else if (robotContainer.driverController.options.wasJustPressed()) {
+            Pose2D resetPose = new Pose2D(DistanceUnit.CM, 167, Status.currentY, AngleUnit.DEGREES, Status.currentHeading);
+            setRobotPose(HelperFunctions.audienceOriginToPinpoint(resetPose));
         }
+    }
+
+    public void setRobotPose(Pose2D pose){
+        RobotContainer.HardwareDevices.pinpoint.setPosition(pose);
+//            RobotContainer.HardwareDevices.betterIMU.resetAngle();
+        robotContainer.driverController.rumble(350);
+        robotContainer.operatorController.rumble(350);
     }
 
     public void parkingCheck(){
