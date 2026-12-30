@@ -54,7 +54,7 @@ public class LimeLight {
                 if (robotContainer.turret.turretPDF.error > 20) {
                     return 0;
                 } else {
-                    return robotContainer.turret.angleToMotor(visionOffset - robotContainer.turret.angleDiff) - robotContainer.turret.turretPDF.error;
+                    return visionOffset - robotContainer.turret.angleDiff - robotContainer.turret.motorToAngle(robotContainer.turret.turretPDF.error);
                 }
             }
         }

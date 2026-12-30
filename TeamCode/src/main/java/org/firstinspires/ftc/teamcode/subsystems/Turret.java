@@ -53,7 +53,9 @@ public class Turret extends RobotContainer.HardwareDevices {
             Status.turretZeroOffset += errorTicks - Math.min(((angleToMotor(Math.signum(errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE * errorTicks)) / 10), Math.signum(errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE);
         }
 
-        turretAngleOffset += robotContainer.limeLight.hiveTrackingOffset();
+        if (robotContainer.operatorController.share.wasJustPressed()) {
+            turretAngleOffset = robotContainer.limeLight.hiveTrackingOffset();
+        }
 
         if (Status.currentY < 0) {
             goalAngle = 180;
@@ -64,12 +66,10 @@ public class Turret extends RobotContainer.HardwareDevices {
         if (teleop) {
 
             if (robotContainer.operatorController.dpadLeft.wasJustPressed()) {
-                turretAngleOffset -= 7;
                 Status.turretZeroOffset -= 7;
             }
 
             if (robotContainer.operatorController.dpadRight.wasJustPressed()) {
-                turretAngleOffset += 7;
                 Status.turretZeroOffset += 7;
             }
 
@@ -154,7 +154,7 @@ public class Turret extends RobotContainer.HardwareDevices {
         angleToFaceGoal = 90 * Math.signum(xDiff) -(Math.atan2(yDiff, xDiff) * (180 / Math.PI)) + Status.currentHeading;
         angleDiff = 90 * Math.signum(xDiff) - (Math.atan2(robotContainer.positionProvider.goalX - Status.currentX, robotContainer.positionProvider.goalY - Status.currentY) * (180 / Math.PI)) + Status.currentHeading;
 
-        setTargetAngle(HelperFunctions.normalizeAngle(angleToFaceGoal));
+        setTargetAngle(HelperFunctions.normalizeAngle(angleToFaceGoal + turretAngleOffset));
     }
 
     public boolean atTarget() {
