@@ -42,7 +42,8 @@ public class Constants {
         public static int
             MOTOR_TICKS_PER_REVOLUTION = 28,
             MOTOR_UPDATE_TIME = 50,
-            SERVO_UPDATE_TIME = 100;
+            SERVO_UPDATE_TIME = 100,
+            SERVO_POSITION_CHANGE_TIME = 250;
         public static double
             MOTOR_UPDATE_MIN_POWER_DIFF = 0.1,
             MOTOR_UPDATE_MIN_VELOCITY_DIFF = MOTOR_TICKS_PER_REVOLUTION * 10,
@@ -161,7 +162,7 @@ public class Constants {
             HALFWAY = ((0.575 - 0.15) / 2) + 0.15,
             FOLLOWER_OFFSET = 0.075;
         public static int
-            POSITION_CHANGE_MS = 400,
+            POSITION_CHANGE_MS = 250,
             TICK_NUMBER = 1;
     }
 

@@ -9,6 +9,9 @@ import com.pedropathing.api.*;
 import com.pedropathing.math.*;
 import com.pedropathing.paths.*;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.main.Constants;
 import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -32,27 +35,28 @@ public class Paths {
         int pathNumber = 1;
 
     // Poses
+    Pose2D pos = new Pose2D(DistanceUnit.CM, -81, -164, AngleUnit.DEGREES, -90);
 public Pose
-    upHiveStart = poseFactory.of(38, 7, 180),
+    upHiveStart = poseFactory.of(40, 7.4, 180),
     startParkSide = poseFactory.of(35.3, 133, 90),
     startHiveSide = poseFactory.of(58.73, 133.4, 90),
     startForPushZaRobot = poseFactory.of(10.5, 52, -90),
     moveForPushZaRobot = poseFactory.of(13, 52, -90),
     shootingUpHive = poseFactory.of(40, 9, 180),
+    shootingUpHivePose2 = poseFactory.of(36, 24, 90),
     beforeGarden = poseFactory.of(20, 7, 180),
     garden = poseFactory.of(10.5, 7, 180),
-    hiveAllignmentLower = poseFactory.of(21.38, 119, 0),
-    frontSideFlower = poseFactory.of(36, 47, -90),
-    inSideFlower = poseFactory.of(16, 48, -180),
-    outSideFlower = poseFactory.of(16.5, 48, -180),
-    shootDownHive = poseFactory.of(49, 119, 90),
-    inTopFlower = poseFactory.of(50, 126.5, 90),
-    outTopFlower = poseFactory.of(50, 125, 90),
-    lineUpForAllianceBalls = poseFactory.of(30, 71, 180),
-    lineUpForAllianceBallsControl1 = poseFactory.of(21.38, 71, 0),
-    grabAllianceBalls = poseFactory.of(10, 71, 180),
-    parkCenter = poseFactory.of(12, 120, -90),
-    parkWall = poseFactory.of(12, 90, 90);
+    hiveAllignmentLower = poseFactory.of(36, 120, 90),
+    frontSideFlower = poseFactory.of(36, 48, 90),
+    inSideFlower = poseFactory.of(17, 48, 180),
+    outSideFlower = poseFactory.of(20.2, 48, 180),
+    shootDownHive = poseFactory.of(48, 120, 90),
+    inTopFlower = poseFactory.of(48, 127.1, 90),
+    outTopFlower = poseFactory.of(48, 126.7, 90),
+    grabAllianceBalls = poseFactory.of(10, 79, 90),
+    grabAllianceBallsControl1 = poseFactory.of(7, 52, 0),
+    parkCenter = poseFactory.of(12, 90, 90),
+    parkWall = poseFactory.of(12, 120, 90);
 
     // Path methods
     public Path UHS_SUH() {
@@ -89,6 +93,18 @@ public Pose
         return line(frontSideFlower, shootingUpHive).constant(shootingUpHive.heading());
     }
 
+    public Path SUH_ISF() {
+        return curve(shootingUpHive, frontSideFlower, inSideFlower).constant(shootingUpHive.heading());
+    }
+
+    public Path FSF_SUHP2() {
+        return line(frontSideFlower, shootingUpHivePose2).reverseTangent();
+    }
+
+    public Path GAB_SUHP2() {
+        return line(grabAllianceBalls, shootingUpHivePose2).reverseTangent();
+    }
+
     public Path FSF_BG() {
         return line(frontSideFlower, beforeGarden).constant(beforeGarden.heading());
     }
@@ -97,12 +113,12 @@ public Pose
         return line(outSideFlower, frontSideFlower).constant(frontSideFlower.heading());
     }
 
-    public Path FSF_HAL() {
-        return line(frontSideFlower, hiveAllignmentLower).constant(hiveAllignmentLower.heading());
+    public Path FSF_SDH() {
+        return curve(frontSideFlower, hiveAllignmentLower, shootDownHive).constant(shootDownHive.heading());
     }
 
-    public Path HAL_SDH() {
-        return line(hiveAllignmentLower, shootDownHive).constant(shootDownHive.heading());
+    public Path SDH_FSF() {
+        return curve(shootDownHive, hiveAllignmentLower, frontSideFlower).constant(shootDownHive.heading());
     }
 
     public Path SDH_ITF() {
@@ -131,36 +147,24 @@ public Pose
         return line(shootDownHive, hiveAllignmentLower).constant(hiveAllignmentLower.heading());
     }
 
-    public Path HAL_LUFAB() {
-        return curve(hiveAllignmentLower, lineUpForAllianceBallsControl1, lineUpForAllianceBalls).linear(hiveAllignmentLower, lineUpForAllianceBalls);
+    public Path FSF_GAB() {
+        return curve(frontSideFlower, grabAllianceBallsControl1, grabAllianceBalls).constant(grabAllianceBalls.heading());
     }
 
-    public Path LUFAB_GAB() {
-        return line(lineUpForAllianceBalls, grabAllianceBalls).constant(grabAllianceBalls.heading());
-    }
-
-    public Path GAB_LUFAB() {
-        return line(grabAllianceBalls, lineUpForAllianceBalls).constant(lineUpForAllianceBalls.heading());
+    public Path GAB_FSF() {
+        return curve(grabAllianceBalls, grabAllianceBallsControl1, frontSideFlower).constant(grabAllianceBalls.heading());
     }
 
     public Path HAL_FSF() {
         return line(hiveAllignmentLower, frontSideFlower).constant(frontSideFlower.heading());
     }
 
-    public Path LUFAB_HAL() {
-        return line(lineUpForAllianceBalls, hiveAllignmentLower).constant(hiveAllignmentLower.heading());
-    }
-
     public Path HAL_PW() {
         return line(hiveAllignmentLower, parkWall).constant(parkWall.heading());
     }
 
-    public Path LUFAB_FSF() {
-        return line(lineUpForAllianceBalls, frontSideFlower).constant(frontSideFlower.heading());
-    }
-
     public Path FSF_PC() {
-        return line(frontSideFlower, parkCenter).constant(parkCenter.heading());
+        return curve(frontSideFlower,grabAllianceBallsControl1, parkCenter).constant(frontSideFlower.heading());
     }
 
     public Path SFPZR_MFPZR() {
@@ -189,6 +193,7 @@ public Pose
             startForPushZaRobot = HelperFunctions.mirrorPoseAboutOrigin(startForPushZaRobot);
             moveForPushZaRobot = HelperFunctions.mirrorPoseAboutOrigin(moveForPushZaRobot);
             shootingUpHive = HelperFunctions.mirrorPoseAboutOrigin(shootingUpHive);
+            shootingUpHivePose2 = HelperFunctions.mirrorPoseAboutOrigin(shootingUpHivePose2);
             hiveAllignmentLower = HelperFunctions.mirrorPoseAboutOrigin(hiveAllignmentLower);
             frontSideFlower = HelperFunctions.mirrorPoseAboutOrigin(frontSideFlower);
             inSideFlower = HelperFunctions.mirrorPoseAboutOrigin(inSideFlower);
@@ -196,8 +201,7 @@ public Pose
             shootDownHive = HelperFunctions.mirrorPoseAboutOrigin(shootDownHive);
             inTopFlower = HelperFunctions.mirrorPoseAboutOrigin(inTopFlower);
             outTopFlower = HelperFunctions.mirrorPoseAboutOrigin(outTopFlower);
-            lineUpForAllianceBalls = HelperFunctions.mirrorPoseAboutOrigin(lineUpForAllianceBalls);
-            lineUpForAllianceBallsControl1 = HelperFunctions.mirrorPoseAboutOrigin(lineUpForAllianceBallsControl1);
+            grabAllianceBallsControl1 = HelperFunctions.mirrorPoseAboutOrigin(grabAllianceBallsControl1);
             grabAllianceBalls = HelperFunctions.mirrorPoseAboutOrigin(grabAllianceBalls);
             parkCenter = HelperFunctions.mirrorPoseAboutOrigin(parkCenter);
             parkWall = HelperFunctions.mirrorPoseAboutOrigin(parkWall);

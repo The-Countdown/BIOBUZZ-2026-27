@@ -51,7 +51,7 @@ public class Turret extends RobotContainer.HardwareDevices {
             Status.turretZeroOffset += errorTicks - Math.min(((angleToMotor(Math.signum(errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE * errorTicks)) / 10), Math.signum(errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE);
         }
 
-//        turretAngleOffset += robotContainer.limeLight.hiveTrackingOffset();
+//        Status.turretZeroOffset += robotContainer.limeLight.hiveTrackingOffset();
 
         if (Status.currentY < 0) {
             goalAngle = 180;
@@ -167,7 +167,7 @@ public class Turret extends RobotContainer.HardwareDevices {
         }
 
         public void update() {
-            robotContainer.turret.hood.setPos(HelperFunctions.tableInterpolate(Constants.Flywheel.SPEED_TABLE_DISTANCES, Constants.Hood.POSITION_TABLE, HelperFunctions.disToGoal()));
+            setPos(HelperFunctions.tableInterpolate(Constants.Flywheel.SPEED_TABLE_DISTANCES, Constants.Hood.POSITION_TABLE, HelperFunctions.disToGoal()));
         }
     }
     public final Hood hood = new Hood();

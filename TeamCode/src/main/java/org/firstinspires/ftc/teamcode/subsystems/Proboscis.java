@@ -47,5 +47,6 @@ public class Proboscis extends RobotContainer.HardwareDevices {
 
     public void hitFlower() {
         setPosition(Constants.Proboscis.HIT_FLOWER);
+        robotContainer.delayedActionManager.schedule(() -> down(), Constants.Robot.SERVO_POSITION_CHANGE_TIME);
     }
 }

@@ -26,6 +26,21 @@ public class ServoTest extends OpMode {
     public void start() {
         Status.opModeIsActive = true;
         robotContainer.start(this, true);
+
+        try {
+            Thread.sleep(500);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
+        if (robotContainer.telemetryLogger != null) {
+            robotContainer.telemetryLogger.stopThread();
+            try {
+                robotContainer.telemetryLogger.join();
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        }
 //        RobotContainer.HardwareDevices.wingsServoLeader.updateSetPosition(Constants.Wings.MIN);
 //        RobotContainer.HardwareDevices.wingsServoFollower.updateSetPosition(Constants.Wings.MIN + Constants.Wings.FOLLOWER_OFFSET);
 //        RobotContainer.HardwareDevices.tongueServoLeader.updateSetPosition(Constants.Tongue.DOWN);

@@ -55,14 +55,14 @@ public class PositionProvider {
             double goalX = xMultiplier * Constants.Game.CELL_POSITION_X;
             double xShift = Math.signum(Status.currentY) * Constants.Turret.GOAL_SHIFT_X;
             if (Status.shootOnTheMove) xShift -= Status.currentVelocityX * Constants.Turret.X_VELOCITY_MULTIPLIER;
-            xShift += -HelperFunctions.clamp((goalX - Status.currentX) / Constants.Turret.X_THRESHOLD, -1, 1) * Constants.Turret.GOAL_SHIFT_X_AMPLITUDE;
+//            xShift += -HelperFunctions.clamp((goalX - Status.currentX) / Constants.Turret.X_THRESHOLD, -1, 1) * Constants.Turret.GOAL_SHIFT_X_AMPLITUDE;
 
             // Y Values
             double goalY = Math.signum(Status.currentY) * Constants.Game.CELL_POSITION_Y ;
             double yMultiplier = Math.abs(Math.signum(goalY - Status.currentY) + Math.signum(Status.currentY)) / 2;
             double yShift = Math.signum(Status.currentX) * Constants.Turret.GOAL_SHIFT_Y;
             if (Status.shootOnTheMove) yShift -= Status.currentVelocityY * Constants.Turret.Y_VELOCITY_MULTIPLIER;
-            yShift += -HelperFunctions.clamp((goalY - Status.currentY) / Constants.Turret.Y_THRESHOLD, -1, 1) * Constants.Turret.GOAL_SHIFT_Y_AMPLITUDE;
+//            yShift += -HelperFunctions.clamp((goalY - Status.currentY) / Constants.Turret.Y_THRESHOLD, -1, 1) * Constants.Turret.GOAL_SHIFT_Y_AMPLITUDE;
             yShift += yMultiplier * (Status.currentY - goalY); // For in between hives
 
         Status.goalPose = new Pose2D(DistanceUnit.CM, goalX + xShift, goalY + yShift, AngleUnit.DEGREES, 0);

@@ -2,7 +2,6 @@
 package org.firstinspires.ftc.teamcode.opMode.auto;
 
 // Autonomous Imports
-import com.pedropathing.api.Paths;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
@@ -56,10 +55,10 @@ public class ThreeTip extends OpMode {
     int
             pathState = 0,
             START_WAIT_TIME = 500,
-            BEFORE_SHOOT_WAIT_TIME = 500,
+            BEFORE_SHOOT_WAIT_TIME = 800,
             SHOOT_WAIT_TIME = BEFORE_SHOOT_WAIT_TIME + Constants.Flywheel.SHOOT_MS + Constants.Tongue.POSITION_CHANGE_MS,
-            INTAKE_WAIT_TIME = 250,
-            WAIT = 50;
+            SUBSYSTEM_WAIT_TIME = 250,
+            WAIT = 0;
     @Override
     public void init() { // runs when the init is pressed on the driver station
         try { // this prevents it from crashing because of an issue with robot container
@@ -104,11 +103,11 @@ public class ThreeTip extends OpMode {
         ThreeTipPath(); // Updates all paths and actions that are scheduled in the switch statement
 
         double distDiff = Math.abs(lastDistance - follower.remainingDistance());
-        boolean noProgression = (distDiff / robotContainer.CURRENT_LOOP_TIME_MS) < (2.5 / 1000.0);
+        boolean noProgression = distDiff < (0.1);
         if (!noProgression) {
             timeoutTimer.reset();
         }
-        cancelPath = () -> (noProgression && follower.following() && timeoutTimer.milliseconds() > 1000 && pathTimer.milliseconds() > 500);
+        cancelPath = () -> (noProgression && follower.following() && timeoutTimer.milliseconds() > 500 && pathTimer.milliseconds() > 500);
 
         lastDistance = follower.remainingDistance();
 
@@ -150,12 +149,12 @@ public class ThreeTip extends OpMode {
     }
 
     private void ThreeTipPath() {
-//        if (cancelPath.getAsBoolean()) {
-//            timeoutTimer.reset();
-//            robotContainer.proboscis.up();
-//            follower.hold(follower.pose());
-//            pathState++;
-//        }
+        if (cancelPath.getAsBoolean()) {
+            timeoutTimer.reset();
+            robotContainer.proboscis.up();
+            follower.hold(follower.pose());
+            pathState++;
+        }
 
         if (!follower.isBusy() && !holding) {
             pathTimer.reset();
@@ -166,25 +165,24 @@ public class ThreeTip extends OpMode {
         switch (pathState) {
             case 0:
                 if (!actionRun) {
+                    actionRun = true;
                     robotContainer.proboscis.up();
                     robotContainer.wings.up();
                     robotContainer.tongue.down();
                     robotContainer.intake.on();
                     Status.flywheelToggle = true;
-                    actionRun = true;
-
-                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                    follow(robotContainer.paths.UHS_SUH(), START_WAIT_TIME);
+                    robotContainer.delayedActionManager.schedule(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(robotContainer.paths.UHS_SUH(), SHOOT_WAIT_TIME);
                 }
                 break;
             case 1:
                 if (hasActionRun()) {
-                    follow(robotContainer.paths.SUH_BG(), SHOOT_WAIT_TIME);
+                    follow(robotContainer.paths.SUH_BG(), WAIT);
                 }
                 break;
             case 2:
                 if (hasActionRun()) {
-                    follow(robotContainer.paths.BG_G(), 100);
+                    follow(robotContainer.paths.BG_G(), 50);
                 }
                 break;
             case 3:
@@ -194,152 +192,76 @@ public class ThreeTip extends OpMode {
                 break;
             case 4:
                 if (hasActionRun()) {
-                    follow(robotContainer.paths.FSF_HAL(), 0);
+                    follow(robotContainer.paths.FSF_SDH(), WAIT);
                 }
                 break;
             case 5:
-                if (hasActionRun()) {
-                    follow(robotContainer.paths.HAL_SDH(), WAIT);
-                }
-                break;
-            case 6:
                 if (hasActionRun()) {
                     robotContainer.proboscis.down();
                     delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
                     follow(robotContainer.paths.SDH_ITF(), SHOOT_WAIT_TIME);
                 }
                 break;
+            case 6:
+                if (hasActionRun()) {
+                    robotContainer.proboscis.hitFlower();
+                    follow(robotContainer.paths.ITF_SDH(), 1000);
+                }
             case 7:
                 if (hasActionRun()) {
-                    follow(robotContainer.paths.OTF_ITF(), WAIT);
+                    robotContainer.proboscis.up();
+                    robotContainer.delayedActionManager.schedule(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(robotContainer.paths.SDH_FSF(), SHOOT_WAIT_TIME);
                 }
                 break;
             case 8:
                 if (hasActionRun()) {
-                    follow(robotContainer.paths.ITF_OTF(), WAIT);
+                    follow(robotContainer.paths.FSF_GAB(), WAIT);
                 }
                 break;
             case 9:
                 if (hasActionRun()) {
-                    follow(robotContainer.paths.OTF_ITF(), WAIT);
+                    follow(robotContainer.paths.GAB_SUHP2(), 500);
                 }
                 break;
             case 10:
                 if (hasActionRun()) {
-                    follow(robotContainer.paths.ITF_OTF(), WAIT);
+                    robotContainer.proboscis.down();
+                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
+                    follow(robotContainer.paths.SUH_ISF(), SHOOT_WAIT_TIME);
                 }
-                break;
             case 11:
-                if (hasActionRun()) {
-                    follow(robotContainer.paths.OTF_ITF(), 600);
+                if (hasActionRun()){
+                    robotContainer.proboscis.hitFlower();
+                    follow(robotContainer.paths.ISF_FSF(), 1000);
                 }
                 break;
             case 12:
-                if (hasActionRun()) {
-                    follow(robotContainer.paths.ITF_SDH(), WAIT);
-                }
-            case 13:
-                if (hasActionRun()) {
+                if (hasActionRun()){
                     robotContainer.proboscis.up();
+                    follow(robotContainer.paths.FSF_SUHP2(), WAIT);
+                }
+                break;
+            case 13:
+                if (hasActionRun()){
                     delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                    follow(robotContainer.paths.SDH_HAL(), SHOOT_WAIT_TIME);
+                    follow(robotContainer.paths.SUH_FSF(), SHOOT_WAIT_TIME);
                 }
                 break;
             case 14:
-                if (hasActionRun()) {
-                    follow(robotContainer.paths.HAL_LUFAB(), WAIT);
-                }
-                break;
-            case 15:
-                if (hasActionRun()) {
-                    follow(robotContainer.paths.LUFAB_GAB(), WAIT);
-                }
-                break;
-            case 16:
-                if (hasActionRun()) {
-                    follow(robotContainer.paths.GAB_LUFAB(), INTAKE_WAIT_TIME);
-                }
-                break;
-            case 17:
-                if (hasActionRun()) {
-                    follow(robotContainer.paths.LUFAB_FSF(), WAIT);
-                }
-                break;
-            case 18:
-                if (hasActionRun()) {
-                    follow(robotContainer.paths.FSF_SUH(), 0);
-                }
-                break;
-            case 19:
-                if (hasActionRun()) {
-                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                    follow(robotContainer.paths.SUH_FSF(), SHOOT_WAIT_TIME);
-                }
-            case 20:
-                if (hasActionRun()) {
-                    robotContainer.proboscis.down();
-                    follow(robotContainer.paths.FSF_ISF(), INTAKE_WAIT_TIME);
-                }
-                break;
-            case 21:
-                if (hasActionRun()) {
-                    follow(robotContainer.paths.ISF_OSF(), WAIT);
-                }
-                break;
-            case 22:
-                if (hasActionRun()){
-                    follow(robotContainer.paths.OSF_ISF(), WAIT);
-                }
-                break;
-            case 23:
-                if (hasActionRun()){
-                    follow(robotContainer.paths.ISF_OSF(), WAIT);
-                }
-                break;
-            case 24:
-                if (hasActionRun()){
-                    follow(robotContainer.paths.OSF_ISF(), WAIT);
-                }
-                break;
-            case 25:
-                if (hasActionRun()){
-                    follow(robotContainer.paths.ISF_OSF(), WAIT);
-                }
-                break;
-            case 26:
-                if (hasActionRun()){
-                    follow(robotContainer.paths.OSF_ISF(), 600);
-                }
-                break;
-            case 27:
-                if (hasActionRun()){
-                    follow(robotContainer.paths.ISF_FSF(), WAIT);
-                }
-                break;
-            case 28:
-                if (hasActionRun()){
-                    robotContainer.proboscis.up();
-                    follow(robotContainer.paths.FSF_SUH(), INTAKE_WAIT_TIME);
-                }
-                break;
-            case 29:
-                if (hasActionRun()){
-                    delayAction(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
-                    follow(robotContainer.paths.SUH_FSF(), SHOOT_WAIT_TIME);
-                }
-                break;
-            case 30:
                 if (hasActionRun()){
                     follow(robotContainer.paths.FSF_PC(), WAIT);
                 }
                 break;
-            case 31:
-                robotContainer.proboscis.up();
-                robotContainer.wings.up();
-                robotContainer.tongue.down();
-                robotContainer.intake.off();
-                Status.flywheelToggle = false;
-                follower.stop();
+            case 15:
+                if (hasActionRun()) {
+                    robotContainer.proboscis.up();
+                    robotContainer.wings.up();
+                    robotContainer.tongue.down();
+                    robotContainer.intake.off();
+                    Status.flywheelToggle = false;
+                    follower.stop();
+                }
                 break;
             default:
                 telemetry.addLine("Defaulted!");
