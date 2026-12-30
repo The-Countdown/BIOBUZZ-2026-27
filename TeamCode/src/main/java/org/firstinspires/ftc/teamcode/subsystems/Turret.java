@@ -13,6 +13,7 @@ import org.firstinspires.ftc.teamcode.util.TurretPDF;
 public class Turret extends RobotContainer.HardwareDevices {
     private final RobotContainer robotContainer;
     private final BetterDcMotor turretMotor;
+    public final BetterServo hoodServo;
     public TurretPDF turretPDF;
     public double currentPosition;
     private double targetPosition;
@@ -24,9 +25,11 @@ public class Turret extends RobotContainer.HardwareDevices {
     public double angleToFaceGoal;
     public double lastAngleToFaceGoal;
     public double turretPDFOutput;
+    public double angleDiff;
 
-    public Turret(RobotContainer robotContainer, BetterDcMotor turretMotor) {
+    public Turret(RobotContainer robotContainer, BetterServo hoodServo, BetterDcMotor turretMotor) {
         this.robotContainer = robotContainer;
+        this.hoodServo = hoodServo;
         this.turretMotor = turretMotor;
         this.turretPDF = new TurretPDF();
         this.turretPDFOutput = 0;
@@ -34,6 +37,7 @@ public class Turret extends RobotContainer.HardwareDevices {
         this.manualTurretPos = 0;
         this.turretAngleOffset = 0;
         this.errorTicks = 0;
+        this.angleDiff = 0;
         this.currentPosition = turretMotor.getCurrentPosition();
 
         flywheelMotorLeader.start();
@@ -49,7 +53,9 @@ public class Turret extends RobotContainer.HardwareDevices {
             Status.turretZeroOffset += errorTicks - Math.min(((angleToMotor(Math.signum(errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE * errorTicks)) / 10), Math.signum(errorTicks) * Constants.Turret.ABSOLUTE_ENCODER_DEGREE_VARIANCE);
         }
 
-        turretAngleOffset += robotContainer.limeLight.hiveTrackingOffset();
+        if (robotContainer.operatorController.share.wasJustPressed()) {
+            turretAngleOffset = robotContainer.limeLight.hiveTrackingOffset();
+        }
 
         if (Status.currentY < 0) {
             goalAngle = 180;
@@ -60,12 +66,10 @@ public class Turret extends RobotContainer.HardwareDevices {
         if (teleop) {
 
             if (robotContainer.operatorController.dpadLeft.wasJustPressed()) {
-                turretAngleOffset -= 7;
                 Status.turretZeroOffset -= 7;
             }
 
             if (robotContainer.operatorController.dpadRight.wasJustPressed()) {
-                turretAngleOffset += 7;
                 Status.turretZeroOffset += 7;
             }
 
@@ -85,14 +89,14 @@ public class Turret extends RobotContainer.HardwareDevices {
             }
 
             // Turret turn - Right stick X
-             if (Status.manualControl && robotContainer.operatorController.rightStickX() != 0) {
-                 // Manual turret turning
-                 manualTurretPos -= robotContainer.operatorController.rightStickX() != 0 ? (Constants.Turret.SPEED_FACTOR * robotContainer.CURRENT_LOOP_TIME_MS) * robotContainer.operatorController.rightStickX() : 0;
-                 manualTurretPos = HelperFunctions.clamp(manualTurretPos, Constants.Turret.MIN_ANGLE, Constants.Turret.MAX_ANGLE);
-                 robotContainer.turret.setTargetAngle(manualTurretPos);
-             } else if (!Status.manualControl) {
-                 robotContainer.turret.pointAtGoal();
-             }
+            if (Status.manualControl && robotContainer.operatorController.rightStickX() != 0) {
+                // Manual turret turning
+                manualTurretPos -= robotContainer.operatorController.rightStickX() != 0 ? (Constants.Turret.SPEED_FACTOR * robotContainer.CURRENT_LOOP_TIME_MS) * robotContainer.operatorController.rightStickX() : 0;
+                manualTurretPos = HelperFunctions.clamp(manualTurretPos, Constants.Turret.MIN_ANGLE, Constants.Turret.MAX_ANGLE);
+                robotContainer.turret.setTargetAngle(manualTurretPos);
+            } else if (!Status.manualControl) {
+                robotContainer.turret.pointAtGoal();
+            }
         } else if (!tuner){
             robotContainer.turret.pointAtGoal();
         } else {
@@ -148,8 +152,9 @@ public class Turret extends RobotContainer.HardwareDevices {
         double yDiff = (Status.goalPose.getY(DistanceUnit.CM) - Status.currentY);
 
         angleToFaceGoal = 90 * Math.signum(xDiff) -(Math.atan(yDiff/xDiff) * (180 / Math.PI)) + Status.currentHeading;
+        angleDiff = 90 * Math.signum(xDiff) - (Math.atan(robotContainer.positionProvider.goalX - Status.currentX, robotContainer.positionProvider.goalY - Status.currentY) * (180 / Math.PI)) + Status.currentHeading;
 
-        setTargetAngle(HelperFunctions.normalizeAngle(angleToFaceGoal));
+        setTargetAngle(HelperFunctions.normalizeAngle(angleToFaceGoal + turretAngleOffset));
     }
 
     public boolean atTarget() {
@@ -159,6 +164,16 @@ public class Turret extends RobotContainer.HardwareDevices {
     public double getCurrent(){
         return turretMotor.getCurrent(CurrentUnit.AMPS);
     }
+    public class Hood {
+        public void setPos(double pos) {
+            hoodServo.updateSetPosition(HelperFunctions.clamp(pos, Constants.Hood.MIN_SERVO, Constants.Hood.MAX_SERVO));
+        }
+
+        public void update() {
+            robotContainer.turret.hood.setPos(HelperFunctions.tableInterpolate(Constants.Flywheel.SPEED_TABLE_DISTANCES, Constants.Hood.POSITION_TABLE, HelperFunctions.disToGoal()));
+        }
+    }
+    public final Hood hood = new Hood();
 }
 
 
