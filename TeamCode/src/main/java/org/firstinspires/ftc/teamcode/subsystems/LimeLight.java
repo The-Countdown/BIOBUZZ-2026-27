@@ -13,7 +13,6 @@ public class LimeLight {
     public boolean pipelineInUse;
     public double visionOffset;
     private final RobotContainer robotContainer;
-    public int pipelineNum;
 
     public LimeLight(RobotContainer robotContainer, Limelight3A limelight) {
         this.robotContainer = robotContainer;
@@ -37,14 +36,15 @@ public class LimeLight {
 
     public double hiveTrackingOffset() {
         if (hasResult()){
-            if (result.getFiducialResults().size() >= 3) {
-                visionOffset = 0;
 
-                if (Status.currentY > 0) {
-                    result.getFiducialResults().removeIf(tag -> tag.getFiducialId() == 30 || tag.getFiducialId() == 31 || tag.getFiducialId() == 32 || tag.getFiducialId() == 33 || tag.getFiducialId() == 42 || tag.getFiducialId() == 43 || tag.getFiducialId() == 44 || tag.getFiducialId() == 45);
-                } else {
-                    result.getFiducialResults().removeIf(tag -> tag.getFiducialId() == 34 || tag.getFiducialId() == 35 || tag.getFiducialId() == 36 || tag.getFiducialId() == 37 || tag.getFiducialId() == 38 || tag.getFiducialId() == 39 || tag.getFiducialId() == 40 || tag.getFiducialId() == 41);
-                }
+            if (Status.currentY > 0) {
+                result.getFiducialResults().removeIf(tag -> tag.getFiducialId() == 30 || tag.getFiducialId() == 31 || tag.getFiducialId() == 32 || tag.getFiducialId() == 33 || tag.getFiducialId() == 42 || tag.getFiducialId() == 43 || tag.getFiducialId() == 44 || tag.getFiducialId() == 45);
+            } else {
+                result.getFiducialResults().removeIf(tag -> tag.getFiducialId() == 34 || tag.getFiducialId() == 35 || tag.getFiducialId() == 36 || tag.getFiducialId() == 37 || tag.getFiducialId() == 38 || tag.getFiducialId() == 39 || tag.getFiducialId() == 40 || tag.getFiducialId() == 41);
+            }
+
+            if (result.getFiducialResults().size() >= 3) {
+//                visionOffset = 0;
 //                for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
 //                        visionOffset += tag.getTargetXDegrees();
 //                }
@@ -54,7 +54,7 @@ public class LimeLight {
                 if (robotContainer.turret.turretPDF.error > 20) {
                     return 0;
                 } else {
-                    return robotContainer.turret.angleToMotor(visionOffset) - robotContainer.turret.turretPDF.error;
+                    return visionOffset - robotContainer.turret.angleDiff - robotContainer.turret.motorToAngle(robotContainer.turret.turretPDF.error);
                 }
             }
         }
@@ -66,8 +66,7 @@ public class LimeLight {
         if (pipelineInUse) {
             return hiveTippedPipeline();
         }
-//        return hiveTippedNoPipeline();
-        return true;
+        return hiveTippedNoPipeline();
     }
 
     public boolean hiveTippedNoPipeline(){
