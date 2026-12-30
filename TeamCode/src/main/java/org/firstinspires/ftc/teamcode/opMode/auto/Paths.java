@@ -54,7 +54,7 @@ public Pose
     inTopFlower = poseFactory.of(48, 127.1, 90),
     outTopFlower = poseFactory.of(48, 126.7, 90),
     grabAllianceBalls = poseFactory.of(10, 79, 90),
-    grabAllianceBallsControl1 = poseFactory.of(7, 52, 0),
+    grabAllianceBallsControl1 = poseFactory.of(0, 52, 0),
     parkCenter = poseFactory.of(12, 90, 90),
     parkWall = poseFactory.of(12, 120, 90);
 

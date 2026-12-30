@@ -171,6 +171,7 @@ public class ThreeTip extends OpMode {
                     robotContainer.tongue.down();
                     robotContainer.intake.on();
                     Status.flywheelToggle = true;
+                    RobotContainer.HardwareDevices.hoodServo.updateSetPosition(1);
                     robotContainer.delayedActionManager.schedule(() -> robotContainer.tongue.tick(), BEFORE_SHOOT_WAIT_TIME);
                     follow(robotContainer.paths.UHS_SUH(), SHOOT_WAIT_TIME);
                 }
