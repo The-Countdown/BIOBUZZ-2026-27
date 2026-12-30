@@ -10,9 +10,21 @@ import org.firstinspires.ftc.teamcode.main.Status;
 
 
 public class PositionProvider {
+    public double
+            goalX,
+            xMultiplier,
+            xShift,
+            goalY,
+            yMultiplier,
+            yShift;
 
     public PositionProvider() {
-
+        goalX = 0;
+        xMultiplier = 0;
+        xShift = 0;
+        goalY = 0;
+        yMultiplier = 0;
+        yShift = 0;
     }
 
     public void getRotatedRobotPose(double newHeading) {
@@ -50,20 +62,20 @@ public class PositionProvider {
 
     public void updateGoalPose(){
         // Update Goal Pose
-            // X Values
-            double xMultiplier = Status.alliance == Constants.Game.ALLIANCE.BLUE ? 1 : -1;
-            double goalX = xMultiplier * Constants.Game.CELL_POSITION_X;
-            double xShift = Math.signum(Status.currentY) * Constants.Turret.GOAL_SHIFT_X;
-            if (Status.shootOnTheMove) xShift -= Status.currentVelocityX * Constants.Turret.X_VELOCITY_MULTIPLIER;
-//            xShift += -HelperFunctions.clamp((goalX - Status.currentX) / Constants.Turret.X_THRESHOLD, -1, 1) * Constants.Turret.GOAL_SHIFT_X_AMPLITUDE;
+        // X Values
+        xMultiplier = Status.alliance == Constants.Game.ALLIANCE.BLUE ? 1 : -1;
+        goalX = xMultiplier * Constants.Game.CELL_POSITION_X;
+        xShift = Math.signum(Status.currentY) * Constants.Turret.GOAL_SHIFT_X;
+        if (Status.shootOnTheMove) xShift -= Status.currentVelocityX * Constants.Turret.X_VELOCITY_MULTIPLIER;
+        xShift += -HelperFunctions.clamp((goalX - Status.currentX) / Constants.Turret.X_THRESHOLD, -1, 1) * Constants.Turret.GOAL_SHIFT_X_AMPLITUDE;
 
-            // Y Values
-            double goalY = Math.signum(Status.currentY) * Constants.Game.CELL_POSITION_Y ;
-            double yMultiplier = Math.abs(Math.signum(goalY - Status.currentY) + Math.signum(Status.currentY)) / 2;
-            double yShift = Math.signum(Status.currentX) * Constants.Turret.GOAL_SHIFT_Y;
-            if (Status.shootOnTheMove) yShift -= Status.currentVelocityY * Constants.Turret.Y_VELOCITY_MULTIPLIER;
-//            yShift += -HelperFunctions.clamp((goalY - Status.currentY) / Constants.Turret.Y_THRESHOLD, -1, 1) * Constants.Turret.GOAL_SHIFT_Y_AMPLITUDE;
-            yShift += yMultiplier * (Status.currentY - goalY); // For in between hives
+        // Y Values
+        goalY = Math.signum(Status.currentY) * Constants.Game.CELL_POSITION_Y ;
+        yMultiplier = Math.abs(Math.signum(goalY - Status.currentY) + Math.signum(Status.currentY)) / 2;
+        yShift = Math.signum(Status.currentX) * Constants.Turret.GOAL_SHIFT_Y;
+        if (Status.shootOnTheMove) yShift -= Status.currentVelocityY * Constants.Turret.Y_VELOCITY_MULTIPLIER;
+        yShift += -HelperFunctions.clamp((goalY - Status.currentY) / Constants.Turret.Y_THRESHOLD, -1, 1) * Constants.Turret.GOAL_SHIFT_Y_AMPLITUDE;
+        yShift += yMultiplier * (Status.currentY - goalY); // For in between hives
 
         Status.goalPose = new Pose2D(DistanceUnit.CM, goalX + xShift, goalY + yShift, AngleUnit.DEGREES, 0);
     }
