@@ -7,8 +7,10 @@ import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.AnalogInput;
+import com.qualcomm.robotcore.hardware.CRServoImplEx;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorImplEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.ServoImplEx;
@@ -21,11 +23,13 @@ import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.VoltageUnit;
 import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
+import org.firstinspires.ftc.teamcode.hardware.BetterCRServo;
 import org.firstinspires.ftc.teamcode.hardware.BetterDcMotor;
 import org.firstinspires.ftc.teamcode.hardware.BetterServo;
 import org.firstinspires.ftc.teamcode.subsystems.Hood;
 import org.firstinspires.ftc.teamcode.subsystems.LimeLight;
 import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
+import org.firstinspires.ftc.teamcode.subsystems.Wall;
 import org.firstinspires.ftc.teamcode.util.PositionProvider;
 import org.firstinspires.ftc.teamcode.subsystems.Proboscis;
 import org.firstinspires.ftc.teamcode.subsystems.IndicatorLighting;
@@ -88,6 +92,7 @@ public class RobotContainer {
     public Intake intake;
     public Tongue tongue;
     public Wings wings;
+    public Wall wall;
     public LimeLight limeLight;
     public Proboscis proboscis;
     public double controlHubVoltage;
@@ -109,6 +114,8 @@ public class RobotContainer {
         public static GoBildaPinpointDriver pinpoint;
         public static AnalogInput switchCurrentSensor;
         public static AnalogInput absoluteEncoder;
+        public static AnalogInput wallServoLeaderAnalog;
+        public static AnalogInput wallServoFollowerAnalog;
 
         public static BetterDcMotor leftFront;
         public static BetterDcMotor rightFront;
@@ -134,6 +141,8 @@ public class RobotContainer {
         public static BetterServo wingsServoLeader;
         public static BetterServo wingsServoFollower;
         public static Limelight3A limeLight;
+        public static BetterCRServo wallServoLeader;
+        public static BetterCRServo wallServoFollower;
 
     }
 
@@ -174,6 +183,8 @@ public class RobotContainer {
 
         HardwareDevices.switchCurrentSensor = getHardwareDevice(AnalogInput.class, "switchCurrentSensor");
         HardwareDevices.absoluteEncoder = getHardwareDevice(AnalogInput.class, "absoluteEncoder");
+        HardwareDevices.wallServoLeaderAnalog = getHardwareDevice(AnalogInput.class, "wallServoLeaderAnalog");
+        HardwareDevices.wallServoFollowerAnalog = getHardwareDevice(AnalogInput.class, "wallServoFollowerAnalog");
 
         HardwareDevices.leftFront = new BetterDcMotor(hardwareMap.get(DcMotorImplEx.class, "leftFront"), Constants.Robot.MOTOR_UPDATE_TIME, Constants.Robot.MOTOR_UPDATE_MIN_POWER_DIFF, Constants.Robot.MOTOR_UPDATE_MIN_VELOCITY_DIFF);
         HardwareDevices.rightFront = new BetterDcMotor(hardwareMap.get(DcMotorImplEx.class, "rightFront"), Constants.Robot.MOTOR_UPDATE_TIME, Constants.Robot.MOTOR_UPDATE_MIN_POWER_DIFF, Constants.Robot.MOTOR_UPDATE_MIN_VELOCITY_DIFF);
@@ -190,7 +201,7 @@ public class RobotContainer {
         HardwareDevices.leftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         HardwareDevices.rightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        HardwareDevices.hoodServo = new BetterServo(getHardwareDevice(ServoImplEx.class, "hoodServo"), Constants.Robot.SERVO_UPDATE_TIME, Constants.Robot.SERVO_UPDATE_MIN_POS_DIFF);
+        HardwareDevices.hoodServo = new BetterServo(getHardwareDevice(ServoImplEx.class, "hoodServo"), Constants.Robot.SERVO_UPDATE_TIME, 0);
         HardwareDevices.turretMotor = new BetterDcMotor(getHardwareDevice(DcMotorImplEx.class, "turretMotor"), 0, 0, 0);
 
         HardwareDevices.intakeMotor = new BetterDcMotor(hardwareMap.get(DcMotorImplEx.class, "intakeMotor"), Constants.Robot.MOTOR_UPDATE_TIME, Constants.Robot.MOTOR_UPDATE_MIN_POWER_DIFF, Constants.Robot.MOTOR_UPDATE_MIN_VELOCITY_DIFF);
@@ -201,6 +212,10 @@ public class RobotContainer {
         HardwareDevices.wingsServoLeader = new BetterServo(getHardwareDevice(ServoImplEx.class, "wingsServoLeader"), Constants.Robot.SERVO_UPDATE_TIME, Constants.Robot.SERVO_UPDATE_MIN_POS_DIFF);
         HardwareDevices.wingsServoFollower = new BetterServo(getHardwareDevice(ServoImplEx.class, "wingsServoFollower"), Constants.Robot.SERVO_UPDATE_TIME, Constants.Robot.SERVO_UPDATE_MIN_POS_DIFF);
         LinkedServos wingsServos = new LinkedServos(HardwareDevices.wingsServoLeader, HardwareDevices.wingsServoFollower);
+
+        HardwareDevices.wallServoLeader = new BetterCRServo(getHardwareDevice(CRServoImplEx.class, "wallServoLeader"), Constants.Robot.SERVO_UPDATE_TIME, Constants.Robot.SERVO_UPDATE_MIN_POWER_DIFF);
+        HardwareDevices.wallServoFollower = new BetterCRServo(getHardwareDevice(CRServoImplEx.class, "wallServoFollower"), Constants.Robot.SERVO_UPDATE_TIME, Constants.Robot.SERVO_UPDATE_MIN_POWER_DIFF);
+        LinkedServos wallServos = new LinkedServos(HardwareDevices.wallServoLeader, HardwareDevices.wallServoFollower);
 
         HardwareDevices.tongueServoLeader = new BetterServo(getHardwareDevice(ServoImplEx.class, "tongueServoLeader"), Constants.Robot.SERVO_UPDATE_TIME, Constants.Robot.SERVO_UPDATE_MIN_POS_DIFF);
         HardwareDevices.tongueServoFollower = new BetterServo(getHardwareDevice(ServoImplEx.class, "tongueServoFollower"), Constants.Robot.SERVO_UPDATE_TIME, Constants.Robot.SERVO_UPDATE_MIN_POS_DIFF);
@@ -213,6 +228,7 @@ public class RobotContainer {
         LinkedServos tongueServos = new LinkedServos(HardwareDevices.tongueServoLeader, HardwareDevices.tongueServoFollower);
         HardwareDevices.flywheelMotorLeader.setDirection(DcMotorImplEx.Direction.REVERSE);
         HardwareDevices.flywheelMotorLeader.setDirection(DcMotorImplEx.Direction.REVERSE);
+        HardwareDevices.wallServoFollower.setDirection(DcMotorSimple.Direction.REVERSE);
         flywheelMotors.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         flywheelMotors.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         HardwareDevices.turretMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -224,6 +240,7 @@ public class RobotContainer {
         intake = new Intake(this, HardwareDevices.intakeMotor);
         tongue = new Tongue(this, tongueServos);
         wings = new Wings(this, wingsServos);
+        wall = new Wall(this, wallServos);
         proboscis = new Proboscis(this, HardwareDevices.proboscisServo);
         limeLight = new LimeLight(this, HardwareDevices.limeLight);
         drivetrain = new Drivetrain(this, HardwareDevices.leftFront, HardwareDevices.rightFront, HardwareDevices.leftBack, HardwareDevices.rightBack);
@@ -360,6 +377,7 @@ public class RobotContainer {
             tongue.update();
             proboscis.update();
             wings.update();
+            wall.update();
             intake.update();
         }
 
