@@ -72,7 +72,7 @@ public class Turret extends RobotContainer.HardwareDevices {
             }
 
             if (robotContainer.operatorController.dpadRight.isHeldFor(0.5) || robotContainer.operatorController.dpadLeft.isHeldFor(0.5)) {
-                Status.turretZeroOffset -= turretAngleOffset;
+                Status.turretZeroOffset = 0;
                 turretAngleOffset = 0;
             }
 

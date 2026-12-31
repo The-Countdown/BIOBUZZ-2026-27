@@ -203,7 +203,7 @@ public class Constants {
 
     @Configurable
     public static class Hood {
-        public static double[] POSITION_TABLE = {0.55, 0.55, 0.55, 0.55, 0.56, 0.61, 0.61};
+        public static double[] POSITION_TABLE = {0.77, 0.7, 0.7, 0.67, 0.64, 0.63, 0.66};
         public static double
             MIN_SERVO = 0.55,
             MAX_SERVO = 1;
@@ -228,8 +228,8 @@ public class Constants {
                 SPINUP_MS = 1500,
                 SHOOT_MS = 350;
         public static double[]
-            SPEED_TABLE = {0.90, 0.90, 0.91, 0.855, 0.865, 0.89, 0.95},
-            SPEED_TABLE_DISTANCES = {90, 110, 120, 135, 150, 167, 220},
+            SPEED_TABLE = {0.73, 0.76, 0.82, 0.83, 0.85, 0.875, 0.9},
+            SPEED_TABLE_DISTANCES = {50, 85, 110, 135, 150, 167, 220},
             KF_TABLE = {1.09, 1.088, 1.088, 1.06, 1.045, 1.04, 1.035, 1.036, 1.04, 1.04},
             KF_POWER_TABLE = {0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75};
     }
